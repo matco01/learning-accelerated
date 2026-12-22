@@ -13,7 +13,10 @@ function build(el, props, kids) {
 export const h = (tag, props, ...kids) => build(document.createElement(tag), props, kids);
 export const s = (tag, props, ...kids) => build(document.createElementNS(NS, tag), props, kids);
 export const fill = (el, ...kids) => { el.replaceChildren(...kids.flat(9).filter(k => k !== null && k !== undefined && k !== false)); return el; };
-export const color = name => getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim();
+export const color = (name, el = document.documentElement) => getComputedStyle(el).getPropertyValue('--' + name).trim();
+export const btn = (text, onclick, cls = '', extra = {}) => h('button', { type: 'button', class: 'btn ' + cls, onclick, ...extra }, text);
+export const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Inline markup: **bold** and [[code]]
 export function inline(text) {

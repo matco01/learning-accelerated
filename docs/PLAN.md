@@ -1,6 +1,6 @@
 # Learn Accelerated: product plan
 
-Status: version 1 is built. See `TASKS.md` for what comes next.
+Status: version 2 is built. See `TASKS.md` for what comes next.
 
 ## Goal
 
@@ -12,82 +12,70 @@ A PC app that helps one person become a better inventor in software and hardware
 4. New ideas that come out of that understanding.
 5. The skill to build things, not only talk about them.
 
-It is not a note-taking app or a video course. The user does the thinking and building; the app prompts, checks and remembers.
+It is not a note-taking app or a video course. The user thinks and builds; the app prompts, checks and remembers. It should feel like a product that other people would pay for.
 
-## The core loop
+## Principles
 
-Every topic is a question about something real, such as "Why are chips made of silicon?"
+- **One path from the bottom to the top.** It starts with one atom and ends with an AI model on the user's own PC. The user always sees where they are and what comes next.
+- **Do first, read later.** On a lesson screen there is one thing to do and at most a few sentences. The full text is in the Library, for looking things up.
+- **No AI and no running costs.** Every answer is checked by the app itself.
+- **Nothing is locked.** The app recommends an order. Whoever already knows a unit takes its checkpoint.
+- **Honest progress.** Nothing is awarded for opening the app. Signs of progress stand for something the user has shown.
 
-| Step | What the user does | Why it is there |
+## The lesson: six stages
+
+Every lesson is a question about something real, such as "How can a solid piece of silicon be a switch with no moving parts?"
+
+| Stage | What the user does | Why it is there |
 |---|---|---|
-| 1. Guess | Writes their own answer before seeing anything | Guessing first exposes gaps and makes the real answer stick |
-| 2. Why chain | Answers, then asks why again, until reaching a stopping point | Gets from surface facts to causes |
-| 3. Study | Watches a short film that stops to ask, then takes the text in small parts with a task each. Missed tasks come back at the end | Reading alone feels like learning but fades. Answering, sorting and guessing numbers makes it stay |
-| 4. Build | Does a small mission that uses the idea, after predicting the result | Using knowledge shows what was not really understood |
-| 5. Explain | Explains it from memory as if to a 12-year-old, without jargon | Feynman technique: unclear explanations reveal unclear understanding |
-| 6. Challenge | Picks an assumption and asks "what if this were not true?" | Turns knowledge into ideas |
-| Later: recall | Answers again from memory days later, at growing intervals | Without this most of it is forgotten |
+| Guess | Picks an answer and says how sure they are, before seeing anything | Trying first, even wrongly, makes the real answer stick better |
+| Discover | Watches short moving scenes and answers something after almost every one. Missed tasks come back at the end. Then the guess is resolved | Recalling at once beats watching on. A picture and a voice together beat a page of text |
+| Play | Predicts the result, then solves a game with the real mechanism | A wrong prediction shows a gap that reading hides |
+| Dig | Taps down a chain of "why" until it ends in a law, a trade-off, a habit or something nobody knows | Goes from surface facts to causes, and shows where invention is possible |
+| Teach | Puts the causes in order, finds the mistake in somebody else's explanation, then explains it out loud without the technical words | Unclear explanations reveal unclear understanding |
+| Invent | Breaks an assumption, writes one sentence and picks the cheapest test. Can be skipped | Turns knowledge into ideas |
 
-### Why chain stopping points
+At the end the user gets a **principle**: the idea of the lesson in one line that works in other fields too, such as "Let a small signal control a large flow without being part of it". Principles are the raw material for the Forge.
 
-Each chain ends in one of these labels. The label shows where invention is possible.
+### Where a why chain ends
 
-- **Law of nature**: physics, chemistry or maths. Cannot be changed, only worked around.
-- **Trade-off**: chosen because it beat the alternatives under certain conditions. Worth revisiting if the conditions changed.
-- **Convention or history**: done this way because it always was. The best place to look for inventions.
-- **Unknown**: the user does not know yet. Becomes a new question in the queue.
+- **Law of nature**: cannot be changed, only worked around.
+- **Trade-off**: chosen because it beat the alternatives under certain conditions. Worth another look when the conditions change.
+- **Convention**: done this way because it always was. The best place to look for inventions.
+- **Unknown**: nobody knows, or the user does not know yet. Becomes an open question.
 
-### Build missions
+## The parts of the app
 
-Every topic has at least one mission. Each one has a goal, a prediction made beforehand, steps, and a comparison of the prediction with what happened. A surprise becomes a new why question.
+| Part | What it is for |
+|---|---|
+| Map | The path through 28 lessons in 8 units, and a short plan for today: recall first, then the next lesson, then one idea |
+| Practice | Questions that come back at growing intervals, mixed across lessons, together with fresh problems whose numbers change every time |
+| Checkpoints | Ten mixed questions per unit, eight to pass. Also the way to skip a unit |
+| Arcade | All games and code missions, up to three stars each: solving it, predicting right, the best solution |
+| Forge | Three cards (a principle the user knows, a real problem, a twist), one sentence, and a first test aimed at the biggest worry |
+| Library | The full text, photos, sources and videos of every lesson |
+| Progress | Three lights per lesson: learned, practised with fresh problems, still known after weeks. Also how well the user's confidence matches reality |
 
-Missions come in three kinds, so money never blocks learning:
+## The path
 
-- **Simulate**: free, in the app or a free simulator. Example: build an adder from logic gates.
-- **Code**: free, on the PC. Written by hand in small pieces, not generated, because the aim is to understand it.
-- **Parts**: uses cheap components. Optional in version 1.
+| Track | Units |
+|---|---|
+| Hardware | Matter, Switches, The machine |
+| Software | Programs, Systems |
+| AI | Learning machines, Language, AI in real life |
 
-Several missions add up to a larger project the user cares about.
+## Missions
 
-### Keeping it fun
+- **Games**: free, in the app, with the real mechanism and not a quiz in disguise.
+- **Code**: free, written by hand in small pieces and checked by tests. They come after the games as expert missions and can be skipped, so that no lesson depends on being able to write code.
+- **Parts**: cheap components. Later.
 
-- Lessons form a stack from electrons up to AI. The next one is suggested, nothing is locked.
-- Gates built in the Gate Lab become parts for the next circuit.
-- The user rates their confidence in each guess and sees over time how well it matches reality.
-- Progress shows what the user can now build and explain. No points for just opening the app.
+## Later
 
-### Idea lab
-
-Ideas from the Challenge step are saved with: the assumption they break, why it might work, why it might fail, and the cheapest test that would tell. Questioning alone does not produce inventions; testing does, so every idea needs a next test.
-
-## Knowledge areas
-
-- **Software**: how programs run, operating systems, networks, data
-- **AI**: how models work, how they are trained and run, memory, speed and size limits
-- **Hardware**: electricity, transistors, logic gates, processors, memory, sensors
-- **Chemistry and materials**: atoms and bonds, semiconductors, conductors and insulators, batteries, chip manufacturing
-
-Topics link to each other across areas. Example: app -> processor -> transistor -> doped silicon -> electron bonds.
-
-## Version 1
-
-In:
-
-- 24 lessons in the order hardware (from electrons to processors), software, AI, each with at least one build mission
-- The full six-step loop
-- Daily review queue
-- Idea lab and a list of open questions
-- Buttons that copy a tutor prompt, so a normal Claude chat can question the user's explanation without an API key
-- All data stored locally on the PC
-
-Later:
-
-- AI tutor that questions the user's answers and finds gaps (version 2; needs a Claude API key, which is billed separately from a Claude subscription)
-- Visual knowledge map
+- A capstone for each track that combines several lessons
 - Missions with physical parts, with shopping lists
-- Phone version, sync between devices
-
-Version 1 must be fully usable without AI. Keep answer checking behind one interface so the AI tutor can be added without rewriting the loop.
+- An optional tutor through the Claude API. The user does not want this now because it costs money for every use
+- Sync between devices
 
 ## Technology
 
@@ -96,4 +84,4 @@ Version 1 must be fully usable without AI. Keep answer checking behind one inter
 - Progress in `data/progress.json`, with a backup of the previous save
 - Node's built-in test runner, plus a browser test that drives the real app
 
-Reason: nothing to download, it starts at once, and moving the project to another PC means copying a folder. This replaced the first idea of Electron, React and SQLite.
+Reason: nothing to download, it starts at once, and moving the project to another PC means copying a folder.

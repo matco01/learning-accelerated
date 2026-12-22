@@ -13,8 +13,10 @@ One Claude Code session works at a time. When one account runs out of usage, the
 ## Commands
 
 - `npm start` or `Start Learning.cmd`: start the server on 127.0.0.1:4317 and open the window
-- `npm test`: logic and lesson checks, about 1 second
-- `npm run test:browser`: every page, simulator, mission, film, task and photo in hidden Edge with throwaway data, about 1 minute. `PART=study` runs only films and tasks. `SHOTS=<existing folder>` saves screenshots and one sheet per film. Look at the sheets after changing a film: the test finds overlapping text, but not a drawing that is wrong.
+- `npm test`: logic, lessons and saved state, about 1 second
+- `npm run test:browser`: the whole app in hidden Edge windows with throwaway data, about 40 seconds. Options, set as environment variables:
+  - `PART=pages`, `games`, `lessons`, `flow` or `films` runs one part. `ONLY=robot` runs one game.
+  - `SHOTS=<existing folder>` saves pictures and one sheet per film. Look at them after changing a film, a game or the style: the test finds overlapping and cut-off text, but not a drawing that is wrong.
 
 There are no packages to install. Keep it that way unless there is a strong reason.
 
@@ -23,17 +25,22 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | Path | Content |
 |---|---|
 | `server.js` | Serves `app/`, reads and writes `data/progress.json` |
-| `app/content/` | The lessons. `index.js` lists tracks and labels |
-| `app/core/` | Logic without interface: reviews, gates, tiny computer, AI maths, code missions |
-| `app/sims/` | Simulators. Each is `name(root, ctx)`, calls `ctx.done()` when solved, and may return a cleanup function |
-| `app/lesson.js` | The six lesson steps and the code editor |
-| `app/study.js` | The Study step: film, text in parts with a task each, second round, outside video |
-| `app/film.js` | Film player and the drawing tools (`pen`) |
-| `app/content/films-*.js` | Films by lesson id. A scene is `{ say, draw(g, p, t) }`, plus `ask, options, right, why` for a question |
+| `app/content/` | The lessons. `index.js` lists tracks, units and the order |
+| `app/content/play.js` | What makes a lesson playable: guess, wrong answers, cause chain, principle, predictions. The top of the file explains each field |
 | `app/content/checks.js` | Tasks by lesson id, one per study section in the same order: `pick, num, order, match, sort` |
+| `app/content/films-*.js` | Films by lesson id. A scene is `{ say, draw(g, p, t) }`, plus `ask, options, right, why` for a question |
+| `app/content/forge.js` | Problems, twists, and worries with their tests |
 | `app/content/media.js`, `app/media/` | Photos with caption, question, author and licence, and YouTube videos |
-| `app/main.js` | Home, review, lab, ideas, progress |
-| `app/store.js` | Progress in memory, and saving |
+| `app/core/` | Logic without interface. `state.js`: saved state and what counts as learned. `drills.js`: fresh problems. `games.js`: game rules and levels. Also reviews, gates, tiny computer, AI maths, code missions |
+| `app/sims/` | Games. Each is `name(root, ctx)`, calls `ctx.done(best, tip)` when solved (`best` is false when a better solution exists), and may return a cleanup function. `kit.js` has levels and shared parts, `index.js` registers them |
+| `app/lesson.js` | The six stages |
+| `app/deck.js`, `app/cards.js` | One card at a time with the bar at the bottom, and the kinds of cards |
+| `app/mission.js`, `app/code.js` | Prediction, game and stars; the code editor |
+| `app/film.js`, `app/draw.js` | Film player, drawing tools (`pen`), shared drawings |
+| `app/pages/` | Map, practice and checkpoints, arcade, forge, library (`notes.js`), progress |
+| `app/main.js`, `app/store.js` | Addresses and navigation; progress in memory and saving |
+| `app/style.css` | Colours at the top, light and dark. `.dark` makes a part dark in both |
+| `test/edge.mjs` | Drives hidden Edge. `test/browser.mjs` has the actual checks |
 
 ## Rules for lessons
 
@@ -41,15 +48,18 @@ There are no packages to install. Keep it that way unless there is a strong reas
 - Text markup: `**bold**`, `[[code]]`, blank line for a new paragraph, `- ` for lists.
 - Check facts and numbers against a source. Say so when something is uncertain or disputed.
 - Every why chain ends in `law`, `tradeoff`, `convention` or `unknown`.
-- Every mission must be solvable, and a test must prove it.
+- Every mission must be solvable, and a test must prove it. A new game needs its rules in `app/core/games.js`, a test there, and a solution in `test/browser.mjs`.
+- Wrong answers are mistakes that people really make, and about as long as the right one, so that length gives nothing away. In `play.js` the right answer to a why comes first; the app shuffles.
+- Every lesson has fresh problems in `drills.js` with exactly one right answer.
 - Never change a lesson `id` or the order of its `cards` or `study` sections: saved progress refers to them. Add new ones at the end, and a task in `checks.js` for every new section.
+- On a lesson screen: one thing to do and a few sentences at most. Longer text belongs in the Library.
 - No text without something to do. Every section has a task, every photo has a question, every film stops at least once.
 - Photos only under a free licence (public domain, CC0, CC BY, CC BY-SA), under 700 KB, with author, licence and source page. Look at the picture first: titles can be wrong.
 
 ## Rules for data
 
 - Never commit `data/` or `private/`.
-- If the format of the saved state changes, raise `version` and convert old saves. Never drop progress.
+- If the format of the saved state changes, raise `version` (now 2) and convert old saves in `app/core/state.js`. Never drop progress.
 
 ## Working with the user
 

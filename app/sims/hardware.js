@@ -1,29 +1,35 @@
 import { h, s, fill, slider, choices } from '../ui.js';
+import { screen, loop } from '../film.js';
 import { cacheRun, chipPower } from '../core/machine.js';
 const row = (...k) => h('div', { class: 'simrow' }, ...k);
 const read = (label, value, cls = '') => h('div', { class: 'reading ' + cls }, h('span', {}, label), h('b', {}, value));
 
 export function ohm(root, ctx) {
-  let v = 5, r = 1000; const hit = {}; const stage = h('div', { class: 'stage' }), out = h('div', { class: 'readings' }), note = h('p', { class: 'simnote', role: 'status' });
+  let v = 5, r = 1000; const hit = {}, { cv, g } = screen('Circuit with a battery, a resistor and an LED', 800, 300), out = h('div', { class: 'readings' }), note = h('p', { class: 'simnote', role: 'status' });
+  const amps = () => Math.max(0, (v - 2) / r * 1000), way = [[120, 230], [120, 60], [660, 60], [660, 230], [120, 230]], legs = way.slice(1).map((p, i) => Math.hypot(p[0] - way[i][0], p[1] - way[i][1])), all = legs.reduce((a, b) => a + b, 0);
+  const at = d => { d = ((d % all) + all) % all; let i = 0; while (d > legs[i]) d -= legs[i++]; const k = d / legs[i]; return [way[i][0] + (way[i + 1][0] - way[i][0]) * k, way[i][1] + (way[i + 1][1] - way[i][1]) * k]; };
+  let shift = 0; const stop = loop((t, dt) => {
+    const mA = amps(), dead = mA > 30, glow = dead ? 0 : Math.min(1, mA / 20), heat = Math.min(1, Math.max(0, v - 2) * mA / 160); shift += dt * (dead ? 0 : Math.min(260, mA * 9)); g.clear();
+    g.path(way, { line: 'line', lw: 12 }); if (!dead && mA > 0) for (let i = 0; i < 26; i++) { const [x, y] = at(i * all / 26 - shift); g.dot(x, y, 5.5, 'sig'); }
+    g.box(76, 112, 88, 76, { fill: 'code', r: 10 }); g.text(120, 140, `${v} V`, { size: 24, bold: true }); g.text(120, 166, 'battery', { size: 14, fill: 'soft' }); g.text(96, 100, '+', { size: 20, fill: 'hot' }); g.text(96, 204, '−', { size: 20, fill: 'sig' });
+    if (heat > 0.05 && !dead) { const gl = g.c.createRadialGradient(390, 60, 10, 390, 60, 110); gl.addColorStop(0, `rgba(245,110,60,${heat * 0.6})`); gl.addColorStop(1, 'rgba(245,110,60,0)'); g.c.fillStyle = gl; g.c.fillRect(270, 0, 240, 180); }
+    g.box(320, 38, 140, 44, { fill: 'code', r: 10 }); for (const [i, c] of ['hot', 'sig', 'ink'].entries()) g.box(345 + i * 32, 38, 10, 44, { fill: c, r: 0, a: 0.75 }); g.text(390, 104, `${r} Ω`, { size: 20, bold: true });
+    if (glow > 0.02) { const R = 60 + glow * 90, gl = g.c.createRadialGradient(660, 145, 6, 660, 145, R); gl.addColorStop(0, `rgba(255,190,90,${0.25 + glow * 0.65})`); gl.addColorStop(1, 'rgba(255,170,70,0)'); g.c.fillStyle = gl; g.c.fillRect(660 - R, 145 - R, R * 2, R * 2); }
+    g.box(634, 112, 52, 66, { fill: dead ? 'line' : 'hot', r: 24, a: dead ? 1 : 0.35 + glow * 0.65 }); g.box(628, 170, 64, 10, { fill: 'soft', r: 3 }); if (dead) { g.path([[645, 125], [675, 160]], { line: 'bad', lw: 4 }); g.path([[675, 125], [645, 160]], { line: 'bad', lw: 4 }); for (let i = 0; i < 4; i++) { const k = (t * 0.5 + i / 4) % 1; g.dot(660 + Math.sin(i * 9 + k * 5) * 12, 105 - k * 80, 6 + k * 12, 'soft', 0.35 * (1 - k)); } }
+    g.text(735, 145, dead ? 'burnt' : 'LED', { size: 17, fill: dead ? 'bad' : 'soft', a: 1 }); g.text(390, 262, dead ? 'too much current' : `${mA.toFixed(1)} mA`, { size: 24, bold: true, fill: dead ? 'bad' : mA >= 13 && mA <= 17 ? 'sig' : 'ink' });
+  });
   const draw = () => {
-    const mA = Math.max(0, (v - 2) / r * 1000), dead = mA > 30, glow = dead ? 0 : Math.min(1, mA / 20);
-    fill(stage, s('svg', { viewBox: '0 0 520 200', role: 'img', 'aria-label': `Circuit with a battery, a resistor and an LED carrying ${mA.toFixed(1)} milliamps` },
-      s('path', { d: 'M80 110V40H230M300 40H430V75M430 125V165H80V130', class: 'wire on' }),
-      s('path', { d: 'M60 110H100M68 130H92', class: 'wire on thick' }), s('text', { x: 46, y: 124, 'text-anchor': 'end' }, `${v} V`),
-      s('rect', { x: 230, y: 26, width: 70, height: 28, class: 'part' }), s('text', { x: 265, y: 18, 'text-anchor': 'middle' }, `${r} Ω`),
-      s('circle', { cx: 430, cy: 100, r: 26 + glow * 26, fill: 'var(--hot)', opacity: glow * 0.4 }), s('path', { d: 'M412 82H448L430 116ZM412 118H448', class: dead ? 'part broken' : 'part lit', style: `fill-opacity:${glow}` }),
-      s('text', { x: 484, y: 105, 'text-anchor': 'middle' }, dead ? 'burnt' : 'LED')));
-    fill(out, read('Current', `${mA.toFixed(1)} mA`, dead ? 'bad' : ''), read('Heat in the resistor', `${(Math.max(0, v - 2) * mA).toFixed(0)} mW`), read('Power in the LED', `${dead ? 0 : (2 * mA).toFixed(0)} mW`));
+    const mA = amps(), dead = mA > 30; fill(out, read('Current', `${mA.toFixed(1)} mA`, dead ? 'bad' : ''), read('Heat in the resistor', `${(Math.max(0, v - 2) * mA).toFixed(0)} mW`), read('Power in the LED', `${dead ? 0 : (2 * mA).toFixed(0)} mW`));
     if (mA >= 13 && mA <= 17 && (v === 5 || v === 12)) hit[v] = true;
     note.textContent = dead ? 'Too much current. The LED is gone. Raise the resistance.' : hit[5] && hit[12] ? 'Both done. Compare the heat in the resistor at 5 V and at 12 V.' : hit[5] ? '5 V works. Now set the supply to 12 V.' : hit[12] ? '12 V works. Now do it with 5 V.' : 'Aim for 13 to 17 mA.';
     if (hit[5] && hit[12]) ctx.done();
   };
-  root.append(stage, slider('Supply voltage', { min: 1, max: 12, step: 1, value: v, show: x => x + ' V', onchange: x => { v = x; draw(); } }), slider('Resistor', { min: 20, max: 1200, step: 10, value: r, show: x => x + ' Ω', onchange: x => { r = x; draw(); } }), out, note); draw();
+  root.append(cv, slider('Supply voltage', { min: 1, max: 12, step: 1, value: v, show: x => x + ' V', onchange: x => { v = x; draw(); } }), slider('Resistor', { min: 20, max: 1200, step: 10, value: r, show: x => x + ' Ω', onchange: x => { r = x; draw(); } }), out, note); draw(); return stop;
 }
 
 export function doping(root, ctx) {
   const W = 10, H = 5, cells = Array(W * H).fill(0), names = ['Silicon', 'Phosphorus', 'Boron'], sy = ['Si', 'P', 'B']; let bat = null; const tried = {};
-  const grid = h('div', { class: 'lattice' }), out = h('div', { class: 'readings' }), note = h('p', { class: 'simnote', role: 'status' }), bats = h('div');
+  const grid = h('div', { class: 'lattice dark' }), out = h('div', { class: 'readings' }), note = h('p', { class: 'simnote', role: 'status' }), bats = h('div');
   const count = (l, k) => cells.filter((c, i) => c === k && (i % W < W / 2) === l).length;
   const draw = () => {
     const LB = count(true, 2), LP = count(true, 1), RB = count(false, 2), RP = count(false, 1), diode = LB >= 3 && !LP && RP >= 3 && !RB, type = (p, n) => p > n ? 'P-type' : n > p ? 'N-type' : p ? 'balanced out' : 'undoped';
@@ -44,7 +50,7 @@ export function mosfet(root, ctx) {
   // Smooth transistor model: exponential leakage below the threshold, square law above it. It gives 0.1 µA at the threshold.
   const amps = v => 1e-7 * (Math.log(1 + Math.exp((v - vt) / 0.0695)) / Math.LN2) ** 2;
   const fmt = a => a < 1e-9 ? (a * 1e12).toFixed(1) + ' pA' : a < 1e-6 ? (a * 1e9).toFixed(1) + ' nA' : (a * 1e6).toFixed(1) + ' µA';
-  const stage = h('div', { class: 'stage two' }), note = h('p', { class: 'simnote', role: 'status' }, 'Move the slider slowly and watch the dots. The left scale is logarithmic: each line is 100 times more current.');
+  const stage = h('div', { class: 'stage two dark' }), note = h('p', { class: 'simnote', role: 'status' }, 'Move the slider slowly and watch the dots. The left scale is logarithmic: each line is 100 times more current.');
   const draw = () => {
     seen.set(vg, amps(vg)); const on = Math.max(0, Math.min(1, (vg - vt + 0.12) / 0.4)), y = a => 150 - (Math.log10(a) + 13) * 14;
     fill(stage, s('svg', { viewBox: '0 0 300 190', role: 'img', 'aria-label': `Transistor cross-section with ${vg.toFixed(2)} volts on the gate` },
@@ -71,7 +77,7 @@ export function cmos(root, ctx) {
   const draw = () => {
     const [a, b] = sel, nand = kind === 'NAND', tested = Object.keys(ans[kind]).length === 4, showOut = solved[kind];
     const par = (y, p) => [T(140, y, 'A', p, a), T(280, y, 'B', p, b), s('path', { d: `M140 ${y - 24}H280M140 ${y + 24}H280`, class: 'wire' })], ser = (y, p) => [T(210, y, 'A', p, a), T(210, y + 48, 'B', p, b)];
-    const svg = s('svg', { viewBox: '0 0 420 300', role: 'img', 'aria-label': `${kind} gate with A = ${a} and B = ${b}` }, s('text', { x: 210, y: 14, 'text-anchor': 'middle' }, 'Power (1)'), s('line', { x1: 210, y1: 20, x2: 210, y2: 32, class: 'wire' }),
+    const svg = s('svg', { viewBox: '0 0 420 300', class: 'dark', role: 'img', 'aria-label': `${kind} gate with A = ${a} and B = ${b}` }, s('text', { x: 210, y: 14, 'text-anchor': 'middle' }, 'Power (1)'), s('line', { x1: 210, y1: 20, x2: 210, y2: 32, class: 'wire' }),
       nand ? [par(56, true), s('line', { x1: 210, y1: 80, x2: 210, y2: 152, class: 'wire' }), s('path', { d: 'M210 116H350', class: 'wire' }), s('text', { x: 356, y: 120 }, `Out ${showOut ? f[kind](a, b) : '?'}`), ser(176, false), s('line', { x1: 210, y1: 248, x2: 210, y2: 272, class: 'wire' })]
         : [ser(56, true), s('line', { x1: 210, y1: 128, x2: 210, y2: 194, class: 'wire' }), s('path', { d: 'M210 160H350', class: 'wire' }), s('text', { x: 356, y: 164 }, `Out ${showOut ? f[kind](a, b) : '?'}`), par(218, false), s('line', { x1: 210, y1: 242, x2: 210, y2: 272, class: 'wire' })],
       s('text', { x: 210, y: 290, 'text-anchor': 'middle' }, 'Ground (0)'));
@@ -83,7 +89,7 @@ export function cmos(root, ctx) {
 }
 
 export function dram(root, ctx) {
-  let word = 'LIFE', charge, bits, left = 20, playing = false, auto = false, last = 0, raf, lost; const box = h('div', { class: 'dram' }), note = h('p', { class: 'simnote', role: 'status' }, 'Each bar is the charge of one bit. A 1 starts full and leaks. Refresh a row before a bar drops below the line.');
+  let word = 'LIFE', charge, bits, left = 20, playing = false, auto = false, last = 0, raf, lost; const box = h('div', { class: 'dram dark' }), note = h('p', { class: 'simnote', role: 'status' }, 'Each bar is the charge of one bit. A 1 starts full and leaks. Refresh a row before a bar drops below the line.');
   const input = h('input', { type: 'text', maxlength: 4, value: word, oninput: e => { word = e.target.value; } });
   const load = () => { const w = (word.replace(/[^\x20-\x7e]/g, '') + '    ').slice(0, 4); bits = [...w].map(c => c.charCodeAt(0).toString(2).padStart(8, '0').split('').map(Number)); charge = bits.map(r => r.map(b => b)); };
   const rates = Array.from({ length: 4 }, () => Array.from({ length: 8 }, () => 0.09 + Math.random() * 0.09));
@@ -100,7 +106,7 @@ export function dram(root, ctx) {
 }
 
 export function cache(root, ctx) {
-  const N = 16; let timer = null; const done = {}, grid = h('div', { class: 'cachegrid', role: 'img', 'aria-label': 'A grid of 256 memory cells' }, Array.from({ length: 256 }, () => h('i'))), out = h('div', { class: 'readings' }), note = h('p', { class: 'simnote', role: 'status' }, 'A cache hit takes 1 unit of time, a trip to memory takes 100. Each trip brings 8 neighbouring cells, and the cache holds 8 such groups.');
+  const N = 16; let timer = null; const done = {}, grid = h('div', { class: 'cachegrid dark', role: 'img', 'aria-label': 'A grid of 256 memory cells' }, Array.from({ length: 256 }, () => h('i'))), out = h('div', { class: 'readings' }), note = h('p', { class: 'simnote', role: 'status' }, 'A cache hit takes 1 unit of time, a trip to memory takes 100. Each trip brings 8 neighbouring cells, and the cache holds 8 such groups.');
   const show = () => fill(out, ['rows', 'columns'].map(k => read(k === 'rows' ? 'Row by row' : 'Column by column', done[k] ? `${done[k].time.toLocaleString('en')} units, ${done[k].misses} trips` : 'not run')));
   const go = order => { clearInterval(timer); const r = cacheRun(order); [...grid.children].forEach(c => { c.className = ''; }); let i = 0; timer = setInterval(() => { for (let k = 0; k < 2 && i < 256; k++, i++) grid.children[r.steps[i].cell].className = r.steps[i].hit ? 'hit' : 'miss'; if (i >= 256) { clearInterval(timer); done[order] = r; show(); if (done.rows && done.columns) { note.textContent = `Same 256 cells, ${(done.columns.time / done.rows.time).toFixed(1)} times slower. Going down a column, every step needs a new group, and the cache throws out each group before it is used again.`; ctx.done(); } } }, 16); };
   root.append(row(h('button', { class: 'btn', type: 'button', onclick: () => go('rows') }, 'Read row by row'), h('button', { class: 'btn', type: 'button', onclick: () => go('columns') }, 'Read column by column')), grid, h('p', { class: 'legend' }, h('i', { class: 'hit' }), ' from the cache ', h('i', { class: 'miss' }), ' trip to memory'), out, note); show();
@@ -108,7 +114,7 @@ export function cache(root, ctx) {
 }
 
 export function power(root, ctx) {
-  let v = 1.2, n = 1, p = 0.9; const out = h('div', { class: 'readings' }), bar = h('div', { class: 'meter' }, h('span')), cores = h('div', { class: 'cores' }), note = h('p', { class: 'simnote', role: 'status' });
+  let v = 1.2, n = 1, p = 0.9; const out = h('div', { class: 'readings' }), bar = h('div', { class: 'meter' }, h('span')), cores = h('div', { class: 'cores dark' }), note = h('p', { class: 'simnote', role: 'status' });
   const draw = () => { const r = chipPower(v, n, p), hot = r.watts > 15; bar.firstChild.style.width = Math.min(100, r.watts / 30 * 100) + '%'; bar.classList.toggle('bad', hot); fill(cores, Array.from({ length: n }, () => h('i', { style: `opacity:${0.25 + (v - 0.6) * 1.2}` }))); fill(out, read('Clock', r.ghz.toFixed(1) + ' GHz'), read('Power', r.watts.toFixed(1) + ' W', hot ? 'bad' : ''), read('Speed', r.speed.toFixed(1))); const ok = !hot && r.speed >= 7 && p === 0.9; note.textContent = hot ? 'Over 15 W. This chip would overheat.' : ok ? 'That works. Now set the splittable part to 50% and look for the best design again.' : `Within the limit. The speed must reach 7${p === 0.9 ? '' : ' with 90% splittable'}.`; if (ok) ctx.done(); };
   root.append(cores, slider('Voltage', { min: 0.6, max: 1.2, step: 0.01, value: v, show: x => x.toFixed(2) + ' V', onchange: x => { v = x; draw(); } }), slider('Cores', { min: 1, max: 16, step: 1, value: n, onchange: x => { n = x; draw(); } }), slider('Part of the job that can be split', { min: 0, max: 1, step: 0.05, value: p, show: x => Math.round(x * 100) + '%', onchange: x => { p = Math.round(x * 100) / 100; draw(); } }), bar, h('p', { class: 'tick' }, 'The mark shows 15 W.'), out, note); draw();
 }

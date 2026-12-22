@@ -46,5 +46,5 @@ export function gatelab(root, ctx) {
     else result = { rows: r.rows, msg: `${r.rows.filter(x => !x.ok).length} of ${r.rows.length} rows are wrong. Set the inputs to one of the marked rows and follow the signal.` };
     draw();
   }
-  const goal = h('p', { class: 'goal' }); root.append(tabs, goal, tools, h('div', { class: 'boardwrap' }, svg), info); open(level);
+  const goal = h('p', { class: 'goal' }); root.append(tabs, goal, tools, h('div', { class: 'boardwrap dark' }, svg), info); open(level);
 }

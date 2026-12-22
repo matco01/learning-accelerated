@@ -1,116 +1,96 @@
-import { h, fill, rich, inline, area, choices, copy } from './ui.js';
-import { state, rec, save, stepsDone, key, finish, addQuestion, uid } from './store.js';
-import { LABELS, lessons, tracks } from './content/index.js';
-import { missions } from './core/missions.js';
-import { sims } from './sims/index.js';
-import { studyView } from './study.js';
-export const STEPS = ['Guess', 'Ask why', 'Study', 'Build', 'Explain', 'Challenge'];
-const btn = (t, f, c = '', extra = {}) => h('button', { type: 'button', class: 'btn ' + c, onclick: f, ...extra }, t);
+// A lesson: six short stages, one card at a time. Nothing has to be typed.
+import { h, fill, inline, rich, btn, shuffle } from './ui.js';
+import { icon } from './icons.js';
+import { sfx, sparks, soundsOn, setSounds } from './fx.js';
+import { state, rec, save, complete, addQuestion, uid, key, today } from './store.js';
+import { STAGES, strength } from './core/state.js';
+import { LABELS, lessons, cardsOf, unitById } from './content/index.js';
+import { deck, brief } from './deck.js';
+import { taskCard, sceneCard, photoCard, optionCard, options } from './cards.js';
+import { missionCard } from './mission.js';
+import { preview } from './film.js';
+import { films } from './films.js';
+import checks from './content/checks.js';
+import { photos } from './content/media.js';
+import { RISKS } from './content/forge.js';
 
-export function mountSim(root, build, data, done) {
-  const box = h('div', { class: 'sim' }); root.append(box);
-  try { return sims[build.id](box, { build, data, lab: state.lab, save, done }); }
-  catch (e) { console.error(e); fill(box, h('p', { class: 'simnote' }, 'This simulator stopped working: ' + e.message)); }
+const guessCard = (l, r) => api => {
+  const g = l.play.guess, pic = preview(films[l.id][0]), sure = h('div', { class: 'sure', hidden: true }); api.onleave(pic.stop); api.actions();
+  const box = options(g.o, null, i => { r.guess = g.o[i]; r.pick = i; r.grade = i === g.a ? 'right' : i === g.near ? 'partly' : 'wrong'; r.revealed = true; save(); sfx('tap'); sure.hidden = false; sure.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); sure.querySelector('button').focus({ preventScroll: true }); }, { mix: true });
+  fill(sure, h('h2', { class: 'ask small' }, 'How sure are you?'), h('div', { class: 'surerow' }, [[25, 'Just guessing'], [50, 'Half sure'], [75, 'Fairly sure'], [95, 'Certain']].map(([v, t]) => h('button', { type: 'button', class: 'chip', onclick: () => { r.confidence = v; save(); api.next(); } }, t))));
+  return h('div', { class: 'guesscard' }, h('div', { class: 'heroscreen' }, pic.el), h('h1', { class: 'ask' }, l.title), h('p', { class: 'hook' }, inline(l.hook)), box, sure);
+};
+const revealCard = (l, r) => api => { const g = l.play.guess, good = r.grade === 'right'; api.ok(); return h('div', { class: 'qcard reveal' }, h('p', { class: 'eyebrow' }, 'Back to your guess'), h('h1', { class: 'ask' }, l.title), r.guess ? h('div', { class: 'verdict ' + (good ? 'right' : r.grade === 'partly' ? 'half' : 'wrong') }, icon(good ? 'check' : r.grade === 'partly' ? 'discover' : 'close'), h('div', {}, h('span', { class: 'soft' }, `You said, ${({ 25: 'just guessing', 50: 'half sure', 75: 'fairly sure', 95: 'certain' })[r.confidence] || 'unsure'}`), h('b', {}, r.guess))) : null, good ? null : h('div', { class: 'verdict right' }, icon('check'), h('div', {}, h('span', { class: 'soft' }, r.grade === 'partly' ? 'Partly right. Better:' : 'Now you know better'), h('b', {}, g.o[g.a]))), h('p', { class: 'full' }, inline(l.answer))); };
+
+function discover(l, r) {
+  const scenes = films[l.id], tasks = checks[l.id], at = l.play.at, list = [], miss = (r.miss ||= []);
+  const task = (j, again) => taskCard(tasks[j], { eyebrow: again ? 'Second try' : null, key: again ? null : l.play.key[j], more: () => [h('h3', {}, l.study[j].h), rich(l.study[j].t)] }, good => { const k = miss.indexOf(j); if (good && again && k >= 0) miss.splice(k, 1); if (!good && k < 0) miss.push(j); save(); });
+  scenes.forEach((s, i) => { list.push(sceneCard(s, `${l.short}: scene ${i + 1}`)); at.forEach((x, j) => { if (Math.min(x, scenes.length - 1) === i) { list.push(task(j)); (photos[l.id] || []).filter(p => p.at === j).forEach(p => list.push(photoCard(p))); } }); });
+  // Missed tasks come back before the lesson moves on.
+  list.push(api => { const again = [...miss]; api.add(...again.map(j => task(j, true)), revealCard(l, r)); if (!again.length) { queueMicrotask(api.next); return h('div'); } api.ok('Try again'); return h('div', { class: 'qcard center' }, h('span', { class: 'badge' }, icon('replay')), h('h1', { class: 'ask' }, again.length === 1 ? 'One more look at the one you missed' : `One more look at the ${again.length} you missed`), h('p', { class: 'soft' }, 'Getting it right the second time is what makes it stick.')); });
+  return list;
 }
-export function lessonPage(l, stepNo, onLeave) {
-  const r = rec(l.id), page = h('article', { class: `lesson ${l.track}` }), bar = h('ol', { class: 'steps' }), body = h('div', { class: 'stepbody' }), end = h('div');
-  const go = n => { location.hash = `#/lesson/${l.id}/${n + 1}`; };
-  const refresh = () => { const d = stepsDone(l); fill(bar, STEPS.map((t, i) => h('li', {}, h('a', { href: `#/lesson/${l.id}/${i + 1}`, class: d[i] ? 'done' : '', 'aria-current': i === stepNo ? 'step' : null }, t, d[i] ? h('span', { class: 'sr' }, ' (done)') : null)))); };
-  const next = (enabled = true) => stepNo < 5 ? btn(`Next: ${STEPS[stepNo + 1].toLowerCase()}`, () => go(stepNo + 1), 'primary', { disabled: !enabled }) : null;
-  const redraw = () => { save(); refresh(); fill(body, views[stepNo]()); };
-
-  const guess = () => {
-    if (!r.revealed) {
-      const b = btn('Lock in my guess', () => { r.revealed = true; redraw(); }, 'primary', { disabled: !(r.guess || '').trim() || !r.confidence }), upd = () => { b.disabled = !(r.guess || '').trim() || !r.confidence; };
-      const conf = h('div'), pick = () => fill(conf, choices([[25, 'Just guessing'], [50, 'Half sure'], [75, 'Fairly sure'], [95, 'Almost certain']], r.confidence, v => { r.confidence = v; save(); pick(); upd(); }, 'How sure are you?')); pick();
-      return [h('p', { class: 'lead' }, inline(l.hook)), area('Your guess, before you see anything', r.guess, v => { r.guess = v; save(); upd(); }, { rows: 4, placeholder: 'A wrong guess is useful. It shows what to look for.' }), h('p', { class: 'label' }, 'How sure are you?'), conf, h('div', { class: 'actions' }, b)];
-    }
-    return [h('p', { class: 'lead' }, inline(l.hook)), h('h3', {}, 'You said'), h('blockquote', {}, r.guess), h('h3', {}, 'The short answer'), h('div', { class: 'answerbox' }, rich(l.answer)), h('p', { class: 'label' }, 'How close were you?'), choices([['wrong', 'Off'], ['partly', 'Partly right'], ['right', 'Right']], r.grade, v => { r.grade = v; redraw(); }, 'How close were you?'), h('div', { class: 'actions' }, next(!!r.grade))];
-  };
-  const why = () => {
-    const out = []; let open = true;
-    l.whys.forEach((w, i) => {
-      if (!open) return; const a = (r.whys[i] ||= { text: '', seen: false });
-      if (a.seen) out.push(h('li', {}, h('h3', {}, inline(w.q)), a.text.trim() ? h('p', { class: 'mine' }, 'You: ' + a.text) : null, h('div', {}, rich(w.a))));
-      else { open = false; const b = btn('Compare', () => { a.seen = true; redraw(); }, 'primary', { disabled: !a.text.trim() }); out.push(h('li', { class: 'open' }, h('h3', {}, inline(w.q)), area('Your answer', a.text, v => { a.text = v; save(); b.disabled = !v.trim(); }, { rows: 3, hidden: true, placeholder: 'What do you think?' }), h('div', { class: 'actions' }, b, btn('I do not know yet', () => { a.seen = true; redraw(); }, 'quiet')))); }
-    });
-    const parts = [h('p', { class: 'lead' }, 'Keep asking why until you hit the bottom. Answer each one yourself first.'), h('ol', { class: 'whys' }, out)];
-    if (open) {
-      parts.push(h('h3', {}, 'What kind of bottom is this?'), h('p', {}, 'Is the last answer something nobody can change, or a decision somebody made?'), choices(Object.entries(LABELS).map(([k, v]) => [k, v.name]), r.endGuess, v => { r.endGuess = v; redraw(); }, 'Kind of bottom'));
-      if (r.endGuess) parts.push(h('div', { class: 'answerbox' }, h('p', {}, h('strong', {}, `This lesson says: ${LABELS[l.end].name.toLowerCase()}. `), r.endGuess === l.end ? 'You saw it the same way. ' : `You chose "${LABELS[r.endGuess].name}". If you have good reasons, keep them. `, LABELS[l.end].about), rich(l.endNote)));
-      let q = ''; const said = h('span', { role: 'status', class: 'said' }); const f = area('Your own next why', '', v => { q = v; }, { rows: 2, placeholder: 'What still bothers you about this?' });
-      parts.push(f, h('div', { class: 'actions' }, btn('Save my question', () => { if (addQuestion(q, l.id)) { q = ''; f.querySelector('textarea').value = ''; said.textContent = 'Saved under Ideas.'; } else said.textContent = 'Write a question first.'; }), next(!!r.endGuess), said));
-    }
-    return parts;
-  };
-  const study = () => studyView(l, r, onLeave, () => refresh());
-  const builds = () => [l.builds.map((b, i) => {
-    const d = (r.builds[key(b)] ||= { data: {} }), sec = h('section', { class: 'build' }), after = h('div');
-    const showAfter = () => { if (!d.done) return fill(after); let said; fill(after, h('div', { class: 'donebox' }, h('p', {}, h('strong', {}, 'Mission complete.'), d.predict ? ` You predicted: "${d.predict}"` : ''), area('What surprised you?', d.surprise, v => { d.surprise = v; save(); }, { rows: 2, placeholder: 'Compare what happened with your prediction.' }), h('div', { class: 'actions' }, btn('Save it as a question', () => { said.textContent = addQuestion(d.surprise || '', l.id) ? 'Saved under Ideas.' : 'Write something first.'; }), said = h('span', { role: 'status', class: 'said' })))); };
-    const done = () => { if (!d.done) { d.done = true; save(); refresh(); nav?.replaceChildren(next()); showAfter(); } };
-    const start = () => { const place = h('div'); fill(sec, h('h3', {}, b.title), h("p", { class: "goal" }, inline(b.goal)), place, after); showAfter(); if (b.kind === 'code') codeMission(place, b, d, done); else onLeave(mountSim(place, b, d.data, done)); };
-    if (d.started) start(); else { const s = btn('Lock it in and start', () => { d.started = true; save(); start(); }, 'primary', { disabled: !(d.predict || '').trim() }); fill(sec, h('h3', {}, l.builds.length > 1 ? `${i + 1}. ${b.title}` : b.title), h("p", { class: "goal" }, inline(b.goal)), h('p', {}, h("strong", {}, "Predict first. "), inline(b.predict)), area('Your prediction', d.predict, v => { d.predict = v; save(); s.disabled = !v.trim(); }, { rows: 2 }), h('div', { class: 'actions' }, s)); }
-    return sec;
-  }), nav = h('div', { class: 'actions' }, next())];
-  let nav;
-  const explain = () => {
-    const found = h('p', { class: 'jargon', role: 'status' }), list = () => { const t = (r.explain || '').toLowerCase(), w = l.explain.jargon.filter(j => t.includes(j)); found.textContent = w.length ? `Expert words you used: ${w.join(', ')}. Did you explain each one?` : ''; };
-    const b = btn('Check my explanation', () => { r.explainShown = true; redraw(); }, 'primary', { disabled: (r.explain || '').trim().length < 80 }), count = h('span', { class: 'said' });
-    const upd = () => { const n = (r.explain || '').trim().length; b.disabled = n < 80; count.textContent = n < 80 ? 'Write at least two or three sentences.' : ''; list(); }; upd();
-    const cb = h('button', { type: 'button', class: 'btn', onclick: () => copy(tutorPrompt(l, r.explain), cb) }, 'Copy it for Claude to question');
-    return [h('p', { class: 'lead' }, l.explain.prompt), h('p', {}, 'Write it from memory. Where you get stuck is exactly what you have not understood yet.'), area('Your explanation', r.explain, v => { r.explain = v; save(); upd(); }, { rows: 9, hidden: true }), found,
-      r.explainShown ? [h('h3', {}, 'Which of these did you cover?'), h('div', { class: 'checks' }, l.explain.points.map((p, i) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: r.checks.includes(i), onchange: e => { r.checks = e.target.checked ? [...r.checks, i] : r.checks.filter(x => x !== i); save(); } }), p))), h('p', {}, 'Add what is missing, in your own words. For a harder test, copy it into Claude: the prompt tells it to look for gaps without giving away the answer.'),
-        h('div', { class: 'actions' }, cb, r.explainDone ? next() : btn('My explanation is good now', () => { r.explainDone = true; redraw(); }, 'primary'))] : h('div', { class: 'actions' }, b, count)];
-  };
-  const challenge = () => {
-    const d = (r.idea ||= {}), said = h('span', { role: 'status', class: 'said' }); const pick = i => { d.pick = i; redraw(); };
-    const f = [h('p', { class: 'lead' }, 'Now break something. Choose an assumption and ask what would follow if it were wrong.'), h('div', { class: 'duel' }, l.challenges.map((c, i) => h('button', { type: 'button', class: 'answer', 'aria-pressed': String(d.pick === i), onclick: () => pick(i) }, h('b', {}, c.assume), h('span', {}, c.ask))))];
-    if (d.pick !== undefined) {
-      const b = btn('Save the idea', () => { state.ideas.unshift({ id: uid(), from: l.id, at: new Date().toISOString(), breaks: l.challenges[d.pick].assume, idea: d.idea.trim(), works: d.works || '', fails: d.fails || '', test: d.test.trim(), status: 'new', result: '' }); r.challenged = true; r.idea = {}; redraw(); }, 'primary'), upd = () => { b.disabled = !(d.idea || '').trim() || !(d.test || '').trim(); }; const F = (k, t, p, rows = 2) => area(t, d[k], v => { d[k] = v; save(); upd(); }, { rows, placeholder: p }); upd();
-      f.push(F('idea', 'Your idea', 'It can be strange. It must not be vague.', 3), F('works', 'Why it might work', ''), F('fails', 'Why it might fail', 'Look for the strongest reason, not the easiest.'), F('test', 'The cheapest test', 'What could you do this week, for almost no money, that would tell you more?'), h('div', { class: 'actions' }, b));
-    }
-    if (r.challenged) f.push(h('div', { class: 'donebox' }, h('p', {}, 'Your idea is saved under ', h('a', { href: '#/ideas' }, 'Ideas'), '.')));
-    return [...f, said];
-  };
-  const views = [guess, why, study, builds, explain, challenge], i = lessons.indexOf(l);
-  const ending = () => { const d = stepsDone(l), left = STEPS.filter((_, k) => !d[k]); fill(end, stepNo !== 5 ? null : h('section', { class: 'finish' }, r.doneAt ? [h('h3', {}, 'Lesson finished'), h('p', {}, 'Its questions come back tomorrow, then after 3, 7 and 16 days, for as long as you remember them.'), lessons[i + 1] ? h('a', { class: 'btn primary', href: `#/lesson/${lessons[i + 1].id}/1` }, `Next: ${lessons[i + 1].title}`) : h('a', { class: 'btn primary', href: '#/' }, 'Back to the stack')] : [h('h3', {}, 'Finish the lesson'), h('p', {}, left.length ? `Still open: ${left.join(', ').toLowerCase()}. You can finish now and come back to them.` : 'You did every step.'), btn('Finish and plan reviews', () => { finish(l); ending(); }, 'primary')])); };
-  const base = refresh; const refreshAll = () => { base(); ending(); };
-  page.append(h('p', { class: 'where' }, h('a', { href: '#/' }, 'The stack'), ` / ${tracks.find(t => t.id === l.track).name} / ${l.short}`), h('h1', {}, l.title), bar, body, end);
-  refreshAll(); fill(body, views[stepNo]()); save();
-  const mo = new MutationObserver(ending); mo.observe(body, { childList: true }); onLeave(() => mo.disconnect());
-  return page;
+function play(l) {
+  const list = l.builds.map(b => missionCard(l, b)); return list;
 }
-export const tutorPrompt = (l, text) => `I am learning by explaining things in my own words. Topic: "${l.title}"\n\nMy explanation:\n${text}\n\nBe a strict but friendly tutor:\n1. Say in one sentence what I got right.\n2. Find my most important mistake or gap. Do not tell me the answer. Ask me one question that lets me find it myself.\n3. Name any word I used without explaining it.\nWait for my answer before you continue.`;
-
-export function codeMission(root, b, d, done) {
-  const m = missions[b.id]; d.hints ||= 0; const out = h('div', { class: 'results', role: 'status' }), hints = h('div'); let armed = true, worker, timer;
-  const ed = h('textarea', { class: 'code', rows: Math.max(16, m.starter.split('\n').length + 3), spellcheck: 'false', autocapitalize: 'off', 'aria-label': 'Your code', value: d.code ?? m.starter, oninput: e => { d.code = e.target.value; save(); } });
-  const put = t => { ed.setRangeText(t, ed.selectionStart, ed.selectionEnd, 'end'); d.code = ed.value; save(); };
-  ed.addEventListener('keydown', e => { if (e.key === 'Escape') { armed = false; return; } if (e.key === 'Tab' && armed && !e.shiftKey) { e.preventDefault(); put('  '); } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go(); } else if (e.key === 'Enter') { const line = ed.value.slice(0, ed.selectionStart).split('\n').at(-1); e.preventDefault(); put('\n' + line.match(/^\s*/)[0] + (/\{\s*$/.test(line) ? '  ' : '')); } if (e.key !== 'Tab') armed = true; });
-  const show = r => { run.disabled = false; fill(out, r.error ? h('p', { class: 'bad' }, r.error) : h('ul', { class: 'tests' }, r.results.map(t => h('li', { class: t.ok ? 'ok' : 'no' }, h('b', {}, t.ok ? 'Passed: ' : 'Not yet: '), t.name, t.ok ? null : h('span', {}, 'Expected ', h('code', {}, t.want), ' but got ', h('code', {}, t.got))))), r.logs?.length ? [h('p', { class: 'label' }, 'Printed with console.log'), h('pre', {}, r.logs.join('\n'))] : null, r.ok ? h('p', {}, h('strong', {}, 'All tests pass.')) : null); if (r.ok) done(); };
-  const go = () => { if (run.disabled) return; run.disabled = true; fill(out, h('p', {}, 'Running.')); const stop = () => { clearTimeout(timer); worker.terminate(); }; worker = new Worker('/core/worker.js', { type: 'module' });
-    worker.onerror = () => { stop(); show({ error: 'The code could not be run.' }); };
-    worker.onmessage = e => { if (e.data.ready) { timer = setTimeout(() => { stop(); show({ error: 'Stopped after 3 seconds. A loop probably never ends: check what makes its condition false.' }); }, 3000); worker.postMessage({ id: b.id, code: ed.value }); } else { stop(); show(e.data); } }; };
-  const run = btn('Run the tests', go, 'primary');
-  const drawHints = () => fill(hints, d.hints ? h('ol', { class: 'hints' }, m.hints.slice(0, d.hints).map(t => h('li', {}, t))) : null, d.hints < m.hints.length ? h('button', { type: 'button', class: 'link', onclick: () => { d.hints++; save(); drawHints(); } }, d.hints ? 'Show another hint' : 'Show a hint') : null); drawHints();
-  let sure = false; const reset = btn('Start over', () => { if (!sure) { sure = true; reset.textContent = 'Really delete my code?'; setTimeout(() => { sure = false; reset.textContent = 'Start over'; }, 3000); return; } ed.value = m.starter; d.code = m.starter; sure = false; reset.textContent = 'Start over'; save(); }, 'quiet');
-  root.append(ed, h('div', { class: 'actions' }, run, reset, h('span', { class: 'said' }, 'Ctrl + Enter runs the tests')), out, hints, h('details', {}, h('summary', {}, 'The JavaScript you need here'), h('pre', { class: 'crib' }, CRIB)));
+const depth = (n, all) => h('div', { class: 'depth', 'aria-label': `Level ${n + 1} of ${all}` }, Array.from({ length: all }, (_, i) => h('i', { class: i < n ? 'past' : i === n ? 'now' : '' })));
+function dig(l, r) {
+  const n = l.whys.length;
+  return [...l.whys.map((w, i) => api => { const [text, more] = brief(w.a), o = l.play.whys[i]; return h('div', { class: 'digcard' }, depth(i, n + 1), h('div', { class: 'qcard' }, h('p', { class: 'eyebrow' }, i ? 'And why is that?' : 'Dig down'), h('h1', { class: 'ask' }, inline(w.q)), options(o, 0, k => { (r.whys[i] ||= {}).seen = true; r.whys[i].text ||= o[k]; save(); api.result(k === 0, k === 0 ? 'Right' : 'Not quite', text, more, 'Dig deeper'); }, { mix: true }))); }),
+    api => h('div', { class: 'digcard' }, depth(n, n + 1), h('div', { class: 'qcard' }, h('p', { class: 'eyebrow' }, 'You hit the bottom'), h('h1', { class: 'ask' }, 'What kind of ground is this?'), h('p', { class: 'soft' }, 'Only some kinds of ground can be moved. This is where inventors look.'), h('div', { class: 'opts two' }, Object.entries(LABELS).map(([k, v], i) => h('button', { type: 'button', class: 'opt tall', 'data-key': String(i + 1), 'data-label': k, onclick: e => { const box = e.currentTarget.parentNode; [...box.children].forEach(b => { b.disabled = true; if (b.dataset.label === l.end) b.classList.add('right'); }); if (k !== l.end) e.currentTarget.classList.add('wrong'); r.endGuess = k; save(); api.result(k === l.end, `${LABELS[l.end].name}`, l.endNote); } }, h('b', {}, v.name), h('span', {}, v.about))))))];
 }
-const CRIB = `let total = 0;              // a value that can change
-const list = [4, 8, 15];    // a list; positions start at 0
-list[0]                     // 4
-list.length                 // 3
-list.push(16);              // add at the end
+const lieCard = l => api => {
+  const lines = shuffle([...l.explain.points.map(t => [t, true]), [l.trap.wrong, false]]), box = h('div', { class: 'opts' });
+  lines.forEach(([t, ok], k) => box.append(h('button', { type: 'button', class: 'opt', 'data-key': String(k + 1), 'data-lie': ok ? null : '1', onclick: e => { [...box.children].forEach(b => { b.disabled = true; if (b.dataset.lie) b.classList.add('lie'); }); if (ok) e.currentTarget.classList.add('wrong'); api.result(!ok, ok ? 'That one is true' : 'You caught it', l.trap.right); } }, h('kbd', { 'aria-hidden': 'true' }, String(k + 1)), h('span', {}, t.replace(/\.$/, '')))));
+  return h('div', { class: 'qcard' }, h('div', { class: 'student' }, h('span', { class: 'botface', 'aria-hidden': 'true' }, h('i'), h('i')), h('p', {}, 'I learned this from you. Did I get it all right?')), h('h1', { class: 'ask' }, 'One of these is wrong. Which one?'), box);
+};
+// Explaining out loud without the expert words. The hardest test there is, and it needs no keyboard.
+const sayCard = (l, r) => api => {
+  const root = h('div', { class: 'qcard center say' }); let timer; api.onleave(() => clearInterval(timer));
+  const banned = h('div', { class: 'banned' }, l.explain.jargon.slice(0, 6).map(j => h('span', {}, j)));
+  const intro = () => { fill(root, h('p', { class: 'eyebrow' }, 'Say it out loud'), h('h1', { class: 'ask' }, l.explain.prompt), h('p', { class: 'soft' }, 'You have one minute. These words are forbidden:'), banned, h('p', { class: 'soft' }, 'Where you get stuck is exactly what you have not understood yet.')); api.cta('Start talking', talk, true, btn('I cannot talk right now', check, 'quiet')); };
+  const talk = () => { let left = 60; const num = h('b', {}, '60'), ring = h('div', { class: 'ring', style: '--p:100' }, num); fill(root, h('h1', { class: 'ask' }, l.explain.prompt), ring, banned); timer = setInterval(() => { left--; num.textContent = left; ring.style.setProperty('--p', left / 60 * 100); if (left <= 0) check(); }, 1000); api.cta('I am done', check); };
+  const check = () => {
+    clearInterval(timer); const got = new Set(), text = h('textarea', { rows: 5, 'aria-label': 'Your explanation in writing', placeholder: 'Only if you like writing.', value: r.explain || '', oninput: e => { r.explain = e.target.value; save(); } });
+    const upd = () => { const left = l.explain.points.length - got.size; api.cta(left === 0 ? 'Done' : left === l.explain.points.length ? 'I covered none of them' : `Done, ${left} missing`, () => { r.explainDone = true; save(); left ? again() : api.next(); }); };
+    const again = () => { const miss = l.explain.points.filter((_, i) => !got.has(i)); fill(root, h('p', { class: 'eyebrow' }, 'Say only these, once more'), h('ul', { class: 'missing' }, miss.map(m => h('li', {}, m)))); api.ok('Said it'); };
+    fill(root, h('h1', { class: 'ask' }, 'Which of these did you explain?'), h('p', { class: 'soft' }, 'Be honest, nobody is watching.'), h('div', { class: 'ticks' }, l.explain.points.map((p, i) => h('button', { type: 'button', class: 'tick', 'aria-pressed': 'false', 'data-key': String(i + 1), onclick: e => { got.has(i) ? got.delete(i) : got.add(i); e.currentTarget.setAttribute('aria-pressed', String(got.has(i))); sfx('tap'); upd(); } }, icon('check'), p))), h('details', {}, h('summary', {}, 'Write it down instead'), text)); upd();
+  };
+  intro(); return root;
+};
+const teach = (l, r) => [taskCard({ type: 'order', q: 'Tell the story from cause to effect.', items: l.play.chain, y: 'If you can tell it as a chain, you understand it. If you only know the words, you do not.' }), lieCard(l), sayCard(l, r)];
 
-for (let i = 0; i < list.length; i++) {
-  total = total + list[i];  // runs once for each position
+function invent(l, r) {
+  const d = (r.idea ||= {}), root = h('div', { class: 'qcard' });
+  return [api => { api.actions(btn('Skip for now', api.next, 'quiet'));
+    const choose = () => { fill(root, h('p', { class: 'eyebrow' }, 'Break something'), h('h1', { class: 'ask' }, 'Everybody assumes one of these. Pick one and imagine it is wrong.'), h('div', { class: 'opts two' }, l.challenges.map((c, i) => h('button', { type: 'button', class: 'opt tall', 'data-key': String(i + 1), onclick: () => { d.pick = i; save(); sfx('flip'); think(); } }, h('s', {}, c.assume), h('span', {}, c.ask))))); };
+    const think = () => {
+      const c = l.challenges[d.pick]; let risk = RISKS.find(x => x.id === d.risk), test = d.test; const tests = h('div'), text = h('input', { type: 'text', class: 'wide', maxlength: 240, value: d.idea || '', 'aria-label': 'Your idea in one sentence', placeholder: 'What if ...', oninput: e => { d.idea = e.target.value; save(); upd(); } });
+      const upd = () => api.cta('Save the idea', () => { state.ideas.unshift({ id: uid(), from: l.id, at: new Date().toISOString(), breaks: c.assume, idea: d.idea.trim(), works: '', fails: risk.ask, test, status: 'new', result: '' }); r.challenged = true; r.idea = {}; save(); sfx('good'); api.next(); }, !!(d.idea || '').trim() && !!test, btn('No idea yet, keep the question', () => { addQuestion(c.ask, l.id); r.challenged = true; r.idea = {}; save(); api.next(); }, 'quiet'));
+      const pick = () => fill(tests, h('div', { class: 'surerow' }, RISKS.map(x => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(x === risk), onclick: () => { risk = x; d.risk = x.id; test = null; pick(); upd(); } }, x.ask))), risk ? [h('h2', { class: 'ask small' }, 'Then test that first. Which way is the cheapest for you?'), h('div', { class: 'opts' }, risk.tests.map(t => h('button', { type: 'button', class: 'opt', 'aria-pressed': String(t === test), onclick: () => { test = d.test = t; save(); pick(); upd(); } }, h('span', {}, t))))] : null);
+      fill(root, h('p', { class: 'eyebrow' }, 'What if this is wrong?'), h('h1', { class: 'ask struck' }, h('s', {}, c.assume)), h('p', { class: 'hook' }, c.ask), h('label', { class: 'field' }, h('span', { class: 'label' }, 'One sentence. It may be strange, but not vague.'), text), h('h2', { class: 'ask small' }, 'What worries you most about it?'), tests); pick(); upd();
+    };
+    d.pick === undefined ? choose() : think(); return root; }];
 }
-for (const item of list) { }  // runs once for each item
+export const pips = st => h('span', { class: 'pips', role: 'img', 'aria-label': `${st.learned ? 'learned' : 'not learned yet'}, ${st.practised ? 'practised' : 'not practised yet'}, ${st.lasting ? 'lasting' : 'not lasting yet'}` }, ['learned', 'practised', 'lasting'].map(k => h('i', { class: st[k] ? 'on' : '' })));
+export const ideaCard = l => h('div', { class: `principle ${l.track}` }, h('span', { class: 'corner' }, icon(l.id)), h('h2', {}, l.play.idea.name), h('p', {}, l.play.idea.rule), h('p', { class: 'seen' }, l.play.idea.seen));
 
-if (total === 43) { } else { }  // === asks "is it equal?"
+function ending(l, r) {
+  const i = lessons.indexOf(l), next = lessons[i + 1], open = STAGES.filter(s => !r.done[s.id] && s.id !== 'invent'), last = !next || next.unit !== l.unit;
+  const card = ideaCard(l); setTimeout(() => { sfx('win'); sparks(card, 60); }, 350);
+  return h('div', { class: 'endcard' }, h('h1', { class: 'ask' }, open.length ? 'Good work. Some parts are still open.' : `You can explain ${l.short.toLowerCase() === 'code' ? 'code' : 'this'} now`), open.length ? h('div', { class: 'surerow' }, open.map(s => h('a', { class: 'btn', href: `#/lesson/${l.id}/${STAGES.indexOf(s) + 1}` }, s.name))) : h('p', { class: 'soft' }, 'Tomorrow you will be asked again. Each time you still know it, the pause gets longer.'),
+    h('p', { class: 'eyebrow' }, 'A principle you can take anywhere'), card, h('div', { class: 'endacts' }, last && !open.length ? h('a', { class: 'btn primary main', href: '#/checkpoint/' + l.unit }, `Checkpoint: ${unitById[l.unit].name}`) : next ? h('a', { class: 'btn primary main', href: `#/lesson/${next.id}/1` }, `Next: ${next.short}`) : null, h('a', { class: 'btn', href: '#/practice/' + l.id }, 'Practise this'), h('a', { class: 'btn quiet', href: '#/' }, 'Back to the map')));
+}
 
-const person = { name: 'Eva', age: 20 };
-person.name                 // 'Eva'
-
-function double(x) { return x * 2; }
-console.log(double(4));     // print something to check it`;
+export function lessonPage(l, n, onLeave) {
+  const r = rec(l.id), stage = STAGES[n], root = h('div', { class: `player ${l.track}` }), place = h('div', { class: 'scroller' });
+  const tabs = h('nav', { class: 'stages', 'aria-label': 'Stages of this lesson' }, STAGES.map((s, i) => h('a', { href: `#/lesson/${l.id}/${i + 1}`, class: r.done[s.id] ? 'done' : '', 'aria-current': i === n ? 'step' : null, 'aria-label': s.name, title: s.about }, icon(r.done[s.id] && i !== n ? 'check' : s.id), h('span', {}, s.name))));
+  const snd = h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Sound effects', 'aria-pressed': String(soundsOn()), onclick: () => { setSounds(!soundsOn()); snd.setAttribute('aria-pressed', String(soundsOn())); fill(snd, icon(soundsOn() ? 'sound' : 'mute')); sfx('tap'); } }, icon(soundsOn() ? 'sound' : 'mute'));
+  root.append(h('header', { class: 'playtop' }, h('a', { class: 'iconbtn', href: '#/', 'aria-label': 'Close the lesson' }, icon('close')), h('span', { class: 'playname' }, l.short), tabs, h('a', { class: 'iconbtn tonotes', href: '#/notes/' + l.id, 'aria-label': 'Notes for this lesson' }, icon('book')), snd), place);
+  const cards = { guess: () => [guessCard(l, r)], discover: () => discover(l, r), play: () => play(l), dig: () => dig(l, r), teach: () => teach(l, r), invent: () => invent(l, r) }[stage.id]();
+  // What counts as done: every card seen, and for games every one that is not an expert mission.
+  const passed = () => stage.id === 'play' ? l.builds.filter(b => b.kind === 'sim').every(b => r.builds[key(b)]?.done) : stage.id === 'invent' ? !!r.challenged : true;
+  const pos = (r.pos ||= {}), start = r.done[stage.id] ? 0 : Math.min(pos[stage.id] || 0, cards.length - 1);
+  const d = deck({ cards, start, onmove: i => { if (i < cards.length) { pos[stage.id] = i; save(); } }, onfinish: () => { delete pos[stage.id]; if (passed()) complete(l, stage.id); save(); if (n < 5) location.hash = `#/lesson/${l.id}/${n + 2}`; else { tabs.querySelectorAll('a').forEach((a, i) => { if (r.done[STAGES[i].id]) a.className = 'done'; }); fill(place, ending(l, r)); } } });
+  onLeave(() => d.stop()); place.append(d.el); queueMicrotask(d.begin); return root;
+}

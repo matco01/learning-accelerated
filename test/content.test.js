@@ -1,34 +1,56 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { lessons, tracks, LABELS, allCards } from '../app/content/index.js';
+import { lessons, tracks, units, LABELS, allCards } from '../app/content/index.js';
 import { missions } from '../app/core/missions.js';
 import { LEVELS } from '../app/core/logic.js';
+import { key, STAGES } from '../app/core/state.js';
 import checks from '../app/content/checks.js';
+import play from '../app/content/play.js';
+import { PROBLEMS, TWISTS, RISKS } from '../app/content/forge.js';
 import { photos, videos } from '../app/content/media.js';
+const read = p => fs.readFileSync(new URL('../app/' + p, import.meta.url), 'utf8');
+const distinct = (list, at) => assert.equal(new Set(list).size, list.length, at + ': two options are the same');
 test('every lesson is complete and points to things that exist', () => {
-  const simSource = ['hardware', 'software', 'ai', 'gatelab'].map(f => fs.readFileSync(new URL(`../app/sims/${f}.js`, import.meta.url), 'utf8')).join('\n');
-  const ids = new Set();
+  const simSource = ['hardware', 'software', 'ai', 'gatelab', 'foundations', 'games'].map(f => read(`sims/${f}.js`)).join('\n'), icons = read('icons.js'), ids = new Set();
   for (const l of lessons) {
     assert.ok(!ids.has(l.id), 'duplicate ' + l.id); ids.add(l.id);
     assert.ok(tracks.some(t => t.id === l.track) && LABELS[l.end], l.id);
     for (const k of ['short', 'title', 'hook', 'answer', 'endNote']) assert.ok(l[k]?.length > 3, `${l.id}.${k}`);
     assert.ok(l.whys.length >= 5 && l.study.length >= 3 && l.cards.length >= 4 && l.challenges.length === 2 && l.builds.length && l.explain.points.length >= 4 && l.trap.wrong && l.trap.right, l.id);
     for (const j of l.explain.jargon) assert.equal(j, j.toLowerCase(), l.id);
-    for (const b of l.builds) { assert.ok(b.title && b.goal && b.predict, l.id); if (b.kind === 'code') assert.ok(missions[b.id], b.id); else assert.match(simSource, new RegExp(`export function ${b.id}\\(`)); for (const v of b.levels || []) assert.ok(LEVELS.some(x => x.id === v), v); }
+    for (const b of l.builds) { assert.ok(b.title && b.goal, l.id); if (b.kind === 'code') assert.ok(missions[b.id], b.id); else assert.match(simSource, new RegExp(`export (function|const) ${b.id}\\b`)); for (const v of b.levels || []) assert.ok(LEVELS.some(x => x.id === v), v); }
+    assert.ok(l.builds.some(b => b.kind === 'sim'), l.id + ' has no game'); assert.match(icons, new RegExp(`[ {']${l.id}'?: 'M`), l.id + ' has no icon');
     const text = JSON.stringify(l); assert.equal((text.match(/\*\*/g) || []).length % 2, 0, 'unbalanced ** in ' + l.id); assert.equal(text.split('[[').length, text.split(']]').length, 'unbalanced [[ in ' + l.id);
   }
+  for (const s of STAGES) assert.match(icons, new RegExp(` ${s.id}: 'M`), s.id);
   assert.equal(Object.keys(allCards).length, lessons.reduce((n, l) => n + l.cards.length, 0));
+  assert.deepEqual(units.flatMap(u => u.ids), lessons.map(l => l.id), 'the units and the order of the lessons do not agree');
+});
+test('the short, playable form of every lesson is complete', () => {
+  for (const l of lessons) {
+    const p = play[l.id], at = l.id; assert.ok(p, at);
+    assert.ok(p.guess.o.length >= 3 && p.guess.o[p.guess.a] && (p.guess.near === undefined || p.guess.o[p.guess.near] && p.guess.near !== p.guess.a), at + ' guess'); distinct(p.guess.o, at + ' guess');
+    assert.equal(p.at.length, l.study.length, at + ': each task needs its place in the film'); assert.ok(p.at.every(x => Number.isInteger(x) && x >= 0), at + ': at');
+    assert.equal(p.whys.length, l.whys.length, at + ' whys'); p.whys.forEach((o, i) => { assert.equal(o.length, 3, `${at} why ${i}`); distinct(o, `${at} why ${i}`); });
+    assert.equal(p.chain.length, 5, at + ' chain'); distinct(p.chain, at + ' chain'); for (const k of ['name', 'rule', 'seen']) assert.ok(p.idea[k].length > 3, `${at} idea.${k}`);
+    for (const k of Object.keys(p.key)) assert.ok(l.study[k], `${at} key ${k}`);
+    for (const b of l.builds) { const q = p.predict[key(b)]; assert.ok(q && q.o.length >= 2 && (q.a === null || q.o[q.a]) && (q.q || b.predict), `${at} ${key(b)} has no prediction`); distinct(q.o, `${at} ${key(b)}`); }
+    for (const k of Object.keys(p.predict)) assert.ok(l.builds.some(b => key(b) === k), `${at}: prediction for unknown ${k}`);
+    // The right answer must not give itself away by being much longer than the others.
+    for (const [i, o] of p.whys.entries()) assert.ok(o[0].length <= 1.45 * Math.max(o[1].length, o[2].length), `${at}: the right answer to why ${i} is much longer than the others`);
+  }
+  assert.ok(PROBLEMS.length >= 20 && TWISTS.length >= 12); for (const r of RISKS) assert.ok(r.ask && r.tests.length === 3); distinct(PROBLEMS, 'problems'); distinct(TWISTS, 'twists');
 });
 test('every part of the text has a task that can be solved', () => {
   for (const l of lessons) {
     const list = checks[l.id]; assert.equal(list?.length, l.study.length, l.id + ': one task per part');
     for (const c of list) {
       const at = `${l.id}: ${c.q}`; assert.ok(c.q && c.y, at);
-      if (c.type === 'pick') assert.ok(c.o.length >= 2 && c.o[c.a], at);
+      if (c.type === 'pick') { assert.ok(c.o.length >= 2 && c.o[c.a], at); distinct(c.o, at); }
       else if (c.type === 'num') assert.ok(c.a >= c.min && c.a <= c.max && (!c.log || c.min > 0), at);
       else if (c.type === 'order') assert.equal(new Set(c.items).size, c.items.length, at);
-      else if (c.type === 'match') assert.equal(new Set(c.pairs.map(p => p[1])).size, c.pairs.length, at);
+      else if (c.type === 'match') { assert.equal(new Set(c.pairs.map(p => p[1])).size, c.pairs.length, at); assert.ok(c.pairs.length <= 4, at + ': only four colours'); }
       else if (c.type === 'sort') assert.ok(c.items.every(i => c.bins[i[1]]) && new Set(c.items.map(i => i[1])).size === c.bins.length, at);
       else assert.fail('unknown type in ' + at);
     }
@@ -39,7 +61,7 @@ test('every photo exists, is not huge, and names its author and licence', () => 
     const l = lessons.find(x => x.id === id), at = `${id}: ${p.file}`; assert.ok(l?.study[p.at], at);
     for (const k of ['alt', 'text', 'by', 'lic']) assert.ok(p[k]?.length > 2, `${at} has no ${k}`);
     assert.ok(p.look?.length === 2 && p.look[0].endsWith('?'), at + ' has no question');
-    assert.match(p.page,/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, at); assert.match(p.lic, /^(CC0|CC BY|Public domain)/, at);
+    assert.match(p.page, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, at); assert.match(p.lic, /^(CC0|CC BY|Public domain)/, at);
     assert.ok(fs.statSync(new URL('../app/media/' + p.file, import.meta.url)).size < 700_000, at);
   }
   for (const [id, v] of Object.entries(videos)) assert.ok(lessons.some(l => l.id === id) && /^[\w-]{11}$/.test(v.id) && v.title && v.by, id);

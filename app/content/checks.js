@@ -2,10 +2,34 @@
 // P pick one, N guess a number, O put in order, M match pairs, S sort into two groups. P and N come before the text, the others after it.
 const P = (q, o, a, y) => ({ type: 'pick', q, o, a, y }), N = (q, min, max, a, unit, y, log = false) => ({ type: 'num', q, min, max, a, unit, y, log }), O = (q, items, y) => ({ type: 'order', q, items, y }), M = (q, pairs, y) => ({ type: 'match', q, pairs, y }), S = (q, bins, items, y) => ({ type: 'sort', q, bins, items, y });
 export default {
+atoms: [
+  M('Who carries which charge?', [['Proton', 'plus'], ['Electron', 'minus'], ['Neutron', 'none']], 'Three parts, and everything you can touch is made of them.'),
+  P('An atom has 8 protons and 10 electrons. What is its charge?', ['−2', '0', '+2'], 0, 'Two more minus than plus. This is an oxygen ion, as found in rust and in sand.'),
+  N('Sodium has 11 electrons. How many sit in its outer shell?', 0, 8, 1, '', '2 + 8 = 10, and one is left over. It gives that one away very easily.'),
+  S('Can the outer electrons wander?', ['They wander', 'They are tied down'], [['Copper', 0], ['Diamond', 1], ['Glass', 1], ['Iron', 0]], 'That is the whole difference between a wire and its plastic coat.'),
+],
+bits: [
+  N('What number is 0110?', 0, 15, 6, '', '4 + 2 = 6. The places are worth 8, 4, 2 and 1.'),
+  P('A friend writes "Käse" and you read "KÃ¤se". What went wrong?', ['Some bits got lost on the way to you', 'Sender and reader use different agreements', 'The font on your screen is broken'], 1, 'All the bits arrived. They were read with the wrong table.'),
+  M('What becomes which numbers?', [['A dot of a photo', 'red, green, blue'], ['A song', 'heights of a wave'], ['A sentence', 'one number per character']], 'Everything becomes numbers first, and then switches.'),
+  P('Which file shrinks the most when compressed?', ['A photo of a clear blue sky', 'A picture of random noise', 'Both shrink by the same amount'], 0, 'The sky repeats itself. Noise contains nothing you could predict.'),
+],
+program: [
+  O('Make toast. Put the steps in order.', ['Take a slice of bread', 'Put it in the toaster', 'Press the lever down', 'Wait until it pops up', 'Spread the butter'], 'Swap two correct steps and you get buttered crumbs in the toaster.'),
+  P('repeat until the bag is empty: take out one apple. How many lines do you need for 1,000 apples?', ['1,000', 'The same few lines', 'About 100'], 1, 'The length of a program no longer depends on the amount of work.'),
+  P('Which question can a machine answer?', ['Is this music nice?', 'Is the total more than 100?', 'Is it cold enough?'], 1, 'It needs a clear yes or no. "Cold enough" only works once you say how many degrees.'),
+  M('Which idea is needed?', [['Add up all prices', 'remember'], ['Do it for each customer', 'repeat'], ['Only if the password fits', 'decide']], 'Most programs are these three, mixed in different amounts.'),
+],
+patterns: [
+  P('sales = 5 × degrees + 20. How many ice creams at 30 degrees?', ['55', '170', '150'], 1, '5 × 30 + 20 = 170. Two knobs, and you can predict.'),
+  P('Line A misses by 3, 3 and 3. Line B misses by 0, 0 and 6. Which has the smaller squared error?', ['A, with 27', 'B, with 36', 'Both the same'], 0, '9 + 9 + 9 = 27 against 36. One big miss costs more than three small ones.'),
+  O('How does the machine find the rule?', ['Choose a shape with knobs', 'Guess with the current setting', 'Measure how far it misses', 'Turn the knobs so that it misses less'], 'The last three steps repeat, thousands of times.'),
+  S('What did the model do?', ['Found the pattern', 'Memorised'], [['Good on old and on new examples', 0], ['Perfect on old ones, bad on new ones', 1], ['Its curve goes through every point', 1], ['Small misses everywhere, also tomorrow', 0]], 'Only new examples can tell the two apart.'),
+],
 electricity: [
   M('Connect each quantity with its picture.', [['Voltage', 'how hard you push'], ['Current', 'how much flows'], ['Resistance', 'how narrow the path is']], 'Push, flow, obstacle. You need these three for everything that follows.'),
   N('An electron in a wire: how many centimetres does it drift in one hour?', 1, 100000, 26, 'cm', 'About 26 cm. A snail is much faster.', true),
-  P('You send twice the current through the same wire. What happens to the heat?', ['It doubles', 'It becomes four times as much', 'It stays the same'], 1, 'Power = current² × resistance, and 2² = 4.'),
+  P('You send twice the current through the same wire. What happens to the heat?', ['It becomes twice as much', 'It becomes four times as much', 'It stays as it was before'], 1, 'Power = current² × resistance, and 2² = 4.'),
   P('You connect a 2-volt LED directly to 5 volts. What happens?', ['It shines a little brighter', 'It takes only the current it needs', 'It burns out'], 2, 'Just above its voltage, almost nothing limits the current. That is why it needs a resistor.'),
 ],
 silicon: [
@@ -34,7 +58,7 @@ adder: [
 ],
 memory: [
   O('A latch stores a 1. Put the steps in order.', ['Set goes to 0 for a moment', 'The output becomes 1', 'The output holds the other gate at 0', 'Set goes back to 1', 'The output stays 1'], 'The last step is the magic one: the cause is gone and the effect remains.'),
-  P('Why do chips use a clock at all?', ['To know what time it is', 'So that nobody uses half-finished results', 'To save power'], 1, 'Signals arrive at different moments. The tick says: now everything is ready.'),
+  P('Why do chips use a clock at all?', ['So that the computer knows the time', 'So that nobody uses half-finished results', 'So that the chip needs less power'], 1, 'Signals arrive at different moments. The tick says: now everything is ready.'),
   P('Which is faster in main memory?', ['Reading 1,000 neighbours in a row', 'Reading 1,000 random places', 'Both are the same'], 0, 'A whole row is opened at once. Neighbours are then almost free.'),
   S('Does it survive when you pull the plug?', ['Forgets', 'Remembers'], [['SRAM in the cache', 0], ['Flash in an SSD', 1], ['DRAM, main memory', 0], ['A USB stick', 1]], 'Fast memory forgets, slow memory remembers. No one has properly combined the two yet.'),
 ],
@@ -48,21 +72,21 @@ hierarchy: [
   O('From fastest to slowest.', ['Level 1 cache', 'Level 2 cache', 'Level 3 cache', 'Main memory', 'SSD'], 'From about 1 nanosecond to 100,000.'),
   S('Latency or bandwidth?', ['Latency', 'Bandwidth'], [['Time until the first byte', 0], ['Gigabytes per second', 1], ['A lorry full of hard drives has a lot of it', 1], ['Set by distance', 0]], 'Two different questions: how soon, and how much.'),
   N('Fetching a number from main memory needs how many times more energy than adding it?', 1, 10000, 640, 'times', 'About 640 times in the classic measurement. Most of the energy goes into transport.', true),
-  P('What do HBM, shared memory and small number formats have in common?', ['They calculate faster', 'They bring data closer or move less of it', 'They store more'], 1, 'If transport is the problem, then transport is where you must improve.'),
+  P('What do HBM, shared memory and small number formats have in common?', ['They let each core calculate faster', 'They bring data closer or move less of it', 'They let a computer store more data'], 1, 'If transport is the problem, then transport is where you must improve.'),
 ],
 limits: [
   O('How one layer of a chip is made.', ['Coat the wafer with light-sensitive film', 'Shine light through the mask', 'Wash away part of the film', 'Etch or dope what is uncovered'], 'And then again, for dozens of layers.'),
   N('An EUV machine shoots at tiny drops of tin. How many per second?', 10, 1000000, 50000, 'drops', 'About 50,000, and it hits every single one.', true),
-  P('Two chips of the same total area as one big chip. Why are they cheaper to make?', ['They need less silicon', 'A speck of dust ruins only one of them', 'They need less light'], 1, 'With one flaw you lose half instead of everything. That is the idea behind chiplets.'),
+  P('Two chips of the same total area as one big chip. Why are they cheaper to make?', ['Together they need less silicon', 'A speck of dust ruins only one of them', 'They can be printed with less light'], 1, 'With one flaw you lose half instead of everything. That is the idea behind chiplets.'),
   N('10% of a job cannot be split up. You have a million cores. How many times faster can it get, at most?', 1, 1000, 10, 'times', 'Ten. The part that cannot be split always takes its time.', true),
 ],
 code: [
   O('What does a compiler do, in order?', ['Cut the text into tokens', 'Build a tree', 'Check that it makes sense', 'Improve it', 'Write instructions'], 'You will see this live in the build step.'),
   P('Your app is strangely slow and your code looks fine. Where do you look?', ['At the same code, more carefully', 'One layer below: database, memory, network', 'You buy a faster computer'], 1, 'Layers hide details, and they hide causes too.'),
-  P('What is the main difference between a compiler and an AI that writes code?', ['The compiler is exact, the AI guesses what you mean', 'The AI is faster', 'There is none'], 0, 'So with AI you must be able to check the result. That is why you write code by hand here.'),
+  P('What is the main difference between a compiler and an AI that writes code?', ['The compiler is exact, the AI guesses what you mean', 'The compiler needs the internet, the AI does not', 'There is none, both translate line by line'], 0, 'So with AI you must be able to check the result. That is why you write code by hand here.'),
 ],
 variables: [
-  P('a = [1, 2]; b = a; What was copied?', ['The list', 'The address of the list', 'Nothing'], 1, 'Both names now lead to the same place.'),
+  P('a = [1, 2]; b = a; What was copied?', ['The whole list with both numbers', 'The address of the list', 'Only the first number'], 1, 'Both names now lead to the same place.'),
   P('A function keeps calling itself and never stops. What happens?', ['It runs forever', 'The stack overflows', 'The computer calculates faster'], 1, 'Every call puts another block on the pile until there is no room left.'),
   N('What share of the serious security bugs at Microsoft and Google were memory mistakes?', 0, 100, 70, '%', 'Around 70%. Where data lives decides who controls the machine.'),
   P('An array and a linked list with the same numbers. Which one do you read faster?', ['The array', 'The linked list', 'Both the same'], 0, 'Neighbours come along for free with every trip to memory. You know this from the cache.'),
@@ -75,7 +99,7 @@ algorithms: [
 ],
 os: [
   M('Who does what?', [['Kernel', 'shares out time and memory'], ['Driver', 'speaks to one piece of hardware'], ['Desktop', 'what you see and click']], 'People who build "their own system" nearly always start with the Linux kernel.'),
-  P('What costs the most when switching between programs?', ['Saving the registers', 'The caches are full of the wrong data', 'Changing the window'], 1, 'The switch itself is quick. Getting warm again takes longer.'),
+  P('What costs the most when switching between programs?', ['Saving a few numbers from the core', 'The caches are full of the wrong data', 'Drawing the other window on screen'], 1, 'The switch itself is quick. Getting warm again takes longer.'),
   O('You press the power button.', ['Firmware wakes up', 'Bootloader is loaded', 'Kernel starts', 'First program starts', 'You see the desktop'], 'A device with one job can do this in a few seconds.'),
   P('A counter shows 5. Two threads each add 1 to it at the same moment. What does it show?', ['7', '6', 'It depends on the timing'], 2, 'Usually 7, sometimes 6. Bugs that depend on timing are the nastiest of all.'),
 ],
@@ -89,17 +113,17 @@ databases: [
   M('Match the promise.', [['Atomic', 'all or nothing'], ['Isolated', 'nobody sees half-finished work'], ['Durable', 'survives a crash']], 'Banks, shops and bookings live from these promises.'),
   P('An index on (city, name). Which search does it NOT help with?', ['city = Brno', 'city = Brno and name = Novak', 'name = Novak'], 2, 'Like a phone book sorted by city: if you only know the name, you must read all of it.'),
   P('The link between two database machines breaks. What can they not have?', ['Correct answers and always an answer', 'Power and storage', 'Two copies'], 0, 'Either they refuse, or they risk something out of date. This is the CAP theorem.'),
-  P('How can you find a text that means the same but uses other words?', ['With more keywords', 'By comparing lists of numbers that stand for the meaning', 'It is impossible'], 1, 'Meaning becomes a position. You will see how in the AI track.'),
+  P('How can you find a text that means the same but uses other words?', ['By searching for more and longer keywords at once', 'By comparing lists of numbers that stand for the meaning', 'By sorting all texts from A to Z and then by length'], 1, 'Meaning becomes a position. You will see how in the AI track.'),
 ],
 security: [
   M('Which tool for which job?', [['Encryption', 'nobody else can read it'], ['Hash', 'a fingerprint'], ['Signature', 'proves who made it']], 'Three tools, and almost everything is built from them.'),
   P('A fake shop has a padlock in the browser. Is that possible?', ['No, the padlock proves it is honest', 'Yes, it only shows that the connection is private', 'Only with old browsers'], 1, 'You are talking privately, but perhaps to a cheat.'),
-  P('A website emails you your old password. What does that tell you?', ['Good service', 'It stores passwords in a dangerous way', 'It uses a hash'], 1, 'From a hash it could not send it back, because a hash only works in one direction.'),
+  P('A website emails you your old password. What does that tell you?', ['It takes good care of its customers', 'It stores passwords in a dangerous way', 'It stores only a hash of passwords'], 1, 'From a hash it could not send it back, because a hash only works in one direction.'),
   S('Where does security usually break?', ['Often', 'Almost never'], [['Reused passwords', 0], ['Encryption maths', 1], ['Missing updates', 0], ['A convincing email', 0]], 'Attackers take the open window, not the steel door.'),
 ],
 model: [
   N('Inputs 2 and 3, weights 4 and −1, bias 1. What is the sum?', -10, 20, 6, '', '2 × 4 + 3 × (−1) + 1 = 6. You just did the work of a neuron.'),
-  P('Why do AI and graphics chips fit together so well?', ['Both work with pictures', 'A layer is masses of independent multiplications', 'It is a coincidence'], 1, 'Thousands of simple units, thousands of independent steps.'),
+  P('Why do AI and graphics chips fit together so well?', ['Both of them were made for working with pictures', 'A layer is masses of independent multiplications', 'It is a coincidence that nobody had planned'], 1, 'Thousands of simple units, thousands of independent steps.'),
   N('8 billion weights at 2 bytes each. How big is the file?', 1, 64, 16, 'GB', '8 × 2 = 16. In the last lesson you will make it much smaller.'),
   S('Training or using?', ['Training', 'Using'], [['Weights change', 0], ['You chat with it', 1], ['Takes weeks in a data centre', 0], ['Weights stay the same', 1]], 'It does not learn from you while you talk. It just receives the whole conversation again.'),
 ],
@@ -110,13 +134,13 @@ learning: [
   P('You reward a video app for "minutes watched". What does it learn?', ['To make people happy', 'To keep people watching', 'To show the best videos'], 1, 'You get what you measure, not what you mean.'),
 ],
 'networks-deep': [
-  P('What does backpropagation work out?', ['The right answer', 'How much each weight contributed to the error', 'The number of layers'], 1, 'For all the weights, in one trip back.'),
+  P('What does backpropagation work out?', ['What the right answer would have been', 'How much each weight contributed to the error', 'How many layers the network should have'], 1, 'For all the weights, in one trip back.'),
   S('Understood or memorised?', ['Understood', 'Memorised'], [['Good on new examples too', 0], ['Perfect in training, poor in the test', 1], ['Knows the flashcards by heart but fails a new question', 1]], 'This is just as true for you as for a network.'),
   O('What do the layers of an image network find?', ['Edges and colours', 'Corners and textures', 'Eyes and wheels', 'Whole faces and cars'], 'Nobody asked for these steps. They appeared because they help.'),
   P('You give a model ten times more of everything. What happens to the error?', ['It becomes ten times smaller', 'It falls predictably, but less and less', 'Nobody can say'], 1, 'The predictable curve is why companies dare to spend billions.'),
 ],
 embeddings: [
-  P('Why does a language model find it hard to count the letters in "strawberry"?', ['It cannot count', 'It sees a few pieces, not letters', 'The word is too rare'], 1, 'It receives token numbers. The letters are hidden inside them.'),
+  P('Why does a language model find it hard to count the letters in "strawberry"?', ['It never learned how to count', 'It sees a few pieces, not letters', 'The word is too rare in its texts'], 1, 'It receives token numbers. The letters are hidden inside them.'),
   P('Paris − France + Italy lands near ...', ['Rome', 'Pizza', 'Berlin'], 0, 'The step from a country to its capital is a direction on the map.'),
   M('What does the similarity say?', [['1', 'same direction'], ['0', 'nothing in common'], ['−1', 'opposite']], 'You will write this calculation yourself in a moment.'),
   O('How do you answer questions from your own documents?', ['Turn every paragraph into numbers', 'Turn the question into numbers', 'Find the nearest paragraphs', 'Give them to the model with the question'], 'This is RAG. A small model with the right text can beat a large one without it.'),
@@ -124,13 +148,13 @@ embeddings: [
 attention: [
   M('A library. Who is who?', [['Query', 'your question'], ['Key', 'the label on the spine'], ['Value', 'what is written in the book']], 'You compare the question with the labels and take the contents home.'),
   O('The formula, step by step.', ['Compare the query with all keys', 'Divide so the scores do not get too large', 'Turn the scores into shares', 'Mix the values by their share'], 'Four steps. In the build you write each of them yourself.'),
-  P('Attention itself ignores the order of the words. Why is that a problem?', ['"Dog bites man" would equal "man bites dog"', 'It becomes slower', 'It is not a problem'], 0, 'So information about the position is added.'),
-  P('Why must the model not see the later words during training?', ['To save memory', 'It would simply copy the answer', 'They are not known yet'], 1, 'If you can see the solution, you do not learn to solve.'),
+  P('Attention itself ignores the order of the words. Why is that a problem?', ['"Dog bites man" would equal "man bites dog"', 'The model would have to read each text twice', 'It is not a problem, order carries no meaning'], 0, 'So information about the position is added.'),
+  P('Why must the model not see the later words during training?', ['It would run out of memory', 'It would simply copy the answer', 'It would learn them in a wrong order'], 1, 'If you can see the solution, you do not learn to solve.'),
 ],
 generation: [
   N('An answer has 500 tokens. How many times does the text go through the whole model?', 1, 5000, 500, 'times', 'Once for every token. Now you see why speed matters so much.', true),
   S('Low or high temperature?', ['Low', 'High'], [['Writing code', 0], ['Names for a band', 1], ['Reading data from an invoice', 0], ['Unusual ideas', 1]], 'Safe when there is one right answer, daring when you want many.'),
-  P('A long conversation no longer fits into the context window. What does the model know about the beginning?', ['Everything', 'Nothing, unless something is passed on', 'Only the important things'], 1, 'What is not in the input does not exist for the model.'),
+  P('A long conversation no longer fits into the context window. What does the model know about the beginning?', ['Everything, it is stored in the weights', 'Nothing, unless something is passed on', 'Only the things that were important'], 1, 'What is not in the input does not exist for the model.'),
   S('Can a small model do it well?', ['Often yes', 'Rather not'], [['Summarise a text you give it', 0], ['Rare facts from memory', 1], ['Sort emails', 0], ['Answer from a document in the input', 0]], 'Put the knowledge into the input, not into the weights.'),
 ],
 assistant: [
