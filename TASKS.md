@@ -1,37 +1,36 @@
 # Tasks
 
-Status: `todo`, `doing`, `done`. See `CLAUDE.md` for how to claim a task.
+## Handoff
 
-## Phase 1: foundation (device A only; B waits)
+Version 1 is complete and tested. On 2026-12-22 the user said that the learning part was too much like reading from paper and would not stay in the head. The Study step was rebuilt for that reason: films, tasks, photos and videos. Nothing is half done.
 
-| ID | Task | Device | Needs | Status |
-|---|---|---|---|---|
-| T1 | Set up Electron, React, TypeScript, Vite and Vitest so an empty window opens | A | - | todo |
-| T2 | Define shared types in `src/shared/`: topic, why chain, explanation, idea, review; plus the functions the screens can call | A | T1 | todo |
-| T3 | Add fake data behind those functions so B can build screens without the real database | A | T2 | todo |
+- Waiting for: the user's verdict on the new Study step. Ask what still feels like reading before adding more.
+- The lesson texts were written from memory and not checked line by line. Captions with numbers and dates were partly checked. Treat a doubtful number as unverified.
+- Not tried out: whether the YouTube videos play inside the app window. Only their existence was checked. Each has a link to YouTube as a fallback.
 
-## Phase 2: both devices in parallel
+## Done
 
-| ID | Task | Device | Needs | Status |
-|---|---|---|---|---|
-| T4 | SQLite storage for all shared types | A | T3 | todo |
-| T5 | Why chain logic, including the four stopping points | A | T3 | todo |
-| T6 | Review scheduling with growing intervals | A | T3 | todo |
-| T7 | App layout, navigation and visual style | B | T3 | todo |
-| T8 | Topic library screen | B | T7 | todo |
-| T9 | Learning loop screens: guess, why chain, explain, challenge | B | T7 | todo |
-| T10 | About 15 starter topics in `content/`, fact-checked with sources | B | T3 | todo |
-| T11 | Daily review screen | B | T7 | todo |
-| T12 | Idea lab screen | B | T7 | todo |
+- 24 lessons: 9 hardware, 7 software, 8 AI
+- 28 build missions: 19 with simulators and 9 where the user writes code by hand
+- Study step with 24 narrated animated films that stop to ask, 95 small tasks with a second round for missed ones, 27 photos with a question each, and one YouTube video per lesson
+- Six-step lesson flow, spaced reviews, ideas, open questions, progress, export and import
+- Light and dark theme, usable at phone width
 
-## Phase 3: finish version 1
+## Next, most useful first
 
-| ID | Task | Device | Needs | Status |
-|---|---|---|---|---|
-| T13 | Replace the fake data with the real storage and logic | A | T4, T5, T6 | todo |
-| T14 | Test the full loop in the running app and fix problems | B | T8-T13 | todo |
-| T15 | Windows installer | A | T14 | todo |
+1. Use the app for a week and collect what is confusing or boring. Fix that before adding anything.
+2. More depth where the user wants it. Candidates: a second level for transistors and chip manufacturing, chemistry of batteries, circuit boards and power supplies, Linux from boot to service, training a small language model.
+3. A capstone for each track that combines several lessons, for example running a local model on this PC and using it from another device.
+4. Missions with real parts, with a shopping list.
+5. A tutor inside the app through the Claude API (billed separately from a Claude subscription).
+6. A map that shows how lessons depend on each other.
 
 ## Decisions
 
-- Version 1 works without AI. The AI tutor comes in version 2.
+- One session works at a time and hands over through this file.
+- Version 1 works without AI. The tutor button copies a prompt for a normal Claude chat.
+- Every lesson includes a build mission. Free missions (simulate or code) come first.
+- No packages: plain JavaScript on Node.
+- Nothing is locked. The app suggests an order.
+- Photos come from Wikimedia Commons with author and licence, not from Google Images, because most pictures there are not free to use.
+- Films are drawn by code, not stored as video files. They stay small, sharp and easy to correct.

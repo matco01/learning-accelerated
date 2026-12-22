@@ -1,40 +1,56 @@
 # Learn Accelerated
 
-A PC learning app for a future inventor. Read `docs/PLAN.md` before designing or building a feature.
+A PC learning app for a future inventor. Hardware down to transistors, then software, then how AI works. Read `docs/PLAN.md` before changing how the app teaches.
 
-Two Claude Code sessions, on two devices with separate accounts, build this together. They cannot message each other. This repo is their only shared channel, so anything the other one needs to know must be pushed.
+## How we work
 
-## Which device am I?
+One Claude Code session works at a time. When one account runs out of usage, the other continues. They cannot message each other, so everything the next one needs must be in this repo.
 
-`CLAUDE.local.md` (not in Git) says whether this is device A or B. If it is missing, ask the user and create it.
+- **Start:** if there is a remote, `git pull`. Read `TASKS.md`, above all "Handoff".
+- **During:** finish one task before starting another. Keep the tests passing, so that stopping at any moment is safe.
+- **End, or when usage runs low:** update `TASKS.md`: what is done, what is half done, what is next. Ask the user before you commit and push, unless they have already said so.
 
-## Who owns what
+## Commands
 
-| Area | Owner |
+- `npm start` or `Start Learning.cmd`: start the server on 127.0.0.1:4317 and open the window
+- `npm test`: logic and lesson checks, about 1 second
+- `npm run test:browser`: every page, simulator, mission, film, task and photo in hidden Edge with throwaway data, about 1 minute. `PART=study` runs only films and tasks. `SHOTS=<existing folder>` saves screenshots and one sheet per film. Look at the sheets after changing a film: the test finds overlapping text, but not a drawing that is wrong.
+
+There are no packages to install. Keep it that way unless there is a strong reason.
+
+## Where things are
+
+| Path | Content |
 |---|---|
-| `src/main/` (Electron process, database), `src/core/` (why chain, review scheduling) | A |
-| `src/renderer/` (screens, components, styling), `content/` (starter topics) | B |
-| `src/shared/` (types and the interface between A and B) | Shared: change it in its own small PR |
+| `server.js` | Serves `app/`, reads and writes `data/progress.json` |
+| `app/content/` | The lessons. `index.js` lists tracks and labels |
+| `app/core/` | Logic without interface: reviews, gates, tiny computer, AI maths, code missions |
+| `app/sims/` | Simulators. Each is `name(root, ctx)`, calls `ctx.done()` when solved, and may return a cleanup function |
+| `app/lesson.js` | The six lesson steps and the code editor |
+| `app/study.js` | The Study step: film, text in parts with a task each, second round, outside video |
+| `app/film.js` | Film player and the drawing tools (`pen`) |
+| `app/content/films-*.js` | Films by lesson id. A scene is `{ say, draw(g, p, t) }`, plus `ask, options, right, why` for a question |
+| `app/content/checks.js` | Tasks by lesson id, one per study section in the same order: `pick, num, order, match, sort` |
+| `app/content/media.js`, `app/media/` | Photos with caption, question, author and licence, and YouTube videos |
+| `app/main.js` | Home, review, lab, ideas, progress |
+| `app/store.js` | Progress in memory, and saving |
 
-Do not edit the other device's area. If you need something there, add a task for it in `TASKS.md`.
+## Rules for lessons
 
-## Workflow
+- Copy the structure of an existing lesson. `test/content.test.js` checks that it is complete.
+- Text markup: `**bold**`, `[[code]]`, blank line for a new paragraph, `- ` for lists.
+- Check facts and numbers against a source. Say so when something is uncertain or disputed.
+- Every why chain ends in `law`, `tradeoff`, `convention` or `unknown`.
+- Every mission must be solvable, and a test must prove it.
+- Never change a lesson `id` or the order of its `cards` or `study` sections: saved progress refers to them. Add new ones at the end, and a task in `checks.js` for every new section.
+- No text without something to do. Every section has a task, every photo has a question, every film stops at least once.
+- Photos only under a free licence (public domain, CC0, CC BY, CC BY-SA), under 700 KB, with author, licence and source page. Look at the picture first: titles can be wrong.
 
-1. `git switch main`, then `git pull`.
-2. Pick a task in `TASKS.md` that is unclaimed, for your device, and has no unfinished dependency.
-3. Claim it: set its status to `doing`, commit only that change to `main` and push. If the push is rejected, pull and check that the task is still free.
-4. Create a branch named `a/<task-id>-<short-name>` or `b/<task-id>-<short-name>`.
-5. Build it. Run the tests and type check, and fix failures before pushing.
-6. Set the task to `done` in the same branch, push, and open a pull request. The user merges.
+## Rules for data
 
-Rules:
-
-- Only task claims and new tasks go straight to `main`.
-- Keep a branch to one task, and to less than a day of work.
-- Never force-push `main` or discard changes you did not make.
-- Record decisions that affect both devices under "Decisions" in `TASKS.md`.
-- Never commit API keys or the user's learning data.
+- Never commit `data/` or `private/`.
+- If the format of the saved state changes, raise `version` and convert old saves. Never drop progress.
 
 ## Working with the user
 
-The user directs the project and is learning along the way. Explain technical choices in plain words, including why, and say what to do next on each device.
+The user directs the project and is learning along the way. They have built software with AI but written little code by hand. Explain choices in plain words, including why.

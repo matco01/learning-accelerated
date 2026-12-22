@@ -6,6 +6,7 @@ coverage/
 *.log
 
 # Secrets and personal data
+data/
 .env
 .env.*
 !.env.example
@@ -13,6 +14,9 @@ coverage/
 *.db-*
 *.sqlite
 *.sqlite-*
+
+# Private ideas and notes
+private/
 
 # Different on each device
 CLAUDE.local.md

@@ -1,0 +1,45 @@
+// Gate Lab engine. A wire maps an input pin ("g1.0" or "out.0") to a source ("in.0" or "g1").
+export const PARTS = {
+  NAND: { pins: 2, cost: 1, f: (a, b) => !(a && b) },
+  NOT: { pins: 1, cost: 1, f: a => !a },
+  AND: { pins: 2, cost: 2, f: (a, b) => a && b },
+  OR: { pins: 2, cost: 3, f: (a, b) => a || b },
+  XOR: { pins: 2, cost: 4, f: (a, b) => a !== b },
+};
+export const LEVELS = [
+  { id: 'not', name: 'NOT', unlocks: 'NOT', inputs: ['A'], outputs: ['Out'], best: 1, goal: 'Output the opposite of A.', f: a => [!a], hint: 'What does a NAND do when both of its inputs are the same signal?' },
+  { id: 'and', name: 'AND', unlocks: 'AND', inputs: ['A', 'B'], outputs: ['Out'], best: 2, goal: 'Output 1 only when A and B are both 1.', f: (a, b) => [a && b], hint: 'NAND means "not AND". How do you undo the "not"?' },
+  { id: 'or', name: 'OR', unlocks: 'OR', inputs: ['A', 'B'], outputs: ['Out'], best: 3, goal: 'Output 1 when at least one input is 1.', f: (a, b) => [a || b], hint: '"A or B" is the same as "not (not A and not B)".' },
+  { id: 'xor', name: 'XOR', unlocks: 'XOR', inputs: ['A', 'B'], outputs: ['Out'], best: 4, goal: 'Output 1 when the inputs are different.', f: (a, b) => [a !== b], hint: 'XOR is "A or B, but not both". "Not both" is a gate you already have.' },
+  { id: 'half', name: 'Half adder', inputs: ['A', 'B'], outputs: ['Sum', 'Carry'], best: 5, goal: 'Add two bits. 1 + 1 gives Sum 0 and Carry 1.', f: (a, b) => [a !== b, a && b], hint: 'Write out all four sums. Sum and Carry each match a gate you have built.' },
+  { id: 'full', name: 'Full adder', inputs: ['A', 'B', 'Carry in'], outputs: ['Sum', 'Carry out'], best: 9, goal: 'Add three bits, so that adders can be chained together.', f: (a, b, c) => { const n = a + b + c; return [n % 2 === 1, n > 1]; }, hint: 'Add A and B first, then add the carry to that result. A carry can come from either addition.' },
+  { id: 'latch', name: 'Memory latch', inputs: ['Set (0 = set)', 'Reset (0 = reset)'], outputs: ['Q'], best: 2, goal: 'Remember one bit. Set = 0 makes Q 1. Reset = 0 makes Q 0. When both are 1, Q keeps its last value.', sequence: [[[0, 1], [1]], [[1, 1], [1]], [[1, 0], [0]], [[1, 1], [0]], [[0, 1], [1]], [[1, 1], [1]]], hint: 'Feed the output of each of two NANDs back into the other one.' },
+];
+export function evaluate(circuit, inputs, prev = {}) {
+  const v = { ...prev };
+  const read = pin => { const s = circuit.wires[pin]; if (!s) return false; return s.startsWith('in.') ? !!inputs[+s.slice(3)] : !!v[s]; };
+  let stable = false;
+  for (let pass = 0; pass < circuit.gates.length * 2 + 4 && !stable; pass++) {
+    stable = true;
+    for (const g of circuit.gates) {
+      const part = PARTS[g.type];
+      const out = part.f(...Array.from({ length: part.pins }, (_, i) => read(`${g.id}.${i}`)));
+      if (out !== v[g.id]) { v[g.id] = out; stable = false; }
+    }
+  }
+  return { v, stable, read };
+}
+export const cost = circuit => circuit.gates.reduce((n, g) => n + PARTS[g.type].cost, 0);
+export function checkLevel(level, circuit) {
+  const rows = []; let prev = {};
+  const tests = level.sequence || Array.from({ length: 2 ** level.inputs.length }, (_, n) => {
+    const ins = level.inputs.map((_, i) => (n >> (level.inputs.length - 1 - i)) & 1);
+    return [ins, level.f(...ins.map(Boolean)).map(Number)];
+  });
+  for (const [ins, want] of tests) {
+    const r = evaluate(circuit, ins, level.sequence ? prev : {}); prev = r.v;
+    const got = level.outputs.map((_, i) => Number(r.read(`out.${i}`)));
+    rows.push({ ins, want, got, ok: r.stable && got.every((g, i) => g === want[i]) });
+  }
+  return { rows, ok: rows.every(r => r.ok) };
+}
