@@ -1,0 +1,19 @@
+node_modules/
+dist/
+out/
+release/
+coverage/
+*.log
+
+# Secrets and personal data
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+
+# Different on each device
+CLAUDE.local.md
+.claude/settings.local.json
