@@ -34,7 +34,6 @@ test('the short, playable form of every lesson is complete', () => {
     assert.equal(p.at.length, l.study.length, at + ': each task needs its place in the film'); assert.ok(p.at.every(x => Number.isInteger(x) && x >= 0), at + ': at');
     assert.equal(p.whys.length, l.whys.length, at + ' whys'); p.whys.forEach((o, i) => { assert.equal(o.length, 3, `${at} why ${i}`); distinct(o, `${at} why ${i}`); });
     assert.equal(p.chain.length, 5, at + ' chain'); distinct(p.chain, at + ' chain'); for (const k of ['name', 'rule', 'seen']) assert.ok(p.idea[k].length > 3, `${at} idea.${k}`);
-    for (const k of Object.keys(p.key)) assert.ok(l.study[k], `${at} key ${k}`);
     for (const b of l.builds) { const q = p.predict[key(b)]; assert.ok(q && q.o.length >= 2 && (q.a === null || q.o[q.a]) && (q.q || b.predict), `${at} ${key(b)} has no prediction`); distinct(q.o, `${at} ${key(b)}`); }
     for (const k of Object.keys(p.predict)) assert.ok(l.builds.some(b => key(b) === k), `${at}: prediction for unknown ${k}`);
     // The right answer must not give itself away by being much longer than the others.

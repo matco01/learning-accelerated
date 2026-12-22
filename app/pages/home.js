@@ -8,6 +8,7 @@ import { dueCards } from '../core/review.js';
 import { films } from '../films.js';
 import { preview } from '../film.js';
 import { pips } from '../lesson.js';
+import { rankCard, rated } from '../rank.js';
 export const due = () => dueCards(state.cards, today()).filter(id => allCards[id]);
 export const nextLesson = () => lessons.find(l => state.lessons[l.id] && !state.lessons[l.id].doneAt && doneCount(state, l.id) > 0) || lessons.find(l => !state.lessons[l.id]?.doneAt);
 const ROW = 104, XS = [40, 84, 128, 84];
@@ -27,7 +28,7 @@ export function home(onLeave) {
     const nodes = rows.map(r => {
       if (r.cp) return h('a', { class: `row gatekeeper ${cp?.passed ? 'done' : ''}`, href: '#/checkpoint/' + u.id, style: `--x:${xOf(r.n)}px` }, h('span', { class: 'node flag' }, icon('flag')), h('span', { class: 'rowtext' }, h('b', {}, 'Checkpoint'), h('span', {}, cp?.passed ? `Passed with ${cp.best} of 10` : all ? 'Ten mixed questions. You are ready.' : 'Know this already? Try it.')));
       const l = r.l, k = doneCount(state, l.id), st = strength(state, l, cardsOf(l)), here = l === next;
-      return h('a', { class: `row ${r.lit ? 'done' : k ? 'begun' : ''} ${here ? 'here' : ''}`, href: `#/lesson/${l.id}/${r.lit ? 1 : Math.max(0, nextStage(state, l.id)) + 1}`, style: `--x:${xOf(r.n)}px;--p:${r.lit ? 100 : k / 6 * 100}`, 'aria-current': here ? 'step' : null }, h('span', { class: 'node' }, icon(l.id)), h('span', { class: 'rowtext' }, h('b', {}, l.short), h('span', {}, l.title), here ? h('em', {}, k ? `Continue with ${STAGES[nextStage(state, l.id)]?.name.toLowerCase()}` : fresh ? 'Start here' : 'Up next') : st.learned ? pips(st) : null));
+      return h('a', { class: `row ${r.lit ? 'done' : k ? 'begun' : ''} ${here ? 'here' : ''}`, href: r.lit ? '#/notes/' + l.id : `#/lesson/${l.id}/${Math.max(0, nextStage(state, l.id)) + 1}`, style: `--x:${xOf(r.n)}px;--p:${r.lit ? 100 : k / 6 * 100}`, 'aria-current': here ? 'step' : null }, h('span', { class: 'node' }, icon(l.id)), h('span', { class: 'rowtext' }, h('b', {}, l.short), h('span', {}, l.title), here ? h('em', {}, k ? `Continue with ${STAGES[nextStage(state, l.id)]?.name.toLowerCase()}` : fresh ? 'Start here' : 'Up next') : st.learned ? h('span', { class: 'rowstate' }, pips(st), state.rating.topics[l.id] ? h('span', { class: 'rowrate' }, rated(state.rating.topics[l.id])) : null) : null), r.lit ? h('span', { class: 'rowsheet' }, icon('book'), 'Sheet') : null);
     });
     return h('section', { class: `unit ${u.track} u-${u.id}`, 'aria-label': u.name }, h('header', {}, h('h2', {}, u.name), h('p', {}, u.about), h('span', { class: 'count' }, `${done} of ${ls.length}`)), h('div', { class: 'rows' }, trace(rows), h('div', { class: 'nodes' }, [...nodes].reverse())));
   };
@@ -39,6 +40,7 @@ export function home(onLeave) {
   if (next) { const k = doneCount(state, next.id); steps.push({ done: false, lesson: next, name: next.short, about: k ? `${STAGES[nextStage(state, next.id)].name}, stage ${nextStage(state, next.id) + 1} of 6` : 'New lesson, about 15 minutes', href: `#/lesson/${next.id}/${nextStage(state, next.id) + 1}`, go: k ? 'Continue' : fresh ? 'Start with one atom' : 'Start the lesson' }); }
   if (Object.values(state.lessons).some(r => r.doneAt)) steps.push({ done: !!day.forge, name: 'Forge one idea', about: 'Two minutes, three cards', href: '#/forge', go: 'Open the forge' });
   const lead = steps.find(x => !x.done) || steps[0], side = h('aside', { class: 'today' });
+  if (!fresh) side.append(rankCard());
   if (lead) {
     const L = lead.lesson || next, pic = L && preview(films[L.id][lead.lesson ? 0 : 1]); if (pic) onLeave(pic.stop);
     side.append(h('div', { class: `lead ${L?.track || ''}` }, pic ? h('div', { class: 'leadpic' }, pic.el) : null, h('div', { class: 'leadtext' }, h('h2', {}, lead.lesson ? lead.lesson.title : lead.name), h('p', {}, lead.lesson ? inline(fresh ? 'Start at the very bottom. In 28 lessons you climb from one atom to an AI model that runs on your own machine.' : lead.about) : lead.about), h('a', { class: 'btn primary main', href: lead.href }, lead.go))));

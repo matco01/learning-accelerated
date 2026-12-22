@@ -1,7 +1,6 @@
 // What makes each lesson playable without typing.
 // guess: options for the opening question. a = right, near = partly right.
 // at: after which film scene each task comes, one entry per study section.
-// key: one sentence shown above a task that needs a fact first, by study section.
 // whys: three options for each why, the first one is right. They are shuffled on screen.
 // chain: cause and effect in order. idea: the principle you can carry to other fields.
 // games: extra missions that come before the ones in the lesson file. predict: options for each mission.
@@ -9,7 +8,6 @@ export default {
 atoms: {
   guess: { o: ['Tiny solid balls, packed so tightly that they stick', 'Mostly empty space, held together by plus and minus', 'A glue-like stuff that fills the gaps between particles'], a: 1, near: 0 },
   at: [0, 2, 3, 4],
-  key: { 0: 'An atom has three parts. Two carry a charge, one does not.', 3: 'In metals the outer electrons belong to the whole piece. In most other solids each one is stuck in a bond.' },
   whys: [['It has a different number of protons', 'Its electrons are made of another material', 'Its atoms are packed more tightly'], ['Plus and minus attract each other', 'Gravity holds them', 'A shell of matter keeps them in'], ['They are the ones that touch other atoms', 'The inner ones carry no charge at all', 'The outer ones are heavier than the inner ones'], ['Together they have less energy', 'They are pushed together by the air', 'They have tiny hooks'], ['Nobody knows, we can only measure it', 'Because electrons are lighter', 'Because of the neutrons between them']],
   chain: ['Two atoms come close', 'Their outer shells meet', 'They share electrons', 'The pair has less energy than before', 'Pulling them apart costs energy'],
   idea: { name: 'Arrangement beats ingredients', rule: 'The same parts in a different order make a different thing', seen: 'Diamond and pencil lead are both pure carbon.' },
@@ -18,7 +16,6 @@ atoms: {
 electricity: {
   guess: { o: ['Fresh electrons race from the switch to the lamp', 'A push races through a wire that is already full', 'The electricity was waiting inside the lamp all along'], a: 1, near: 0 },
   at: [4, 2, 4, 4],
-  key: { 0: 'Three quantities describe every circuit: how hard you push, how much flows, and what stands in the way.' },
   whys: [['The wire was full of electrons from the start', 'In copper the electrons move at the speed of light', 'The lamp keeps a small store of light for the start'], ['Something keeps a difference in energy between the two ends', 'Gravity slowly pulls them down through the wire', 'The lamp pulls them in, because it needs them to glow'], ['In copper the outer electrons are free to wander', 'Glass is too dense for anything to pass through', 'Glass contains no electrons that could move'], ['Electrons bump into atoms and shake them', 'The electrons are hot when they leave the battery', 'The electrons rub against the outside of the wire'], ['It is a basic property of nature', 'Because they are different sizes', 'Because the battery makes them']],
   chain: ['You close the switch', 'The push races through the wire', 'Electrons everywhere start to drift', 'They bump into the atoms of the lamp', 'The atoms get hot and glow'],
   idea: { name: 'Fill the pipe first', rule: 'If the line is already full, a push at one end acts at the other end at once', seen: 'Shops keep shelves full so that a sale can start a delivery, not wait for one.' },
@@ -27,7 +24,6 @@ electricity: {
 silicon: {
   guess: { o: ['It is the best conductor of electricity we know', 'You can control exactly how well it conducts', 'It is the only material that can be made pure'], a: 1 },
   at: [0, 1, 4, 4],
-  key: { 0: 'The band gap is the energy needed to set an electron free. The larger it is, the harder it gets.', 3: 'Factories remove everything that is not silicon, then grow one single crystal and slice it.' },
   whys: [['Copper can never be switched off', 'Copper is too soft for such small parts', 'Copper lets through too little current'], ['Every outer electron is busy holding a bond', 'Its atoms have lost all their outer electrons', 'Its atoms are too heavy for electrons to push'], ['They leave electrons or gaps that can move', 'They make the crystal softer, so more gets through', 'They turn the silicon into a thin layer of metal'], ['Silicon leaks less and grows its own insulator', 'Germanium conducts no electricity when it is pure', 'Silicon lets electrons move faster than germanium'], ['It is costly, brittle and has no good insulator of its own', 'It turned out to be slower once it was built into chips', 'It can only be used where no light falls on it']],
   chain: ['Pure silicon: every electron is tied up', 'One atom is swapped for phosphorus', 'One electron is left over', 'It can wander through the crystal', 'The silicon conducts'],
   idea: { name: 'A pinch changes everything', rule: 'A tiny, well-placed impurity can control the whole material', seen: 'A little carbon turns soft iron into steel. A little yeast turns dough into bread.' },
@@ -36,7 +32,6 @@ silicon: {
 transistor: {
   guess: { o: ['A tiny tongue of silicon bends and touches the other side', 'An electric field makes a path appear and disappear', 'The silicon melts for a moment and then hardens again'], a: 1 },
   at: [2, 3, 4, 4],
-  key: { 0: 'A transistor has four parts: two ends, a path between them, and a control above the path.', 1: 'There are two mirror-image kinds. One moves electrons, the other moves holes.' },
   whys: [['Two diodes face opposite ways, so one always blocks', 'There is an empty gap between the two sides', 'The gate stands in the way like a closed door'], ['Its field pulls electrons to the surface', 'It heats the silicon', 'It pushes electrons through the glass'], ['So that the field controls it and no current is lost', 'So that the electrons from the gate arrive more slowly', 'So that the gate does not get hot and melt the silicon'], ['Heat gives a few electrons enough energy to cross', 'A few electrons slip through cracks in the crystal', 'The gate always keeps a small voltage of its own'], ['Heat spreads the energies, and that is physics', 'The factories are not clean enough for it yet', 'The gates are still too large to be precise']],
   chain: ['A voltage is put on the gate', 'Its field reaches through the insulator', 'Electrons gather at the surface', 'They form a bridge', 'Current flows from source to drain'],
   idea: { name: 'Control without touching', rule: 'Let a small signal control a large flow without being part of it', seen: 'A light finger on a tap controls the pressure of a whole water tower.' },
@@ -45,7 +40,6 @@ transistor: {
 bits: {
   guess: { o: ['There are more signs hidden between on and off', 'Everything is numbered, and numbers need only two signs', 'Each letter and each picture has a switch of its own'], a: 1 },
   at: [1, 3, 4, 4],
-  key: { 2: 'Before something can be stored, it has to be turned into a list of numbers.' },
   whys: [['Every old pattern now exists twice', 'Bits get stronger together', 'It adds two more patterns each time'], ['You can always add more digits', 'Two is the largest number a chip knows', 'The world is black and white'], ['The program that reads it decides', 'The byte in memory is changed first', 'The letter A is stored next to it'], ['Neighbouring dots are nearly the same', 'Some of the bits are empty', 'Photos contain fewer colours than text'], ['IBM chose it, and everyone followed', 'Eight is a law of physics', 'More bits would be too heavy']],
   chain: ['A picture is cut into a grid of dots', 'Each dot becomes three numbers', 'Each number is written with 0 and 1', 'Each 0 or 1 sets one switch', 'The switches hold the picture'],
   idea: { name: 'Number it', rule: 'Once something is turned into numbers, every tool for numbers works on it', seen: 'Barcodes turned shopping into data, and maps turned places into coordinates.' },
@@ -53,7 +47,7 @@ bits: {
 },
 gates: {
   guess: { o: ['Inside each switch a small computer decides', 'The way they are connected is the decision', 'A program tells every switch what it has to do'], a: 1 },
-  at: [2, 1, 3, 3], key: {},
+  at: [2, 1, 3, 3],
   whys: [['The path is broken if any one is open', 'The first switch controls the second', 'Two switches need two currents'], ['One pulls down, one pulls up, and never both', 'The second one takes over if the first one breaks', 'Two kinds together switch twice as fast as one'], ['Switches pull the output down, so "not" comes for free', 'AND gives wrong results when it is made too small', 'AND needs a higher voltage than the rest of the chip'], ['Everything else can be built from it', 'It is the smallest possible part', 'It needs no power'], ['Two levels far apart survive noise', 'Switches cannot do more than two', 'Ten levels would need more letters']],
   chain: ['Input A and input B go high', 'Both lower switches close', 'The output is connected to ground', 'Both upper switches are open', 'The output reads 0'],
   idea: { name: 'One brick, many houses', rule: 'Perfect one simple part, then build everything from it', seen: 'Lego, shipping containers and the 26 letters of the alphabet.' },
@@ -62,7 +56,6 @@ gates: {
 adder: {
   guess: { o: ['The chip looks up every sum in a huge table', 'In binary, adding turns into simple logic', 'It counts up one by one, only extremely fast'], a: 1, near: 2 },
   at: [0, 1, 3, 3],
-  key: { 1: 'XOR says "exactly one of them". AND says "both". OR says "at least one".' },
   whys: [['Four tiny sums are a truth table', 'Binary numbers are shorter', 'Logic works with letters'], ['A carry may arrive from the right', 'The third one checks the other two', 'The third one says plus or minus'], ['The last column waits for every carry', 'Each column has to add everything twice', 'The signal gets weaker at every column'], ['You can, by paying with more transistors', 'It would need a new kind of physics', 'The carry would be lost'], ['Negative numbers are stored so that adding works', 'The signals run through the circuit backwards', 'A second, hidden circuit does the subtracting']],
   chain: ['Two bits arrive', 'XOR gives the digit', 'AND gives the carry', 'The carry goes to the next column', 'The next column can finish'],
   idea: { name: 'Buy time with space', rule: 'Do work in advance and in parallel, and pay with more material', seen: 'A kitchen that chops the vegetables before the guests arrive.' },
@@ -71,7 +64,6 @@ adder: {
 memory: {
   guess: { o: ['Electricity stays in the wire until somebody uses it up', 'Two parts hold each other in place, or a charge is trapped', 'The bit is burned into the metal and can be read later'], a: 1, near: 0 },
   at: [0, 0, 3, 4],
-  key: { 0: 'Two NAND gates feed each other. A 0 at Set forces the output to 1.', 3: 'Some memories need power to hold on to their bits. Others trap the charge behind a wall.' },
   whys: [['Each output holds the other in place', 'The current goes round forever', 'The gates get magnetic'], ['It needs six transistors for a single bit', 'It is slower than the kind with the buckets', 'It forgets faster than the kind with the buckets'], ['The charge leaks out of its tiny bucket', 'Each new program wipes the old contents', 'Reading it too often wears it out'], ['Refilling is cheap compared to what you save', 'The lost bits are hardly ever needed again', 'The chip keeps a second copy of everything'], ['Writing is slow and wears it out', 'It loses everything without power', 'It can be written only once']],
   chain: ['A bucket is filled with charge', 'The charge leaks away', 'The chip reads the row in time', 'It decides: still a 1', 'It fills the bucket up again'],
   idea: { name: 'Let it leak, then refill', rule: 'Something cheap that needs care can beat something perfect and expensive', seen: 'Paper towels, rented tools and bread baked fresh every day.' },
@@ -80,7 +72,6 @@ memory: {
 cpu: {
   guess: { o: ['It reads the whole program first and understands it', 'It repeats one tiny routine billions of times', 'It has a special circuit for every program'], a: 1 },
   at: [1, 3, 3, 3],
-  key: { 0: 'The processor repeats the same small round, whatever program is running.', 1: 'An instruction set is the list of commands a chip understands. Different chips, different lists.', 3: 'A CPU has a few clever cores. A GPU has thousands of simple ones.' },
   whys: [['The program becomes data that is easy to change', 'Numbers move through the chip faster than words', 'Numbers need less electricity than anything else'], ['Moving, calculating and jumping are enough to build the rest', 'The chip adds new instructions when a program needs them', 'The screen and the disk do the difficult part of the work'], ['It lets the machine repeat and react', 'It skips parts that contain mistakes', 'It switches the chip off when it is idle'], ['It is simple and flexible', 'It is the only way that works', 'It uses no wires'], ['Everything else is built on top of it', 'It follows directly from a law of nature', 'It is proven that nothing else can work']],
   chain: ['The counter points to an address', 'The instruction is read from memory', 'The chip works out what it means', 'The right circuit does it', 'The counter moves on'],
   idea: { name: 'Make the machine a list', rule: 'Move the variety out of the hardware and into data', seen: 'One printer for every book, one oven for every recipe.' },
@@ -89,7 +80,6 @@ cpu: {
 hierarchy: {
   guess: { o: ['The memory checks every number before it sends it', 'Big memory is far away, and distance costs time', 'The processor has to cool down between two steps'], a: 1 },
   at: [2, 2, 3, 3],
-  key: { 0: 'The closer a memory is to the core, the smaller and faster it is.', 1: 'Latency: how long until the first byte is here. Bandwidth: how much arrives per second.' },
   whys: [['Tiny charges, long wires and a trip across the board', 'It checks every number twice before sending it', 'It has to look for free space before each answer'], ['It would be huge, expensive and slow again', 'The fast kind loses its contents too quickly', 'The fast kind can only be read, not written'], ['Signals need time to travel', 'Big chips are colder', 'More cells need more names'], ['Programs reuse the same data and its neighbours', 'They know in advance what a program will do next', 'They do part of the calculating by themselves'], ['Memory comes in blocks, so neighbours are free', 'Short lines of code are read faster than long ones', 'The chip needs longer for large numbers than for small']],
   chain: ['The core asks for a number', 'It is not in the cache', 'A whole block comes from main memory', 'The block is kept close by', 'The next neighbours are there at once'],
   idea: { name: 'Keep the next thing close', rule: 'What was used just now, and what lies next to it, will probably be needed next', seen: 'The things on your desk, and the spices next to the stove.' },
@@ -98,7 +88,6 @@ hierarchy: {
 limits: {
   guess: { o: ['We are slowly running out of pure silicon', 'The heat grew faster than the speed', 'Nobody needs chips that are any faster'], a: 1 },
   at: [0, 0, 1, 3],
-  key: { 0: 'Chips are printed with light, one layer after another.' },
   whys: [['Less voltage and less charge in each', 'They had much better cooling back then', 'They were made of a cooler material'], ['The voltage could not drop any further', 'The transistors got too small to see', 'Nobody needed more speed'], ['Heat always lets some electrons across', 'The wires between them are still too thick', 'The chips are switched on for too long'], ['Voltage counts twice, and speed needs more voltage', 'Higher voltage makes every signal take a longer way', 'Higher voltage makes the transistors grow a little'], ['Heat grows much faster than speed', 'Several cores need no cooling at all', 'Small cores have shorter programs']],
   chain: ['You want a higher clock speed', 'That needs a higher voltage', 'Heat rises with the voltage squared', 'The chip cannot get rid of the heat', 'You use several slower cores instead'],
   idea: { name: 'Many slow beat one fast', rule: 'When the last bit of speed costs the most, split the work', seen: 'Ten people walking carry more than one person sprinting.' },
@@ -107,7 +96,6 @@ limits: {
 program: {
   guess: { o: ['Steps, repeat, decide, remember', 'Hundreds of special commands', 'Mathematics that only experts know'], a: 0, near: 1 },
   at: [0, 1, 3, 4],
-  key: { 0: 'A machine does the first step, then the second. It never asks whether the order makes sense.', 3: 'Four ideas: in order, repeat, decide, remember.' },
   whys: [['A machine cannot fill in what you left out', 'So that it runs faster', 'Because machines are strict teachers'], ['Little text can do any amount of work', 'It makes the computer warmer', 'It saves the machine from thinking'], ['You write it before you know what will happen', 'Otherwise it would run through far too quickly', 'Otherwise the computer could not remember anything'], ['The machine does what you wrote, not what you meant', 'The electronics make a small mistake now and then', 'Programs wear out a little every time they run'], ['It is proven that no such tool can exist', 'Today’s computers are still too slow for it', 'The tool exists, but it is too expensive']],
   chain: ['You write exact steps', 'The machine follows them literally', 'A case turns up that you forgot', 'The steps do the wrong thing', 'You find the gap and fix the steps'],
   idea: { name: 'Describe it once, run it forever', rule: 'If you can describe the steps exactly, they can be repeated without you', seen: 'Music boxes, looms with punched cards and franchise restaurants.' },
@@ -116,7 +104,6 @@ program: {
 code: {
   guess: { o: ['The chip reads letters, just much faster than we do', 'Another program translates it step by step', 'The keyboard already sends the right machine numbers'], a: 1 },
   at: [2, 3, 3],
-  key: { 0: 'A compiler works in stages. Each stage hands something simpler to the next one.' },
   whys: [['Its circuits are fixed, and text is not', 'Text takes up too much room on the chip', 'It only understands very short words'], ['It is slow, and it fits only one kind of chip', 'The chip accepts only what a translator has made', 'The patterns change every time you switch it on'], ['Meaning is nested, and text is a flat line', 'A tree takes up less memory than the text', 'A tree can be printed more easily than text'], ['Some want speed, others want to try things at once', 'Some languages are too old to be translated on the go', 'Some chips can only run programs that were compiled'], ['Each makes something else easy, and old habits stay', 'Every kind of chip can only understand its own one', 'The newer ones solve problems the older ones cannot']],
   chain: ['Text is cut into tokens', 'Tokens become a tree', 'The deepest branch is done first', 'Each branch becomes an instruction', 'The chip runs the instructions'],
   idea: { name: 'Layers of promises', rule: 'Hide a hard thing behind a simple promise, then build on the promise', seen: 'You drive a car without knowing the engine. A plug socket hides a power station.' },
@@ -124,7 +111,7 @@ code: {
 },
 variables: {
   guess: { o: ['It is a known bug in the language', 'Both names lead to the same list', 'The computer copied the list, but made a mistake'], a: 1 },
-  at: [1, 3, 3, 3], key: {},
+  at: [1, 3, 3, 3],
   whys: [['An address is small, a list can be huge', 'The list must be protected from the program', 'An address can be changed, a list cannot'], ['There is one list with two names', 'The computer copies every change', 'The names are too similar'], ['Some data is tidy and short-lived, some is not', 'The second one is a backup in case of a crash', 'One is for numbers and the other one for text'], ['Unused memory adds up until none is left', 'Old data mixes with new data by itself', 'Full memory makes the chip run hotter'], ['They balance safety, speed and effort differently', 'Every chip demands its own way of doing it', 'Nobody has found a way that works without errors']],
   chain: ['a holds the address of a list', 'b = a copies the address', 'Both names lead to one list', 'You change it through b', 'You see the change through a'],
   idea: { name: 'Pass the address, not the house', rule: 'Point to one shared original instead of copying it around', seen: 'A link to a document instead of ten versions sent by email.' },
@@ -134,7 +121,6 @@ variables: {
 algorithms: {
   guess: { o: ['The number of steps the method needs', 'The make and the age of the chip inside it', 'The programming language it was written in'], a: 0 },
   at: [2, 3, 3, 3],
-  key: { 0: 'Big O says how the work grows when the data grows. O(1) does not grow at all.' },
   whys: [['Its lead grows with the size of the problem', 'Fast computers make more mistakes on large problems', 'A good method makes every single step faster'], ['Every look throws away half of the rest', 'It looks at two numbers at the same time', 'It searches from both ends to the middle'], ['One look must tell you which half to drop', 'A list can only be read from the start', 'The list must have an even number of items'], ['Keeping order costs work with every change', 'A sorted list takes up twice the space', 'A sorted list can no longer be changed'], ['Each comparison can rule out only half of the orders', 'Nobody has found the trick yet, but it may exist', 'The memory cannot deliver the numbers any faster']],
   chain: ['The list is in order', 'You look in the middle', 'The answer rules out one half', 'You look in the middle of the rest', 'Only one place is left'],
   idea: { name: 'Halve the problem', rule: 'Ask the question whose answer throws away half of what is left', seen: 'A doctor testing for causes, or finding a broken lamp in a string of lights.' },
@@ -144,7 +130,6 @@ algorithms: {
 os: {
   guess: { o: ['The programs agree with each other and politely take turns', 'A referee gives out turns and has a timer to enforce them', 'Each program gets a small part of the chip for itself alone'], a: 1, near: 0 },
   at: [3, 1, 3, 3],
-  key: { 0: 'The kernel is the core with full power. Drivers speak to devices. The desktop is only what you see.', 2: 'Each stage is small and only knows how to start the next, bigger one.' },
   whys: [['A hardware timer takes the core away', 'Other programs complain, and it is closed', 'The processor gets too hot and stops it'], ['The chip refuses dangerous commands from programs', 'The timer belongs to another part of the network', 'Programs do not know that there is a timer at all'], ['The hardware translates its addresses', 'It is given all of it for a short moment', 'It is told a wrong size when it starts'], ['One bug could damage everything', 'The hardware would be too slow', 'Each device can be used only once'], ['They balance speed, safety and energy differently', 'Each of them has a different job in the computer', 'Each of them can use only one make of processor']],
   chain: ['A program gets the core', 'The timer runs out', 'The chip jumps into the kernel', 'The kernel saves the program', 'The next program gets its turn'],
   idea: { name: 'Short turns feel like at once', rule: 'Switch fast enough between tasks and one worker serves many', seen: 'A chess master playing thirty boards, or one waiter for ten tables.' },
@@ -154,7 +139,6 @@ os: {
 networks: {
   guess: { o: ['Every station on the way guarantees the delivery', 'The two ends number, check and resend', 'The message is sent on all possible paths at once'], a: 1, near: 0 },
   at: [1, 3, 3, 3],
-  key: { 0: 'Networks are built in layers. Each has one job and trusts the one below.', 1: 'First find the address, then connect, then make it private, then ask.' },
   whys: [['So that many can share one line', 'So that nobody can read the content', 'So that each piece travels faster'], ['It keeps them simple, fast and cheap', 'They are not allowed to look at packets', 'Every packet arrives anyway sooner or later'], ['The two ends count and resend', 'Packets are never really lost', 'The provider keeps a copy'], ['A late sound is useless', 'Video is not important', 'It has too few packets'], ['Light needs time for the distance', 'Servers far away work more slowly', 'The long cables are always full']],
   chain: ['A message is cut into numbered packets', 'Each finds its own way', 'One is lost on the way', 'The receiver sees a gap in the numbers', 'The sender sends it again'],
   idea: { name: 'Simple middle, clever ends', rule: 'Keep the shared part simple and put the intelligence at the edges', seen: 'Roads do not know where you are going. You do.' },
@@ -164,7 +148,6 @@ networks: {
 databases: {
   guess: { o: ['It reads all rows, but with an extremely fast disk', 'It follows a map that narrows things down', 'It remembers the answers to earlier searches'], a: 1, near: 2 },
   at: [3, 2, 3, 3],
-  key: { 0: 'A transaction is a group of changes with a promise: it happens completely or not at all.' },
   whys: [['Even a fast disk needs many seconds for that', 'A row can be read only once and is then locked', 'The rows would come back in the wrong order'], ['Each block read can hold hundreds of signposts', 'Binary search gives wrong results on a disk', 'A wide tree needs no sorting beforehand'], ['Every change must update every index', 'A table can have only one index at a time', 'Two indexes would give different answers'], ['After a crash it can finish the job', 'It can show who changed which row', 'It makes later searches much faster'], ['Memory forgets when the power goes', 'Memory is slower than a disk', 'Memory cannot hold any tables']],
   chain: ['You ask for one row', 'The root page points to a branch', 'The branch points to a leaf', 'The leaf knows the place of the row', 'One read brings the row'],
   idea: { name: 'A map beside the territory', rule: 'Keep a small sorted guide to a large messy thing', seen: 'The index of a book, the signs in an airport.' },
@@ -174,7 +157,6 @@ databases: {
 security: {
   guess: { o: ['They send the secret in many tiny pieces', 'They mix something private into something public', 'The internet provider gives both of them the same key'], a: 1 },
   at: [3, 2, 3, 3],
-  key: { 0: 'Encryption hides, a hash is a one-way fingerprint, and a signature proves who it was.', 3: 'Attackers choose the easiest way in, and that is rarely the maths.' },
   whys: [['Whoever is listening would have it too', 'A key is too long for one message', 'The key would change on its way'], ['The order of the steps does not matter', 'They agreed on it before they started', 'The server sends it to both of them'], ['Nobody knows a quick way back', 'The message is deleted', 'The listener is too far away'], ['The first kind is slow, the second is fast', 'The first kind can be used only once a day', 'Two kinds are always twice as safe as one'], ['We are not. It is only believed to be hard', 'It was proven by mathematicians in the 1970s', 'The method is secret, so nobody can try']],
   chain: ['Both know one public colour', 'Each adds a private colour', 'They swap the mixtures in public', 'Each adds the private colour again', 'Both hold the same secret colour'],
   idea: { name: 'Easy one way, hard the other', rule: 'Find a step that is cheap to do and expensive to undo', seen: 'Mixing paint, breaking an egg, and the seal on an envelope.' },
@@ -184,7 +166,6 @@ security: {
 patterns: {
   guess: { o: ['It looks the right formula up in a large collection', 'It turns knobs until it misses the examples less', 'It asks people again and again until it is right'], a: 1 },
   at: [1, 2, 2, 4],
-  key: { 2: 'The machine starts with any setting. All it can do is measure and adjust.', 3: 'A rule that has only memorised looks perfect until something new comes along.' },
   whys: [['Few knobs need only few examples', 'Nature is always straight', 'Curves cannot be calculated'], ['Then "better" simply means "smaller"', 'Computers know only one number', 'To save memory'], ['Misses above and below must not cancel out', 'Squares are faster to calculate than misses', 'Then the total is always a whole number'], ['It learns the accidents too', 'It is too long to store', 'Curves are slower'], ['Endlessly many curves fit the same points', 'A rule needs at least a million examples first', 'A computer cannot draw an exact curve']],
   chain: ['The rule makes a guess', 'You measure how far it misses', 'You turn a knob a little', 'It misses less than before', 'You test it on new examples'],
   idea: { name: 'Test on the unseen', rule: 'Judge a rule only by cases that played no part in making it', seen: 'A driving test on new roads, or tasting a recipe in somebody else\'s kitchen.' },
@@ -193,7 +174,6 @@ patterns: {
 model: {
   guess: { o: ['A list of facts and rules', 'Billions of numbers', 'A small simulated brain'], a: 1 },
   at: [0, 1, 2, 3],
-  key: { 3: 'Training finds the weights. Using the model leaves them as they are.' },
   whys: [['Nobody can write down rules for a cat', 'Rules would take up far more memory', 'A computer cannot follow rules'], ['It weighs evidence and is cheap for a chip', 'It is exactly what a cell in the brain does', 'It is the only sum without rounding errors'], ['Without it, a thousand layers are worth one', 'Without it, the neuron could not be switched off', 'It turns the results into whole numbers'], ['An old comparison that stuck', 'It is made of living cells', 'It can feel'], ['It suits the chips and the maths we already had', 'The brain was later shown to work just like this', 'It was proven to be the best possible design']],
   chain: ['Numbers come in', 'Each is multiplied by its weight', 'Everything is added up', 'A bend decides how strongly it fires', 'The result goes to the next layer'],
   idea: { name: 'Knobs instead of rules', rule: 'If you cannot write the rule down, build something adjustable and tune it', seen: 'A sound engineer at a mixing desk.' },
@@ -202,7 +182,6 @@ model: {
 learning: {
   guess: { o: ['Somebody looks at each wrong number and corrects it by hand', 'It feels which way is downhill and takes a small step', 'It changes its numbers at random and keeps what works'], a: 1, near: 2 },
   at: [1, 1, 3, 0],
-  key: { 1: 'One training step has four parts, and the last one changes the weights.' },
   whys: [['So that better and worse can be compared', 'So that the data needs less space', 'So that no single mistake gets lost'], ['With billions of knobs, almost every random change is useless', 'A computer cannot make numbers that are truly random', 'Each random change would take many hours to calculate'], ['The slope is only true where you stand', 'Small steps need less computing power', 'Large steps cannot be stored exactly'], ['There is no formula for a landscape like that', 'The lowest point moves with every step', 'The formula is known, but takes too long'], ['With so many directions, one still leads down', 'All the dips are filled in before the training', 'It starts from the beginning when it gets stuck']],
   chain: ['The model makes a guess', 'The loss says how wrong it is', 'The slope shows which way is down', 'Every weight moves a little', 'The next guess is less wrong'],
   idea: { name: 'Follow the slope', rule: 'If you can measure "a little better", you can reach the goal without seeing it', seen: 'Tuning a guitar by ear, or adjusting the shower.' },
@@ -211,7 +190,6 @@ learning: {
 'networks-deep': {
   guess: { o: ['From combining many simple cuts', 'From one very clever neuron that leads the others', 'From a large database of examples'], a: 0 },
   at: [3, 3, 2, 3],
-  key: { 1: 'There is only one honest test: examples it has never seen.', 2: 'Each layer builds on what the layer before has found, from simple to complex.' },
   whys: [['A straight line cannot go around something', 'It can look at only one point at a time', 'It has too few examples to learn from'], ['Later layers can reuse what earlier ones found', 'A wide layer needs numbers that are too large', 'A single layer can only see black and white'], ['The effects can be multiplied back along the chain', 'Each neuron keeps a list of its own mistakes', 'The weights are tested one after the other'], ['The signal faded before it reached the first layers', 'There was no way to store so many weights', 'Nobody had thought of stacking layers before'], ['There is no complete explanation yet', 'It is not allowed to', 'It has too little memory for that']],
   chain: ['The output is wrong', 'The last layer finds its share of the blame', 'It passes the rest back', 'Every layer finds its own share', 'All weights move together'],
   idea: { name: 'Pass the blame back', rule: 'Trace a bad result backwards, and ask each step how much it added', seen: 'A factory line that finds where the faulty part came from.' },
@@ -220,7 +198,6 @@ learning: {
 embeddings: {
   guess: { o: ['Number all the words from A to Z', 'Give each word a place on a map', 'Store a photo of what each word means'], a: 1 },
   at: [0, 3, 2, 3],
-  key: { 2: 'Similarity measures whether two arrows point the same way. It runs from −1 to 1.', 3: 'To answer from your own documents, first find the right passage by meaning.' },
   whys: [['One number cannot show the many ways words are related', 'There are more words than numbers a computer can store', 'The numbers would have to change with every new word'], ['They appear in the same kinds of sentences', 'They are spelled in a similar way', 'Experts sorted them into groups'], ['Rare words can be built from pieces', 'Pieces are easier to pronounce', 'Whole words cannot be numbered'], ['Texts would be far too long, and letters mean little', 'There are far more letters than there are pieces', 'Letters cannot be turned into numbers as words can'], ['An old compression trick was borrowed', 'They are the best possible pieces', 'Linguists chose them']],
   chain: ['Every word starts at a random place', 'The model reads sentences', 'Words that fill the same gaps move closer', 'Neighbourhoods of meaning appear', 'Close on the map means similar'],
   idea: { name: 'Meaning is a place', rule: 'Place things so that near means similar, then search by distance', seen: 'A supermarket puts the pasta next to the sauce.' },
@@ -229,7 +206,6 @@ embeddings: {
 attention: {
   guess: { o: ['Every word asks the others and listens to the best match', 'It works through a long list of grammar rules, one by one', 'It simply takes the last noun that came before the word'], a: 0, near: 2 },
   at: [2, 2, 3, 3],
-  key: { 0: 'Each word gets three lists of numbers: one to ask, one to be found, one to hand over.', 1: 'Compare, scale, turn into shares, mix.' },
   whys: [['The same word can mean different things', 'It has to check that the spelling is right', 'It has to find out which language it is'], ['A short summary loses distant words, and chips stand idle', 'Some languages are written from right to left', 'A summary would take up more memory than the text'], ['It is large when two arrows point the same way', 'It counts how many letters two words share', 'It is large when two words stand close together'], ['The shares must be positive and add up to one', 'Percentages need less memory than scores', 'The largest score has to be removed first'], ['Every word is compared with every other', 'Later words are longer than earlier ones', 'The whole model has to grow with the text']],
   chain: ['"it" sends out a question', 'Every word shows its label', 'The best match gets the highest score', 'Scores become shares', 'The meaning of "animal" flows into "it"'],
   idea: { name: 'Ask everyone, weigh the answers', rule: 'Let each part choose what is relevant instead of fixing it in advance', seen: 'A good meeting, where you listen most to the person who knows.' },
@@ -238,7 +214,6 @@ attention: {
 generation: {
   guess: { o: ['It plans the whole text first, then writes it down', 'It adds one likely piece at a time', 'It finds a text that fits and changes a few words'], a: 1 },
   at: [1, 3, 1, 3],
-  key: { 1: 'Temperature sets how often an unlikely piece gets a chance.', 3: 'Facts take up weights. Skills such as summarising need far fewer.' },
   whys: [['To guess well, you must follow the story', 'It learns every text by heart that way', 'Somebody explains each wrong guess to it'], ['The text gets flat and runs in circles', 'The answer would take much longer', 'The text would be full of mistakes'], ['It learned what sounds right, not what is true', 'Its database of facts is not up to date', 'It knows the truth, but is told not to say so'], ['Written steps are scratch paper for the next ones', 'It looks the answer up while it is writing', 'Longer answers use a larger part of the model'], ['There is no agreed test for understanding', 'The companies keep the answer secret', 'Its numbers cannot be looked at']],
   chain: ['Your text goes in', 'Every possible piece gets a probability', 'One piece is drawn', 'It is added to the text', 'The longer text goes in again'],
   idea: { name: 'Small step, long loop', rule: 'A simple step fed with its own result can produce something rich', seen: 'Evolution, compound interest, and a snowball rolling downhill.' },
@@ -247,7 +222,6 @@ generation: {
 assistant: {
   guess: { o: ['It is given a long list of questions with fixed answers', 'It practises on examples and on what people prefer', 'It is connected to a search engine that finds answers'], a: 1, near: 2 },
   at: [1, 3, 3, 3],
-  key: { 0: 'First language, then manners.', 1: 'There are three ways to adapt a model. Start with the cheapest one.', 2: 'The model only predicts text. Everything else is ordinary software around it.' },
   whys: [['It continues text, and questions often follow questions', 'It knows the answer, but waits for permission to give it', 'It can only answer in the language it learned first'], ['Judging is far easier than writing', 'Good answers are too long to learn', 'It forgets them after a short time'], ['People cannot judge millions of answers', 'The first model would notice the judge', 'Two models never make the same mistake'], ['People like to be agreed with, and it learns that', 'Agreeing needs fewer words and is therefore cheaper', 'It was given a rule never to contradict anyone'], ['For advice or style there is no automatic check', 'Nobody has ever tried to measure whether it is true', 'True answers are always longer than popular ones']],
   chain: ['A model learns to continue text', 'It practises on good conversations', 'People choose between two answers', 'A judge learns their taste', 'The assistant learns to please the judge'],
   idea: { name: 'You get what you reward', rule: 'A system becomes good at what you measure, not at what you want', seen: 'Schools that teach for the test, or sales bonuses.' },
@@ -256,7 +230,6 @@ assistant: {
 running: {
   guess: { o: ['The processor cannot multiply the numbers fast enough', 'The memory cannot deliver the numbers fast enough', 'Most of the model stays on the internet'], a: 1, near: 0 },
   at: [0, 1, 3, 3],
-  key: { 1: 'Reading a text can be done in parallel. Writing goes piece by piece.', 2: 'All these tricks do one thing: load less, or get more out of each load.' },
   whys: [['Every word needs all of the weights', 'The weights change with every word', 'The disk is too small for a model'], ['Each number is used only briefly after a long trip', 'The processor has to wait until the memory cools', 'The processor works on only one number at a time'], ['Small errors cancel out in large sums', 'The rest of the bits are empty', 'The chip fills them in'], ['The errors become too large', 'One bit cannot be stored', 'It would be too fast'], ['It keeps notes about every earlier word', 'It makes a sound recording of everything', 'It loads a larger model for long talks']],
   chain: ['The next word is needed', 'All weights leave the memory', 'The pipe is narrow', 'The chip waits for the numbers', 'The words appear slowly'],
   idea: { name: 'Find the narrow pipe', rule: 'Only the slowest step decides the speed. Improving any other changes nothing', seen: 'The checkout in a full supermarket.' },

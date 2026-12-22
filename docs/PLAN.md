@@ -1,6 +1,6 @@
 # Learn Accelerated: product plan
 
-Status: version 2 is built. See `TASKS.md` for what comes next.
+Status: version 3 is built. See `TASKS.md` for what comes next.
 
 ## Goal
 
@@ -20,7 +20,8 @@ It is not a note-taking app or a video course. The user thinks and builds; the a
 - **Do first, read later.** On a lesson screen there is one thing to do and at most a few sentences. The full text is in the Library, for looking things up.
 - **No AI and no running costs.** Every answer is checked by the app itself.
 - **Nothing is locked.** The app recommends an order. Whoever already knows a unit takes its checkpoint.
-- **Honest progress.** Nothing is awarded for opening the app. Signs of progress stand for something the user has shown.
+- **Honest progress.** Nothing is awarded for opening the app. Signs of progress stand for something the user has shown, and the rating falls as well as rises.
+- **Say it once, ask it in many ways.** Every fact is written down once. The explanation, the sheet and the questions are made from it.
 
 ## The lesson: six stages
 
@@ -29,13 +30,26 @@ Every lesson is a question about something real, such as "How can a solid piece 
 | Stage | What the user does | Why it is there |
 |---|---|---|
 | Guess | Picks an answer and says how sure they are, before seeing anything | Trying first, even wrongly, makes the real answer stick better |
-| Discover | Watches short moving scenes and answers something after almost every one. Missed tasks come back at the end. Then the guess is resolved | Recalling at once beats watching on. A picture and a voice together beat a page of text |
+| Discover | Watches a short moving scene, gets the idea in three short lines and a comparison, and answers a question about it. Missed tasks come back at the end. Then the guess is resolved | Recalling at once beats watching on. A picture and a voice together beat a page of text. A comparison ties the new thing to a known one |
 | Play | Predicts the result, then solves a game with the real mechanism | A wrong prediction shows a gap that reading hides |
 | Dig | Taps down a chain of "why" until it ends in a law, a trade-off, a habit or something nobody knows | Goes from surface facts to causes, and shows where invention is possible |
 | Teach | Puts the causes in order, finds the mistake in somebody else's explanation, then explains it out loud without the technical words | Unclear explanations reveal unclear understanding |
 | Invent | Breaks an assumption, writes one sentence and picks the cheapest test. Can be skipped | Turns knowledge into ideas |
 
-At the end the user gets a **principle**: the idea of the lesson in one line that works in other fields too, such as "Let a small signal control a large flow without being part of it". Principles are the raw material for the Forge.
+At the end the user gets a **principle**: the idea of the lesson in one line that works in other fields too, such as "Let a small signal control a large flow without being part of it". Principles are the raw material for the Forge. Below it is the **sheet**: the whole lesson on one page, like a page in a notebook, with pictures, words, formulas, causes, typical mistakes and room for an own note. It can be covered for testing oneself, and printed.
+
+Whoever opens a finished stage again gets other questions.
+
+## The rating
+
+It works like in chess. The user and every question have a number on the same scale. A right answer to a hard question gives many points, a right answer to an easy one few, and wrong answers cost points. The chance of guessing is taken into account.
+
+- One overall rating, one for each topic, and one for each of five skills: know it, say why, work it out, use it, spot mistakes. From these the app says what holds the user back and trains exactly that.
+- New ratings move fast and carry a question mark until ten answers. After a month without a question they become uncertain again.
+- Titles from Newcomer to Inventor need points and breadth, so nobody becomes an Engineer with one topic.
+- What counts: questions in Practice, the Climb and checkpoints fully, the questions inside a lesson half. Opening guesses, predictions and cards the user grades alone do not count. The same question twice on one day counts once.
+- The next question is chosen to fit: a little easier than the user's level, not asked lately, another skill than the last one. Mistakes come back.
+- Limit: the difficulties were set by hand. The rating is a good trend, not an exam. A test with simulated learners checks that it finds their level.
 
 ### Where a why chain ends
 
@@ -49,12 +63,12 @@ At the end the user gets a **principle**: the idea of the lesson in one line tha
 | Part | What it is for |
 |---|---|
 | Map | The path through 28 lessons in 8 units, and a short plan for today: recall first, then the next lesson, then one idea |
-| Practice | Questions that come back at growing intervals, mixed across lessons, together with fresh problems whose numbers change every time |
+| Practice | Rated rounds from a pool of about 2,000 kinds of questions, many with new numbers every time. Old questions come back at growing intervals. Also one topic, one skill, weak spots, and the Climb: harder with every right answer, over after three mistakes |
 | Checkpoints | Ten mixed questions per unit, eight to pass. Also the way to skip a unit |
 | Arcade | All games and code missions, up to three stars each: solving it, predicting right, the best solution |
 | Forge | Three cards (a principle the user knows, a real problem, a twist), one sentence, and a first test aimed at the biggest worry |
-| Library | The full text, photos, sources and videos of every lesson |
-| Progress | Three lights per lesson: learned, practised with fresh problems, still known after weeks. Also how well the user's confidence matches reality |
+| Library | One sheet for every lesson, a search over all words and formulas, and behind it the full text, photos, sources and videos |
+| Progress | The rating with its history, the five skills and what to work on. Three lights per lesson: learned, practised with fresh problems, still known after weeks. Also how well the user's confidence matches reality |
 
 ## The path
 

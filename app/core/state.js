@@ -1,5 +1,6 @@
 // The saved state: its shape, its conversion from older versions, and what counts as learned.
 import { newCard } from './review.js';
+import { blankRating } from './rating.js';
 export const STAGES = [
   { id: 'guess', name: 'Guess', about: 'Commit to an answer first' },
   { id: 'discover', name: 'Discover', about: 'See it move, and answer as you go' },
@@ -9,7 +10,7 @@ export const STAGES = [
   { id: 'invent', name: 'Invent', about: 'Break a rule and see what follows' },
 ];
 export const NEEDED = ['guess', 'discover', 'play', 'dig', 'teach'];
-export const blank = () => ({ version: 2, lessons: {}, cards: {}, ideas: [], questions: [], lab: { solved: {}, circuits: {}, sims: {} }, drills: {}, units: {}, log: {}, stars: {}, settings: {} });
+export const blank = () => ({ version: 2, lessons: {}, cards: {}, ideas: [], questions: [], lab: { solved: {}, circuits: {}, sims: {} }, drills: {}, units: {}, log: {}, stars: {}, settings: {}, rating: blankRating(), asked: {}, climb: { best: 0, runs: 0 } });
 export const isState = x => !!x && typeof x === 'object' && (x.version === 1 || x.version === 2) && !!x.lessons && typeof x.lessons === 'object' && !!x.cards && Array.isArray(x.ideas) && Array.isArray(x.questions);
 export const key = b => `${b.kind}-${b.id}${b.levels ? '-' + b.levels[0] : ''}`;
 

@@ -8,13 +8,19 @@ export const wait = ms => new Promise(r => setTimeout(r, ms));
 const freePort = () => new Promise(r => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => r(port)); }); });
 export const problems = []; let checks = 0;
 export const ok = (c, what) => { checks++; if (!c) problems.push(what); };
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'learn-test-')), servers = [], profile = path.join(tmp, 'profile');
-let main, dbg, control, cid = 0;
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'learn-test-data-')), servers = [];
+let main, dbg, control, starting, cid = 0;
+// Edge needs a profile folder of about 30 MB. The same few are used again and again, so that testing does not fill the disk.
+// Only one process at a time can listen on a port, and that shows which folder is free.
+async function profileFolder() { for (let i = 0; i < 12; i++) { const s = net.createServer(); if (await new Promise(r => { s.once('error', () => r(false)); s.listen(43170 + i, '127.0.0.1', () => r(true)); })) { s.unref(); return path.join(os.tmpdir(), 'learn-test-edge-' + i); } } throw new Error('too many tests at the same time'); }
 
-async function browser() {
-  if (dbg) return;
-  main = spawn(edge, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--disable-extensions', '--mute-audio', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', 'about:blank'], { stdio: 'ignore' });
-  for (let i = 0; i < 100 && !dbg; i++) { await wait(200); try { dbg = fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch {} }
+// All workers of one run share one Edge.
+const browser = () => starting ||= startEdge();
+async function startEdge() {
+  const { bavail, bsize } = fs.statfsSync(os.tmpdir()); if (bavail * bsize < 100e6) throw new Error('the disk is nearly full, the tests need 100 MB');
+  const profile = await profileFolder(), port = path.join(profile, 'DevToolsActivePort'), t0 = Date.now();
+  main = spawn(edge, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--disable-extensions', '--mute-audio', '--disk-cache-size=2000000', '--disable-component-update', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', 'about:blank'], { stdio: 'ignore' });
+  for (let i = 0; i < 100 && !dbg; i++) { await wait(200); try { if (fs.statSync(port).mtimeMs > t0 - 100) dbg = fs.readFileSync(port, 'utf8').split('\n')[0]; } catch {} }
   if (!dbg) throw new Error('Edge did not start');
   control = new WebSocket((await (await fetch(`http://127.0.0.1:${dbg}/json/version`)).json()).webSocketDebuggerUrl); await new Promise(r => { control.onopen = r; });
 }
@@ -55,17 +61,19 @@ export async function worker(name, state, job) {
     const d = (await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: full, clip: { x: 0, y: full ? 0 : v.pageY, width: w, height: Math.min(hh, 5200), scale } })).result;
     if (d?.data) fs.writeFileSync(path.join(process.env.SHOTS, file + '.png'), Buffer.from(d.data, 'base64'));
   };
+  // The page as it would be printed on A4.
+  const pdf = async () => Buffer.from((await send('Page.printToPDF', { printBackground: true, preferCSSPageSize: true })).result?.data || '', 'base64');
   const mouse = (type, x, y) => send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
   // A busy computer may need long to open a window. Going on without the app would blame the first test for it.
   const ready = async () => { const t = Date.now(); while (Date.now() - t < 30000) { await wait(80); if (await ev(`return location.href.startsWith('${base}')&&!!$('main h1')`)) { if (Date.now() - t > 6000) console.log(`${name}: slow start, ${((Date.now() - t) / 1000).toFixed(1)} s`); return; } } throw new Error('the app did not appear within 30 seconds'); };
   const reload = async () => { await ev('await wait(900)'); await send('Page.navigate', { url: base }); await ready(); };
   const t0 = Date.now();
-  try { await size(1280); await theme(false); await send('Page.navigate', { url: base }); await ready(); await job({ ev, go, size, shot, mouse, reload, base, theme, at: w => { where = w; } }); } catch (e) { bad(e.stack); }
+  try { await size(1280); await theme(false); await send('Page.navigate', { url: base }); await ready(); await job({ ev, go, size, shot, pdf, mouse, reload, base, theme, at: w => { where = w; } }); } catch (e) { bad(e.stack); }
   ws.close(); console.log(`${name}: ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }
 export async function finish() {
   try { control?.send(JSON.stringify({ id: 0, method: 'Browser.close' })); } catch {}
   servers.forEach(p => p.kill()); if (main) await Promise.race([new Promise(r => main.once('exit', r)), wait(5000)]);
   console.log(`${checks} checks, ${problems.length} problems`); [...new Set(problems)].slice(0, 60).forEach(p => console.log('- ' + p.slice(0, 320)));
-  console.log('Throwaway data, safe to delete: ' + tmp); process.exit(problems.length ? 1 : 0);
+  console.log('Throwaway data, safe to delete when no test runs: learn-test-* in ' + os.tmpdir()); process.exit(problems.length ? 1 : 0);
 }

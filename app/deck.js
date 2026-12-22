@@ -18,16 +18,16 @@ export function deck({ cards, start = 0, onmove = () => {}, onfinish = () => {} 
     actions: (...b) => { action = null; fill(acts, b); },
     hush: () => { fill(note); foot.className = 'deckfoot'; },
     // Right or wrong, one short reason, and the full text for those who want it.
-    result(good, title, text, more, label) {
+    result(good, title, text, more, label, { points = null, link = null } = {}) {
       sfx(good ? 'good' : 'bad'); foot.className = 'deckfoot ' + (good ? 'good' : 'bad');
       const open = more ? h('button', { type: 'button', class: 'link', onclick: e => { const t = h('div', { class: 'moretext' }, more()); e.currentTarget.replaceWith(t); } }, 'Tell me more') : null;
-      fill(note, h('span', { class: 'mark' }, icon(good ? 'check' : 'close')), h('div', {}, h('strong', {}, title), text ? h('p', {}, inline(text)) : null, open)); api.ok(label);
+      fill(note, h('span', { class: 'mark' }, icon(good ? 'check' : 'close')), h('div', {}, h('strong', {}, title), points, text ? h('p', {}, inline(text)) : null, open, link)); api.ok(label);
     },
   };
   const progress = () => { const p = Math.round(at / list.length * 100); bar.style.width = p + '%'; bar.parentNode.setAttribute('aria-valuenow', p); };
   function show() { clean(); api.hush(); api.wait(); onmove(at); progress(); body.className = 'deckbody'; const c = list[at](api); fill(body, c); void body.offsetWidth; body.classList.add('enter'); el.closest('.scroller')?.scrollTo(0, 0); window.scrollTo(0, 0); body.focus({ preventScroll: true }); }
   const onkey = e => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target, typing = /^(TEXTAREA|INPUT|SELECT)$/.test(t.tagName) && t.type !== 'range';
+    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return; const t = e.target, typing = /^(TEXTAREA|INPUT|SELECT)$/.test(t.tagName) && t.type !== 'range';
     if (e.key === 'Enter' && !typing && (t.tagName !== 'BUTTON' || t.disabled) && t.tagName !== 'A' && !t.closest('svg') && action) { e.preventDefault(); action(); }
     else if (/^[1-9]$/.test(e.key) && !typing) { const b = [...el.querySelectorAll('[data-key]')].find(b => b.dataset.key === e.key && !b.disabled); if (b) { e.preventDefault(); b.click(); } }
   };

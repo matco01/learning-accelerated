@@ -71,6 +71,10 @@ export function setVoice(v) { voice = v; try { localStorage.setItem('narration',
 // A silent moving picture of one scene, for headers and cards. It plays once and then keeps gently moving.
 export function preview(scene) { const { cv, g } = screen('Moving picture for this lesson'), T = seconds(scene); const stop = loop(t => { g.clear(); scene.draw(g, clamp(t / T * 1.6), t, false); }); return { el: cv, stop }; }
 
+// One finished picture of a scene, drawn once, in the light colours of the paper it is printed on.
+export function still(scene, cls = 'still') { const { cv, g } = screen('Sketch: ' + scene.say.split(/(?<=[.!?])\s/)[0]); cv.className = cls; cv.redraw = () => { g.clear(); scene.draw(g, 1, seconds(scene), false); }; requestAnimationFrame(() => cv.isConnected && cv.redraw()); return cv; }
+export const redraw = () => document.querySelectorAll('canvas.still').forEach(c => c.redraw?.());
+
 // Plays one scene. onend is called once, when it has been said and shown.
 export function scenePlayer(scene, { onend = () => {} } = {}) {
   const { cv, g } = screen('Animated explanation. The words are shown below.'), T = seconds(scene), words = scene.say.split(' ').map(w => h('span', {}, w + ' ')), cap = h('p', { class: 'caption' }, words), bar = h('i');

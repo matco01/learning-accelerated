@@ -29,3 +29,7 @@ test('a lesson is learned when the five needed stages are done, and only then it
   assert.deepEqual(S.strength(s, l, cards), { learned: true, practised: false, lasting: false }); for (const r of [false, true, true, true, true]) S.addDrill(s, l.id, r); assert.ok(S.strength(s, l, cards).practised); S.addDrill(s, l.id, false); assert.ok(S.strength(s, l, cards).practised); S.addDrill(s, l.id, false); assert.ok(!S.strength(s, l, cards).practised);
   let day = 100; for (let i = 0; i < 6; i++) { for (const c of cards) s.cards[c.id] = gradeCard(s.cards[c.id], 'good', day); day = s.cards[cards[0].id].due; } assert.ok(S.strength(s, l, cards).lasting);
 });
+test('a save from before the rating opens with everything it had, and gets an empty rating', () => {
+  const s = S.blank(); s.lessons.atoms = { done: { guess: true }, note: 'mine' }; s.stars.a = 2; for (const k of ['rating', 'asked', 'climb']) delete s[k]; const copy = structuredClone(s), n = S.upgrade(s, lessons);
+  assert.deepEqual(s, copy); assert.deepEqual(n.lessons, copy.lessons); assert.deepEqual(n.stars, copy.stars); assert.equal(n.version, 2); assert.equal(n.rating.r, 800); assert.equal(n.rating.n, 0); assert.deepEqual(n.asked, {}); assert.equal(n.climb.best, 0); assert.deepEqual(S.upgrade(n, lessons), n);
+});
