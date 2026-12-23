@@ -14,8 +14,9 @@ On 2026-12-23 the user read what version 7 had become and rejected three parts o
 Nothing is half done.
 
 - **Lesson from this:** ask before building a feature that the user did not mention. "Comparable with other people" meant people who have the app.
-- **Next step:** the user tries it out. Then the next unit of `docs/CURRICULUM.md`, "Switches and logic", or one unit of another subject, as the user likes. Check its existing lessons against sources first.
-- **To decide with the user:** a list of everybody that fills itself. It needs a published app and a free account that only the user can make, see `docs/PLAN.md`, "Comparing with others". And five more lessons that the university courses suggest, see the end of `docs/CURRICULUM.md`.
+- **Discussed the same day, no code yet:** the vision. Three big changes: the curriculum is built backwards from university courses, every unit gets an open challenge besides the guided build, and the score rewards creating. Written down in `docs/VISION.md`, with a teaching algorithm from about 45 studies in `docs/LEARNING.md` and a new list of 472 lessons in `docs/CURRICULUM.md`.
+- **Next step:** the user agreed. Build the engine (help levels, open challenges, new score, problem sets), then Circuits the new way, then Logic.
+- **To decide with the user:** a list of everybody that fills itself. It needs a published app and a free account that only the user can make, see `docs/PLAN.md`, "Comparing with others".
 - Saves of version 7 lose the fields of the three parts when they are opened, and nothing of what was learned. Tested with a copy of the save of the user.
 - The rating was tuned with simulated learners, `node tools/learners.mjs`. Their abilities and their forgetting are assumptions. After some weeks compare with real answers: `asked` has every question with how often it was asked and right, `rating.first` and `rating.back` the first answers in new topics and those after days away.
 - The difficulties of the questions are estimates, too, and can be corrected with the same data.
@@ -56,18 +57,22 @@ Nothing is half done.
 
 ## Next, most useful first
 
-1. The verdict of the user on version 8, then the next unit of `docs/CURRICULUM.md`.
-2. The list of everybody that fills itself, as soon as the user wants to publish.
-3. Check the bank files and the older lesson texts against sources, always for the unit that is built next.
-4. Better films. The user finds them the weakest part.
-5. What the app needs when it grows: loading by subject, folded units on the map. See `docs/CURRICULUM.md`.
-6. Installing it on the phone, as soon as the user wants to publish.
-7. A first new subject, to prove that the app can grow. `CLAUDE.md` says how. The user chooses which.
-8. Missions with real parts, with a shopping list.
+1. The verdict of the user on version 8.
+2. The engine for the new way, in this order: help levels, open challenges with their points, problem sets, "How sure are you?" everywhere, using is recalling. `docs/LEARNING.md`, part 4, has the full list. Run `tools/learners.mjs` before and after.
+3. Loading one unit at a time instead of all lessons at the start, and folded units on the map. Before the third new unit.
+4. Circuits the new way, then Logic, see the end of `docs/CURRICULUM.md`.
+5. Check the bank files and the older lesson texts against sources, always for the unit that is built next.
+6. Better films. The user finds them the weakest part.
+7. The list of everybody that fills itself and installing on the phone, as soon as the user wants to publish.
+8. More subjects, to prove that the app can grow. `CLAUDE.md` says how. The user chooses which.
+9. Missions with real parts, with a shopping list.
 
 ## Decisions
 
-- One file per lesson since version 5. With 164 lessons, facts, film and tasks of one lesson belong together, and a session can write one without touching the others.
+- The app is for people who want to understand deeply and create, not for following steps. Inventing gets as much room as understanding (user, 2026-12-23).
+- The curriculum starts from the problems of university courses, not from a list of our own (user, 2026-12-23).
+- Films stay code and are never stored as video. So the whole curriculum stays at about 60 MB.
+- One file per lesson since version 5. With hundreds of lessons, facts, film and tasks of one lesson belong together, and a session can write one without touching the others.
 - The circuit board calculates with a real simulator instead of prepared answers. So every circuit a learner thinks of behaves as it would on a table, and one game serves many lessons.
 - In a workshop the app helps in three steps and can also do a step itself. Nobody gets stuck, but such a step does not count as done alone.
 - One session works at a time and hands over through this file.

@@ -1,6 +1,6 @@
 # Learn Accelerated: product plan
 
-Status: version 8 is built. It has one number that says how much somebody really learned. The number fades without practice, and people who have the app can compare it. Version 5 brought the first two units of the larger curriculum. `CURRICULUM.md` lists all lessons to come, and `TASKS.md` says what is next.
+Status: version 8 is built. It has one number that says how much somebody really learned. The number fades without practice, and people who have the app can compare it. Version 5 brought the first two units of the larger curriculum. This page describes the app as it is. `VISION.md` says what it should become, `LEARNING.md` how it teaches, `CURRICULUM.md` lists all lessons to come, and `TASKS.md` says what is next.
 
 ## Goal
 
@@ -23,7 +23,7 @@ It is not a note-taking app or a video course. The user thinks and builds; the a
 - **Nothing is locked.** The app recommends an order. Whoever knows something already proves the topic with a few questions, or takes the checkpoint of a unit.
 - **Honest progress.** Nothing is awarded for opening the app. Every point stands for something the user has shown, and the rating falls as well as rises.
 - **Say it once, ask it in many ways.** Every fact is written down once. The explanation, the sheet and the questions are made from it.
-- **Research before opinion.** What the app does about learning follows from studies, and the section "What research says about learning" names them, with their limits.
+- **Research before opinion.** What the app does about learning follows from studies, and `LEARNING.md` names them, with their limits.
 
 ## The lesson: seven stages
 
@@ -96,26 +96,7 @@ The number says how much somebody really learned, and people who have the app co
 
 ## What research says about learning
 
-What the studies found, what the app does because of it, and how far each result goes.
-
-| Result | In the app | Limits |
-|---|---|---|
-| What somebody can do right after learning says little about what stays ([Soderstrom and Bjork 2015](https://pubmed.ncbi.nlm.nih.gov/25910388/)) | The rating counts what is left in a month | A review, not a single experiment |
-| Of ten ways to learn, testing oneself and spreading it over time are the best. Rereading and underlining are among the weakest ([Dunlosky and others 2013](https://www.psychologicalscience.org/journals/pspi/1529100612453266/)) | Every section has a task, and no page is only for reading | Most of the experiments were about facts and texts in school |
-| The best break grows with the time one wants to remember: 20 to 40 percent of one week, 5 to 10 percent of one year ([Cepeda and others 2008](https://pubmed.ncbi.nlm.nih.gov/19076480/), over 1,350 people) | Recall after one night, then after longer and longer breaks | Single facts, one recall |
-| Recalling something until it is right, on several days, beats learning it longer once: 0.5 to 1.1 standard deviations ([Rawson and Dunlosky 2022](https://journals.sagepub.com/doi/full/10.1177/09637214221100484)) | Every topic comes back on several days. Mistakes come back until they are right | Mostly terms and definitions |
-| Pupils who practised mixed topics solved 61 of 100 problems a month later, the others 38 ([54 classes, 787 pupils](https://ies.ed.gov/use-work/awards/efficacy-study-interleaved-mathematics-practice)) | A round jumps between topics and kinds of thinking | Maths, seventh grade |
-| Trying a problem before the explanation helps understanding: 0.36 standard deviations ([Sinha and Kapur 2021](https://phys.org/news/2021-09-productively-wiser.html), 53 studies) | A guess before every lesson, a prediction before every game | Not for younger children, there it was the other way round |
-| Students who do something in class learn more than those who listen ([Freeman and others 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4060654/), 225 studies). But they believe that they learned less ([Deslauriers and others 2019](https://pubmed.ncbi.nlm.nih.gov/31484770/)) | Games, building and workshops. The app tells people that it should feel hard | University courses, with a teacher in the room |
-| In an online course, doing exercises was linked to learning about six times as strongly as watching or reading ([Carnegie Mellon 2015](https://www.cmu.edu//news//stories/archives/2015/september/moocs-vs-oli.html)) | Films stop for questions, and texts are short | Observed, not an experiment |
-| Practising recall also helps with new situations, but less: 0.4 standard deviations ([Pan and Rickard 2018](https://sc-pan.github.io/pdf/PR_2018.pdf)) | "Use it" is a kind of thinking of its own, and brings the most points | It works best when the answers are explained, so all of ours are |
-| Mistakes made with confidence are corrected best, if the right answer follows ([Metcalfe and Finn](https://pmc.ncbi.nlm.nih.gov/articles/PMC3079415)). After a week they are also the first to return ([Butler, Fazio and Marsh 2011](https://pubmed.ncbi.nlm.nih.gov/21989771/)) | Everybody says how sure they are. Wrong answers are asked again on another day | |
-| Learning is fastest when some answers are wrong. The well-known 85 percent were shown for simple tasks only ([Wilson and others 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6831579)) | About 7 of 10 questions are right | No number is proven for topics like ours |
-| People seem to learn at a similar speed and differ mostly in what they know at the start ([Koedinger and others 2023](https://www.cmu.edu/news/stories/archives/2023/march/the-myth-of-the-fast-learner), 1.3 million answers) | Whoever knows a topic can prove it without the lesson, and no word about talent | Doubted in [2026](https://arxiv.org/abs/2605.01690) |
-
-Whether choosing an answer is worse than typing one is not settled: [the results are mixed](https://pmc.ncbi.nlm.nih.gov/articles/PMC6288371). So the app mixes both, offers "I don't know" instead of guessing, and lets people type numbers and build circuits.
-
-Most of these studies are about pupils and students. Nobody has tested this app. Whether it works for its learners shows in its own numbers: what is still right after days away, and whether expected and real answers agree.
+The studies, what the app does because of them, and the whole teaching algorithm are in `LEARNING.md`.
 
 Where the ideas for the calculation come from:
 

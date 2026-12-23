@@ -1,6 +1,6 @@
 # Learn Accelerated
 
-A learning app for future inventors, on the PC and as an installable app on Android. Subjects so far: hardware down to transistors, software, and how AI works. Many more are planned. Read `docs/PLAN.md` before changing how the app teaches.
+A learning app for future inventors, on the PC and as an installable app on Android. Subjects so far: hardware down to transistors, software, and how AI works. Many more are planned. Read `docs/VISION.md` first: what the app is for, and the three big changes that come next. Read `docs/LEARNING.md` before changing how the app teaches. `docs/PLAN.md` describes the app as it is.
 
 ## How we work
 
@@ -39,7 +39,7 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `app/content/checks.js` | Tasks by lesson id, one per study section in the same order: `pick, num, order, match, sort` |
 | `app/content/bank-hardware.js`, `bank-software.js`, `bank-ai.js` | The facts of every lesson, once: short explanations, words, formulas, facts, mistakes, cases. The explanation cards, the sheet and the question pool are all built from them. The top of `bank-hardware.js` explains each field |
 | `app/content/schools.js` | Courses of universities, lecture by lecture, and which lessons each lecture starts from. Shown at the end of the Library |
-| `app/content/studies.js` | What research says about learning, as shown under Rating, "How it works". `docs/PLAN.md` has more |
+| `app/content/studies.js` | What research says about learning, as shown under Rating, "How it works". `docs/LEARNING.md` has more |
 | `app/content/bank.js`, `because.js` | Joins them, says which film scene belongs to which section, and why a fact is true when no line of the sheet says it |
 | `app/content/films-*.js` | Films by lesson id. A scene is `{ say, draw(g, p, t) }`, plus `ask, options, right, why` for a question |
 | `app/content/forge.js` | Problems, twists, and worries with their tests |
@@ -71,7 +71,8 @@ There are no packages to install. Keep it that way unless there is a strong reas
 
 ## Rules for lessons
 
-- `docs/CURRICULUM.md` is the list of all lessons, and the user agreed to it. Build one unit at a time, and let the user try it before the next one.
+- `docs/CURRICULUM.md` is the list of all lessons. It says what a unit consists of. Build one unit at a time, and let the user try it before the next one.
+- Before writing a unit, read the lectures **and the problem sets** of its course, and build the unit backwards from the problems a student has to solve. Write every problem and text new: material of MIT OpenCourseWare may not be used commercially.
 - A new lesson is one file in `app/content/lessons/`. Copy the structure of `coils.js`. It covers **one** idea in four ways: why, how much, where it breaks, and build. `test/content.test.js` checks that it is complete.
 - Every new lesson has worked examples (`work`), a game on its own mechanism, and `more` with the sources of its facts.
 - Every unit ends with a workshop: 30 to 60 minutes, nothing to choose from, checked by the app, with three hints per step. `test/workshops.test.js` tries every decision a learner can make.
