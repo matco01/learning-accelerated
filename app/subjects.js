@@ -1,17 +1,20 @@
 // What the start page, the maps and the rating share: what comes next and why, the small picture of a map, and everything about one lesson at a glance.
 import { h, s } from './ui.js';
 import { icon } from './icons.js';
-import { state, today } from './store.js';
-import { tracks, trackById, units, unitsOf, lessonsOf, lessons, byId, needs } from './content/index.js';
+import { state, today, key } from './store.js';
+import { tracks, trackById, units, unitById, unitsOf, lessonsOf, lessons, byId, needs } from './content/index.js';
 import { shops } from './content/workshops/index.js';
+import { problems } from './content/problems/index.js';
+import { challenges, challengesFor } from './content/challenges/index.js';
+import { handed, isBack } from './core/designs.js';
 import { STAGES, doneCount, nextStage } from './core/state.js';
 import { dayNumber } from './core/review.js';
 import { SKILLS, started } from './core/rating.js';
-import { toRecall, gaps, mistakes, promise, usual } from './core/coach.js';
+import { toRecall, gaps, mistakes, promise, usual, designWorth, problemWorth } from './core/coach.js';
 import { plan, wirePath } from './core/tree.js';
 import { poolOf } from './content/bank.js';
 import { deeper, courseName, lectureName } from './content/schools.js';
-import { bar, dial, lights, kindList, pointsIn, nowIn, topicOf, rating, num, level, isFading } from './rank.js';
+import { bar, dial, lights, kindList, pointsIn, nowIn, knownIn, topicOf, rating, num, level, isFading } from './rank.js';
 
 export const isDone = l => !!state.lessons[l.id]?.doneAt;
 const begun = l => !isDone(l) && doneCount(state, l.id) > 0;
@@ -23,6 +26,10 @@ export function nextLesson(track) {
 }
 // The workshop that waits: begun, or all lessons of its unit are learned.
 export const nextShop = () => shops.find(w => !state.shops[w.id]?.doneAt && (Object.keys(state.shops[w.id]?.steps || {}).length || w.uses.every(x => isDone(byId[x]))));
+// The open challenge that waits: begun, back with new numbers, or the workshop of its unit is finished.
+export const nextDesign = () => { const at = c => { const r = state.designs[c.id]; return r && !handed(r) ? 3 : isBack(r, today()) ? 2 : !r && (state.shops[c.unit]?.doneAt || c.uses.every(x => isDone(byId[x]))) ? 1 : 0; }; return challenges.filter(at).sort((a, b) => at(b) - at(a))[0]; };
+// Where building is trained: in a game first, then in an open challenge.
+export const buildHref = l => { const c = challengesFor(l.id)[0], game = l.builds[0]; return c && (!game || topicOf(l.id)?.k.build?.[2]) ? '#/challenge/' + c.id : game ? '#/arcade/' + key(game) : '#/arcade'; }, trainBuild = () => { const c = nextDesign(); return c ? '#/challenge/' + c.id : '#/arcade'; };
 export const known = () => lessons.filter(l => state.lessons[l.id]?.done?.discover || isDone(l) || topicOf(l.id)?.n >= 8);
 // Open mistakes that can be asked again.
 let all; const again = id => (all ||= new Set(lessons.flatMap(poolOf).map(t => t.id))).has(id);
@@ -38,15 +45,18 @@ export function moves() {
   if (due.length) add({ kind: 'recall', name: `Recall ${names(some.map(x => x.id))}`, about: due.length > ROUND ? `${due.length} topics are fading, these first` : some.some(x => x.worth > 1) ? 'Fading. A recall brings the points back, and they stay longer' : 'One night has passed. A recall now makes it last', href: '#/practice/go', go: 'Start recall', gain: Math.max(1, some.reduce((a, x) => a + x.worth, 0)) + some.length, min: Math.max(2, Math.round(some.length * 1.4)), rank: 100 });
   const next = nextLesson(); if (next) { const k = doneCount(state, next.id); add({ kind: 'lesson', lesson: next, name: next.short, about: k ? `${STAGES[nextStage(state, next.id)].name}, stage ${nextStage(state, next.id) + 1} of ${STAGES.length}` : 'New lesson', href: stageHref(next), go: k ? 'Continue' : 'Start the lesson', gain: Math.max(5, usual(state) - pointsIn(next.id)), min: Math.max(3, Math.round(17 * (STAGES.length - k) / STAGES.length)), rank: k ? 90 : learnedToday >= 2 ? 45 : 80 }); }
   const shop = nextShop(); if (shop) { const k = Object.keys(state.shops[shop.id]?.steps || {}).length; add({ kind: 'shop', shop, name: shop.name, about: k ? `Workshop, step ${k + 1} of ${shop.steps.length}` : `Workshop, ${shop.time.toLowerCase()}`, href: '#/workshop/' + shop.id, go: k ? 'Continue' : 'Start the workshop', min: 40, rank: k ? 88 : 85 }); }
+  const c = nextDesign(); if (c) { const r = state.designs[c.id], back = isBack(r, day); add({ kind: 'design', design: c, name: c.name, about: back ? 'Open challenge, back with new numbers' : r ? 'Open challenge, begun' : 'Open challenge: design it yourself', href: '#/challenge/' + c.id, go: back ? 'Design it again' : r ? 'Continue' : 'Start the challenge', gain: Math.max(1, Math.round(c.uses.reduce((a, x) => a + designWorth(topicOf(x), day), 0))), min: 40, rank: r && !back ? 87 : back ? 75 : 84 }); }
+  // A problem set after the lessons of a unit, and again after a week.
+  const set = Object.keys(problems).find(u => { const c = state.units[u]; return unitById[u].ids.every(x => isDone(byId[x])) && (!c?.sets || day - c.setDay >= 7); }); if (set) add({ kind: 'set', topic: unitById[set].ids[0], name: `Problem set: ${unitById[set].name}`, about: state.units[set]?.sets ? 'Other problems, with less help' : 'Problems that need several ideas at once', href: '#/problems/' + set, go: 'Start the set', gain: Math.max(1, Math.round(unitById[set].ids.reduce((a, x) => a + problemWorth(topicOf(x), day), 0))), min: 20, rank: state.units[set]?.sets ? 63 : 86 });
   const gate = units.find(u => !state.units[u.id]?.passed && u.ids.every(x => isDone(byId[x]))); if (gate) add({ kind: 'gate', name: `Checkpoint: ${gate.name}`, about: 'Ten hard questions about everything in this unit', href: '#/checkpoint/' + gate.id, go: 'Take it', min: 5, rank: 60 });
   const wrong = openMistakes(ids); if (wrong.length >= 3) add({ kind: 'mistakes', name: `Fix ${Math.min(10, wrong.length)} mistakes`, about: 'Wrong last time. Now you can get them right', href: '#/practice/mistakes', go: 'Fix them', gain: Math.round(Math.min(10, wrong.length) * 1.3), min: Math.max(2, Math.round(Math.min(10, wrong.length) * 0.4)), rank: 70 });
   const seen = new Set(some.map(x => x.id)), learned = lessons.filter(isDone).map(l => l.id);
-  for (const id of learned.filter(id => nowIn(id) < 40 && !seen.has(id)).sort((a, b) => nowIn(a) - nowIn(b)).slice(0, 2)) { seen.add(id); add({ kind: 'weak', topic: id, name: `${byId[id].short} again`, about: `You would know only ${nowIn(id)} of 100 questions today`, href: '#/practice/' + id, go: 'Ten questions', gain: promise(topicOf(id), day), min: 4, rank: 65 }); }
+  for (const id of learned.filter(id => knownIn(id) < 40 && !seen.has(id)).sort((a, b) => knownIn(a) - knownIn(b)).slice(0, 2)) { seen.add(id); add({ kind: 'weak', topic: id, name: `${byId[id].short} again`, about: `You would know only ${knownIn(id)} of 100 questions today`, href: '#/practice/' + id, go: 'Ten questions', gain: promise(topicOf(id), day), min: 4, rank: 65 }); }
   for (const g of gaps(state, day, learned, needs).filter(g => g.skill !== 'build').slice(0, 12)) { if (seen.has(g.id) || list.filter(x => x.kind === 'gap').length >= 3) continue; seen.add(g.id); add({ kind: 'gap', topic: g.id, skill: g.skill, name: `${SKILLS[g.skill].name}: ${byId[g.id].short}`, about: g.tested ? `${g.has} of 100 so far. ${g.above > 1 ? `${g.above} later topics build on it` : SKILLS[g.skill].about}` : 'Not shown yet', href: `#/practice/${g.id}/${g.skill}`, go: 'Train it', gain: Math.max(2, Math.round(g.miss * 0.35)), min: 4, rank: 50 - list.length }); }
   return list.sort((a, b) => b.rank - a.rank);
 }
 // One line of such a list.
-export const moveRow = (m, cls = '') => h('li', { class: cls || null }, h('a', { href: m.href, class: byId[m.topic || m.lesson?.id || m.shop?.from]?.track }, h('i', {}, icon({ recall: 'leaf', lesson: m.lesson?.id, shop: 'bench', gate: 'flag', mistakes: 'replay', weak: 'dig', gap: 'up', forge: 'invent' }[m.kind])), h('span', { class: 'movetext' }, h('b', {}, m.name), h('span', {}, m.about)), h('span', { class: 'movegain' }, m.gain ? h('b', {}, `+${m.gain}`) : null, h('span', {}, `${m.min} min`))));
+export const moveRow = (m, cls = '') => h('li', { class: cls || null }, h('a', { href: m.href, class: byId[m.topic || m.lesson?.id || m.shop?.from || m.design?.from]?.track }, h('i', {}, icon({ recall: 'leaf', lesson: m.lesson?.id, shop: 'bench', design: 'invent', set: 'calc', gate: 'flag', mistakes: 'replay', weak: 'dig', gap: 'up', forge: 'invent' }[m.kind])), h('span', { class: 'movetext' }, h('b', {}, m.name), h('span', {}, m.about)), h('span', { class: 'movegain' }, m.gain ? h('b', {}, `+${m.gain}`) : null, h('span', {}, `${m.min} min`))));
 export const stageHref = l => `#/lesson/${l.id}/${Math.max(0, nextStage(state, l.id)) + 1}`;
 
 // Links to the parts of a page, the open one marked. list: [[address, name]].

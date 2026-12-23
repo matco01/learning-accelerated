@@ -15,10 +15,10 @@ export const direct = (id, needs) => (needs[id] || []).filter(x => !(needs[id] |
 const PLACES = { 1: [0.5], 2: [0.26, 0.74], 3: [0.18, 0.5, 0.82] }, ZIGZAG = [0.5, 0.33, 0.5, 0.67];
 // Places for a map of the given width. y counts down from the top, and the first lesson is at the bottom.
 // A wire is a root (from the name of the unit), a link (from lesson to lesson), a gate (up to the checkpoint) or a trunk (to the next unit).
-// With a workshop in between, a bench leads up to it, and an exit from there to the checkpoint.
+// Between the lessons and the checkpoint stand the stations of a unit: its workshop and its open challenges. A bench leads up to the first one, a step from one to the next, and an exit to the checkpoint.
 // row, gate and head are the heights of one row of lessons, a checkpoint and the name of a unit.
-// shops: ids of the units with a workshop, which stands between the lessons and the checkpoint.
-export function plan(units, needs, { width = 336, row = 164, gate = 84, head = 108, shop = 104, shops = [] } = {}) {
+// stations: { id of a unit: [{ kind, id }] }, from the bottom up.
+export function plan(units, needs, { width = 336, row = 164, gate = 84, head = 108, shop = 104, stations = {} } = {}) {
   const parts = [], gates = [], heads = [], wires = [], benches = []; let up = 0, zig = 0, below = null;
   for (const u of units) {
     const rows = rowsOf(u.ids, needs), name = { id: u.id, x: width / 2, up: up + head / 2 }, spot = {}; up += head; heads.push(name);
@@ -28,10 +28,10 @@ export function plan(units, needs, { width = 336, row = 164, gate = 84, head = 1
       ids.forEach((id, i) => { const p = spot[id] = { id, x: xs[i] * width, up: up + row / 2, unit: u.id, room: width * [1, 0.48, 0.32][Math.min(3, ids.length) - 1] }; parts.push(p); const from = direct(id, needs).filter(x => spot[x]); (from.length ? from.map(x => [spot[x], x]) : [[name, null]]).forEach(([q, a]) => wires.push({ from: q, to: p, kind: a ? 'link' : 'root', a, b: id, unit: u.id })); });
       up += row;
     });
-    const bench = shops.includes(u.id) ? { id: u.id, x: width / 2, up: up + shop / 2 } : null; if (bench) { benches.push(bench); up += shop; }
+    const own = (stations[u.id] || []).map((x, i) => ({ ...x, unit: u.id, x: width / 2, up: up + shop * (i + 0.5) })), bench = own[0]; benches.push(...own); up += shop * own.length;
     const end = { id: u.id, x: width / 2, up: up + gate / 2 }; gates.push(end); up += gate;
     for (const id of u.ids) if (!u.ids.some(x => direct(x, needs).includes(id))) wires.push({ from: spot[id], to: bench || end, kind: bench ? 'bench' : 'gate', a: id, b: null, unit: u.id });
-    if (bench) wires.push({ from: bench, to: end, kind: 'exit', a: null, b: null, unit: u.id });
+    own.forEach((x, i) => wires.push({ from: x, to: own[i + 1] || end, kind: own[i + 1] ? 'step' : 'exit', a: null, b: null, unit: u.id }));
     below = end;
   }
   const flip = p => { p.y = up - p.up; return p; }; [...parts, ...gates, ...heads, ...benches].forEach(flip);

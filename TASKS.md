@@ -2,20 +2,24 @@
 
 ## Handoff
 
-On 2026-12-23 the user read what version 7 had become and rejected three parts of it: the questions from US studies with "of 100 adults", the duels, and the level test. In their words: "i want to make actually people to learn and the score to represent how much they actually learned and they can compare that number with other users", and "keep the fading of score".
+On 2026-12-23 the user agreed to the vision in `docs/VISION.md` and said: "commit and push and then lets do these things". The three big changes are being built, with Circuits as the first unit.
 
-**Built, version 8:** the three parts are gone from the code, not only hidden. What is left:
+**Built, version 9 (2026-12-24):**
 
-- **Learning** as before: lessons, games, workshops, practice, the coach.
-- **One number** for what was really learned, still known in a month. It fades without practice. No margin next to it any more, only under "How it works".
-- **Comparing** is one page: a list of the people who have the app, ranked by that number, for everything or for one subject, and two people side by side, topic by topic. It works with a short text that people send each other. The numbers of the others fade, too.
-- The 14 university courses moved from comparing to the end of the Library.
+- **The new score.** 78 points of a topic for what somebody knows and can use, 22 for what they design. The start page tells everybody once why the number changed. Old saves are converted (`version` 5).
+- **Help levels** 0 to 4 for every topic, in the lessons and in the problem sets (`app/core/help.js`).
+- **Three open challenges** in Circuits, with own numbers for everybody: a lamp that lasts, power for an old radio, a voice without the whistle (`app/core/designs.js`, `app/content/challenges/`).
+- **A problem set** for Circuits: nine kinds of problems, six per set, each needs several lessons (`app/content/problems/`). Written after reading all 11 homework sheets of MIT 6.002, for the types only. Texts and numbers are our own.
+- Cards for comparing have the mark `LA5`. Older ones are recognised, but the other person has to send a new one.
 
 Nothing is half done.
 
-- **Lesson from this:** ask before building a feature that the user did not mention. "Comparable with other people" meant people who have the app.
-- **Discussed the same day, no code yet:** the vision. Three big changes: the curriculum is built backwards from university courses, every unit gets an open challenge besides the guided build, and the score rewards creating. Written down in `docs/VISION.md`, with a teaching algorithm from about 45 studies in `docs/LEARNING.md` and a new list of 472 lessons in `docs/CURRICULUM.md`.
-- **Next step:** the user agreed. Build the engine (help levels, open challenges, new score, problem sets), then Circuits the new way, then Logic.
+- **Next step:** the user tries it. Then the seven missing lessons of Circuits: Any circuit step by step, One source at a time, Any circuit made simple, Ringing, Resistance for waves, Power and heat, Measuring without disturbing.
+- **Ask the user after they tried it:** Is a challenge too hard or too easy as the first thing without steps? Do the problem sets feel like the right amount of help?
+- Units other than Circuits have no challenge yet, so their topics can bring at most 78 points until then. "How it works" says so.
+- The difficulties of the challenges and of the nine problems are estimates. So are the shares 60, 30 and 10 and the 21, 60 and 120 days.
+- The best known designs come from searches over many designs, not from a proof. If somebody beats one, the app says so, and the search was not good enough.
+- **Lesson from version 7:** ask before building a feature that the user did not mention. "Comparable with other people" meant people who have the app.
 - **To decide with the user:** a list of everybody that fills itself. It needs a published app and a free account that only the user can make, see `docs/PLAN.md`, "Comparing with others".
 - Saves of version 7 lose the fields of the three parts when they are opened, and nothing of what was learned. Tested with a copy of the save of the user.
 - The rating was tuned with simulated learners, `node tools/learners.mjs`. Their abilities and their forgetting are assumptions. After some weeks compare with real answers: `asked` has every question with how often it was asked and right, `rating.first` and `rating.back` the first answers in new topics and those after days away.
@@ -34,8 +38,9 @@ Nothing is half done.
 - 36 lessons in 9 units: hardware 19, software 8, AI 9
 - 14 university courses with 281 lectures, and 7 studies about learning, each with its source
 - 2 workshops: a light in a colour of your own, and a garden lamp that switches on at dusk. Several steps, nothing to choose from, three hints per step, saved in between, with a data sheet at the end
+- 3 open challenges and a problem set, all in Circuits, with other numbers for everybody and every round
 - Circuit board: 25 levels with a real simulator, a scope, burnt LEDs and short circuits
-- Worked examples with a keypad: watch one, do one step by step, do one alone
+- Problems with a keypad and five levels of help, from a solved example to a new situation without hints
 - Start page with the best thing to do now and a moving picture of it, the rating, what comes after, and a card per subject. A tree map for each subject that shows what builds on what
 - Android app: installable, offline, with its own icon, updates, and progress stored on the phone. Built and published by GitHub
 - Every page, game and film laid out for a narrow screen and fingers, also with the phone on its side
@@ -44,7 +49,7 @@ Nothing is half done.
 - 39 games and 9 code missions with up to three stars, all reachable in the Arcade
 - One-page sheet for every lesson: at the end of the lesson, on the map, in the Library, on top of a question, and printable on one A4 page
 - Explanation cards in Discover: picture, three short lines, a comparison, then the question
-- One rating: the sum of all topics, 100 points each, from six kinds of thinking. It counts everything the app can check, only what is proven, and only what will be left in a month. With a check of itself, titles, history, a table of every topic by every kind of thinking, strengths and weaknesses, and how somebody learns
+- One rating: the sum of all topics, 100 points each, from six kinds of thinking. It counts everything the app can check, only what is proven, and only what will be left in a month. 22 of the 100 points can only be won by designing something. With a check of itself, titles, history, a table of every topic by every kind of thinking, strengths and weaknesses, and how somebody learns
 - A coach that says what to do next, with points and minutes: recall, next lesson, mistakes, weak topics, gaps
 - Comparing with others who have the app: a card as a short text, a list ranked by the number, and two people side by side
 - Simulated learners that show whether the rating tells the truth
@@ -57,18 +62,22 @@ Nothing is half done.
 
 ## Next, most useful first
 
-1. The verdict of the user on version 8.
-2. The engine for the new way, in this order: help levels, open challenges with their points, problem sets, "How sure are you?" everywhere, using is recalling. `docs/LEARNING.md`, part 4, has the full list. Run `tools/learners.mjs` before and after.
-3. Loading one unit at a time instead of all lessons at the start, and folded units on the map. Before the third new unit.
-4. Circuits the new way, then Logic, see the end of `docs/CURRICULUM.md`.
-5. Check the bank files and the older lesson texts against sources, always for the unit that is built next.
-6. Better films. The user finds them the weakest part.
-7. The list of everybody that fills itself and installing on the phone, as soon as the user wants to publish.
-8. More subjects, to prove that the app can grow. `CLAUDE.md` says how. The user chooses which.
-9. Missions with real parts, with a shopping list.
+1. The verdict of the user on version 9.
+2. The seven new lessons of Circuits.
+3. The rest of the engine: "How sure are you?" everywhere, and using is recalling. `docs/LEARNING.md`, part 4, has the full list. Run `tools/learners.mjs` before and after.
+4. Loading one unit at a time instead of all lessons at the start, and folded units on the map. Before the third new unit.
+5. Logic, the first unit built completely from its courses, see the end of `docs/CURRICULUM.md`.
+6. Check the bank files and the older lesson texts against sources, always for the unit that is built next.
+7. Better films. The user finds them the weakest part.
+8. The list of everybody that fills itself and installing on the phone, as soon as the user wants to publish.
+9. More subjects, to prove that the app can grow. `CLAUDE.md` says how. The user chooses which.
+10. Missions with real parts, with a shopping list.
 
 ## Decisions
 
+- An open challenge brings points only when every limit is kept. Points for a design that almost works would say that somebody can build it, and they cannot yet.
+- The app does not judge how original a design is, because it cannot do that honestly.
+- In a problem only the first answer counts, but there is a second try with a word about the mistake. So trying again teaches something and cannot be used to collect points.
 - The app is for people who want to understand deeply and create, not for following steps. Inventing gets as much room as understanding (user, 2026-12-23).
 - The curriculum starts from the problems of university courses, not from a list of our own (user, 2026-12-23).
 - Films stay code and are never stored as video. So the whole curriculum stays at about 60 MB.

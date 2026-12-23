@@ -3,17 +3,19 @@ import { h, fill, btn, slider, choices } from '../ui.js';
 import { icon } from '../icons.js';
 import { sfx, chord } from '../fx.js';
 import { screen, loop, pen } from '../film.js';
-import { LEVELS, PARTS, Sim, test, tones, show, ends, free, covers, edgesOf } from '../core/board.js';
+import { LEVELS, PARTS, Sim, test, tones, show, ends, free, covers, edgesOf, fits, need, turnPart } from '../core/board.js';
 import { symbol, transistor, triangle, tint, flow, LIGHTS } from '../symbols.js';
 import { levels, read, note, say } from './kit.js';
 const Q = 90, at = v => 45 + v * Q, cap = t => t[0].toUpperCase() + t.slice(1), low = t => PARTS[t].name === 'LED' ? 'LED' : PARTS[t].name.toLowerCase();
 export function board(root, ctx) { return levels(root, ctx, ctx.build.levels.map(id => ({ ...LEVELS[id], ...ctx.build.opts })), (box, level, win) => play(box, ctx, level, win)); }
+// An open board, for the challenges: its level comes from outside, and so does the judge. level.judge(parts) is called by "Test it", level.onchange(parts) after every change.
+export const bench = (root, level, data, save) => { const box = h('div', { class: 'sim' }); root.append(box); return play(box, { data, save, build: {} }, level, () => {}); };
 
 function play(box, ctx, level, win) {
   const own = ((ctx.data.boards ||= {})[level.id] ||= { parts: [], knobs: {} }), W = level.cols * Q, H = level.rows * Q, below = level.scope ? 132 : 0, { cv, g } = screen('Circuit board. The places are listed as buttons.', W, H + below), open = new Set(free(level)), limit = level.tools;
   const spots = h('div', { class: 'spots' }), wrap = h('div', { class: 'circuit dark', style: `max-width:${Math.round(W * 1.3)}px` }, cv, spots), tray = h('div', { class: 'tray', role: 'group', 'aria-label': 'Parts' }), panel = h('div', { class: 'partpanel' }), out = h('ul', { class: 'proof', 'aria-live': 'polite' }), msg = note(''), knobs = h('div');
   let tool = Object.keys(limit)[0], sel = null, sim, trace = [], phase = new Map(), dead = '', since = 0;
-  const left = t => (limit[t] || 0) - own.parts.filter(p => p.t === t).length, mine = e => own.parts.find(p => p.at === e), fixedAt = e => sim.recs.find(r => r.fixed && r.t !== 'wire' && PARTS[r.t].name && covers(r).includes(e)), valuesOf = t => level.values?.[t] || PARTS[t].values;
+  const left = t => (limit[t] || 0) - own.parts.filter(p => p.t === t).length, mine = e => own.parts.find(p => covers(p).includes(e)), fixedAt = e => sim.recs.find(r => r.fixed && r.t !== 'wire' && PARTS[r.t].name && covers(r).includes(e)), valuesOf = t => level.values?.[t] || PARTS[t].values;
   const same = (r, o) => r.t === o.t && r.at === o.at && r.fixed === o.fixed;
   // A change makes a new circuit. Charge in capacitors, current in coils and the switches stay as they were.
   function renew(fresh = false) {
@@ -21,36 +23,38 @@ function play(box, ctx, level, win) {
     if (old && !fresh) { sim.t = old.t; for (const r of sim.recs) { const o = old.recs.find(x => same(r, x)); if (!o) continue; if (r.t === 'switch') r.on = o.on; if (r.el.k === 'C') r.el.u = o.el.u; if (r.el.k === 'L') r.el.i = o.el.i; } } else trace = [];
     if (!speed()) sim.settle();
   }
-  const rebuild = fresh => { renew(fresh); drawSpots(); drawTray(); drawPanel(); };
+  const rebuild = fresh => { renew(fresh); drawSpots(); drawTray(); drawPanel(); level.onchange?.(own.parts); };
   const speed = () => typeof level.speed === 'function' ? level.speed(sim) : level.speed || 0, changed = () => { fill(out); ctx.save(); rebuild(); };
   function act(e) {
+    if (level.look) { const p = mine(e); sel = p && p.t !== 'wire' ? p.at : null; drawPanel(); return; }
     const p = mine(e), f = p ? null : fixedAt(e);
     if (p?.t === 'wire') { own.parts.splice(own.parts.indexOf(p), 1); sel = null; sfx('flip'); changed(); }
-    else if (p) { if (p.t === 'switch') { const r = sim.recs.find(r => r.own !== undefined && r.at === e); r.on = !r.on; } sel = e; sfx('tap'); if (!speed()) sim.settle(); drawPanel(); drawSpots(); }
+    else if (p) { if (p.t === 'switch') { const r = sim.recs.find(r => r.own !== undefined && r.at === e); r.on = !r.on; } sel = p.at; sfx('tap'); if (!speed()) sim.settle(); drawPanel(); drawSpots(); }
     else if (f) { if (f.t === 'switch' && !f.auto) { f.on = !f.on; sfx('tap'); if (!speed()) sim.settle(); say(msg, `The switch is ${f.on ? 'closed' : 'open'}.`); } sel = e; drawPanel(); }
     else if (open.has(e)) {
       if (!tool || left(tool) <= 0) { const next = Object.keys(limit).find(t => left(t) > 0); say(msg, tool ? `No ${low(tool)} left.${next ? ` Choose another part, or tap one on the board to take it off.` : ''}` : 'Choose a part first.'); sfx('bad'); return; }
-      const v = valuesOf(tool), q = { t: tool, at: e }; if (v) q.v = v.includes(PARTS[tool].v) ? PARTS[tool].v : v[Math.floor(v.length / 2)]; own.parts.push(q); sel = tool === 'wire' ? null : e; sfx('step'); say(msg, ''); if (left(tool) <= 0) tool = Object.keys(limit).find(t => left(t) > 0) || tool; changed();
+      const v = valuesOf(tool), q = { t: tool, at: e }; if (level.open && !fits(level, own.parts, q)) { say(msg, need(tool)); sfx('bad'); return; } if (v) q.v = v.includes(PARTS[tool].v) ? PARTS[tool].v : v[Math.floor(v.length / 2)]; if (tool === 'nmos' && ends(e)[1][1] === level.rows - 1) q.up = true; /* its gate would lie on the minus line */ own.parts.push(q); sel = tool === 'wire' ? null : e; sfx('step'); say(msg, ''); if (left(tool) <= 0) tool = Object.keys(limit).find(t => left(t) > 0) || tool; changed();
     }
   }
   // Invisible buttons, one for each place: for the keyboard, for screen readers and for the tests. Fingers and mouse go to the nearest place.
   const where = e => { const [[x, y], [u]] = ends(e); return u > x ? `row ${y + 1}, between column ${x + 1} and ${x + 2}` : `column ${x + 1}, between row ${y + 1} and ${y + 2}`; };
   function drawSpots() {
     const f = document.activeElement?.dataset?.edge, seen = new Set(), list = [...open, ...sim.recs.filter(r => r.fixed && r.t !== 'wire' && PARTS[r.t].name).map(r => r.at)].filter(e => !seen.has(e) && seen.add(e));
-    fill(spots, list.map(e => { const [[x, y], [u, w]] = ends(e), p = mine(e), r = p ? null : fixedAt(e), name = p ? `${PARTS[p.t].name}${p.v ? ' ' + show(p.v, PARTS[p.t].unit) : ''}` : r ? PARTS[r.t].name : 'Empty place'; return h('button', { type: 'button', 'data-edge': e, 'aria-label': `${name}, ${where(e)}`, style: `left:${(at(x) + at(u)) / 2 / W * 100}%;top:${(at(y) + at(w)) / 2 / (H + below) * 100}%`, onclick: () => act(e) }); }));
+    fill(spots, list.map(e => { const [[x, y], [u, w]] = ends(e), p = mine(e), r = p ? null : fixedAt(e), name = p && p.at !== e ? `Part of the ${low(p.t)}` : p ? `${PARTS[p.t].name}${p.v ? ' ' + show(p.v, PARTS[p.t].unit) : ''}` : r ? PARTS[r.t].name : 'Empty place'; return h('button', { type: 'button', 'data-edge': e, 'aria-label': `${name}, ${where(e)}`, style: `left:${(at(x) + at(u)) / 2 / W * 100}%;top:${(at(y) + at(w)) / 2 / (H + below) * 100}%`, onclick: () => act(e) }); }));
     if (f) spots.querySelector(`[data-edge="${f}"]`)?.focus();
   }
+  const priceOf = (t, v) => { const p = level.prices[t], x = typeof p === 'function' ? p(v ?? valuesOf(t)[0]) : p; return !x ? 'free' : `${typeof p === 'function' && v === undefined ? 'from ' : ''}€${x.toFixed(2)}`; };
   function drawTray() {
-    fill(tray, Object.keys(limit).map(t => { const n = left(t), pic = h('canvas', { width: 116, height: 72, 'aria-hidden': 'true' }); requestAnimationFrame(() => pic.isConnected && symbol(pen(pic.getContext('2d'), 1, null, pic), t, 6, 42, 110, 42, { light: level.colors?.light || LIGHTS[level.colors?.led || 'red'], open: true }));
-      return h('button', { type: 'button', class: 'traypart', 'data-tool': t, 'aria-pressed': String(tool === t), disabled: n <= 0, onclick: () => { tool = t; sel = null; sfx('tap'); drawTray(); drawPanel(); } }, pic, h('span', {}, PARTS[t].name, h('small', {}, n > 0 ? `${n} left` : 'used up'))); }));
+    fill(tray, Object.keys(limit).map(t => { const n = left(t), pic = h('canvas', { width: 116, height: 72, 'aria-hidden': 'true' }); requestAnimationFrame(() => { if (!pic.isConnected) return; const p = pen(pic.getContext('2d'), 1, null, pic); if (t === 'nmos') return transistor(p, [72, 3], [72, 69], [18, 36]); if (t === 'comp' || t === 'amp') return triangle(p, [6, 6], [6, 66], [108, 36]); symbol(p, t, 6, 42, 110, 42, { light: level.colors?.light || LIGHTS[level.colors?.led || 'red'], open: true }); });
+      return h('button', { type: 'button', class: 'traypart', 'data-tool': t, 'aria-pressed': String(tool === t), disabled: n <= 0, onclick: () => { tool = t; sel = null; sfx('tap'); drawTray(); drawPanel(); } }, pic, h('span', {}, PARTS[t].name, h('small', {}, n <= 0 ? 'used up' : level.prices ? priceOf(t) : `${n} left`))); }));
   }
   function drawPanel() {
-    const now = () => sim.recs.find(x => x.at === sel && x.t !== 'wire' && PARTS[x.t].name) || fixedAt(sel), r = sel && now(); if (!r) { sel = null; fill(panel, h('p', { class: 'soft' }, own.parts.length ? 'Tap a part to read or change it. Tap a wire to remove it.' : `Choose a part, then tap a free place between two dots.${limit.wire ? ' You can also draw wires from dot to dot.' : ''}`)); return; }
-    const p = r.own === undefined ? null : own.parts[r.own], v = p && valuesOf(p.t), un = PARTS[r.t].unit;
+    const now = () => sim.recs.find(x => x.at === sel && x.t !== 'wire' && PARTS[x.t].name) || fixedAt(sel), r = sel && now(); if (!r) { sel = null; fill(panel, h('p', { class: 'soft' }, level.look ? `Tap a part to read it.${level.knobs ? ' Change what is outside, and watch the current.' : ''}` : own.parts.length ? 'Tap a part to read or change it. Tap a wire to remove it.' : `Choose a part, then tap a free place between two dots.${limit.wire ? ' You can also draw wires from dot to dot.' : ''}`)); return; }
+    const p = r.own === undefined || level.look ? null : own.parts[r.own], v = p && valuesOf(p.t), un = PARTS[r.t].unit;
     const meters = h('div', { class: 'meters' }); panel.meters = () => { const x = sel && now(); if (x) fill(meters, x.t === 'ldr' ? h('span', {}, show(x.el.r, 'Ω')) : null, ['nmos', 'comp', 'amp'].includes(x.t) ? null : [[sim.V(x), 'V', 1e-4], [sim.I(x), 'A', 1e-7], [sim.P(x), 'W', 1e-5]].map(([n, u, tiny]) => h('span', {}, show(Math.abs(n) < tiny ? 0 : PARTS[x.t].turns && u !== 'W' ? n : Math.abs(n), u).replace('-', '−')))); };
     fill(panel, h('div', { class: 'parthead' }, h('b', {}, PARTS[r.t].name + (v ? '' : un && !p && typeof r.v !== 'function' ? `, ${show(r.v ?? PARTS[r.t].v, un)}` : '')), meters),
-      v ? slider(`Value of the ${low(p.t)}`, { min: 0, max: v.length - 1, step: 1, value: v.indexOf(p.v), show: i => show(v[i], un), onchange: i => { p.v = v[i]; fill(out); ctx.save(); renew(); panel.meters(); } }) : null,
-      p ? h('div', { class: 'partacts' }, PARTS[p.t].turns ? btn('Turn around', () => { p.flip = !p.flip; sfx('flip'); changed(); }, 'small') : null, btn('Take off', () => { own.parts.splice(own.parts.indexOf(p), 1); sel = null; sfx('flip'); changed(); }, 'small quiet')) : null); panel.meters();
+      v ? slider(`Value of the ${low(p.t)}`, { min: 0, max: v.length - 1, step: 1, value: v.indexOf(p.v), show: i => show(v[i], un) + (typeof level.prices?.[p.t] === 'function' ? `, ${priceOf(p.t, v[i])}` : ''), onchange: i => { p.v = v[i]; fill(out); ctx.save(); renew(); level.onchange?.(own.parts); panel.meters(); } }) : null,
+      p ? h('div', { class: 'partacts' }, PARTS[p.t].turns ? btn('Turn around', () => { turnPart(p); sfx('flip'); changed(); }, 'small') : null, btn('Take off', () => { own.parts.splice(own.parts.indexOf(p), 1); sel = null; sfx('flip'); changed(); }, 'small quiet')) : null); panel.meters();
   }
   fill(knobs, (level.knobs || []).map(k => { const v = () => own.knobs[k.id] ?? k.start, words = x => k.say ? k.say(x) : `${String(x).replace('-', '−')} ${k.unit || ''}`.trim(), set = x => { own.knobs[k.id] = x; ctx.save(); if (!k.live) fill(out); sim.k[k.id] = x; dead = ''; sim.burnt = sim.short = false; if (!speed()) sim.settle(); };
     if (k.values.length > 3) return slider(k.label, { min: 0, max: k.values.length - 1, step: 1, value: k.values.indexOf(v()), show: i => words(k.values[i]), onchange: i => set(k.values[i]) });
@@ -65,7 +69,7 @@ function play(box, ctx, level, win) {
   wrap.addEventListener('pointerup', e => { const p = pull; pull = null; if (!p || p.made || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 14) return; const n = nearest(point(e)); if (n) act(n); }); wrap.addEventListener('pointercancel', () => { pull = null; });
 
   const vtop = level.scope?.max && level.speed && level.scope.unit === 'V' && level.id !== 'spark' ? level.scope.max : 9, vlow = level.scope?.min ?? 0, tone = v => tint(g, (v - vlow) / (vtop - vlow)), volt = n => tone(sim.c.v[n]);
-  const label = (x, y, d, s, o = {}) => d === 'h' ? g.text(x, y - (o.up || 27), s, { size: 17, ...o }) : x > W - 80 ? g.text(x - 28, y, s, { size: 17, align: 'right', ...o }) : g.text(x + (o.off || 28), y, s, { size: 17, align: 'left', ...o });
+  const label = (x, y, d, s, o = {}) => d === 'h' ? g.text(x, y - (o.up || 27), s, { size: 17, ...o }) : x > W - 80 ? g.text(x - 28, y - 9, s, { size: 17, align: 'right', ...o }) : g.text(x + (o.off || 28), y - 9, s, { size: 17, align: 'left', ...o });
   function paint(t, dt) {
     g.clear(); for (let y = 0; y < level.rows; y++) for (let x = 0; x < level.cols; x++) g.dot(at(x), at(y), 4, 'line');
     if (!own.parts.length || tool) for (const e of open) if (!mine(e)) { const [[a, b], [c, d]] = ends(e); g.line(at(a) + (c > a ? 22 : 0), at(b) + (d > b ? 22 : 0), at(c) - (c > a ? 22 : 0), at(d) - (d > b ? 22 : 0), { line: 'line', lw: 2, dash: [3, 7], a: 0.75 }); }
@@ -79,7 +83,7 @@ function play(box, ctx, level, win) {
         const [p, q] = r.flip ? [[x2, y2], [x1, y1]] : [[x1, y1], [x2, y2]], light = !r.color && level.colors?.light || LIGHTS[r.color || level.colors?.led || 'red'], on = r.t === 'lamp' ? Math.min(1, Math.abs(sim.P(r)) / 0.8) ** 0.7 : r.t === 'led' ? Math.min(1, Math.max(0, i) / 0.018) ** 0.6 : r.t === 'coil' ? Math.min(1, Math.abs(i) / 0.1) : 0;
         symbol(g, r.t, ...p, ...q, { a: volt(r.a), b: volt(r.b), on: dead && r.t === 'led' ? 0 : on, light, open: r.t === 'switch' && !r.on, q: r.t === 'capacitor' ? sim.V(r) / Math.max(4, vtop) : 0, dead: r.t === 'led' && sim.burnt, hot: r.t === 'resistor' ? Math.min(1, Math.abs(sim.P(r)) / 0.5) : 0 });
         if (r.t === 'meter') g.text(mx, my, Math.abs(sim.V(r)) >= 9.95 ? sim.V(r).toFixed(0) : sim.V(r).toFixed(1).replace('-', '−'), { size: 15, bold: true }); const v = r.t === 'ldr' ? r.el.r : typeof r.v === 'function' ? (r.t === 'battery' || (r.t === 'source' && !level.scope) ? sim.val(r) : null) : r.v ?? (r.t === 'lamp' || r.t === 'solar' ? null : PARTS[r.t].v);
-        const words = r.t === 'lamp' ? r.n : r.t === 'solar' ? null : r.t === 'meter' ? null : v === null || v === undefined ? (r.t === 'source' ? r.n === 'in' ? 'in' : r.n : null) : show(v, PARTS[r.t].unit || (r.t === 'ldr' ? 'Ω' : r.t === 'source' ? 'V' : '')).replace('-', '−'); if (words) label(mx, my, way, words, { fill: r.fixed ? 'soft' : 'ink', up: r.t === 'led' ? 42 : 27, off: r.t === 'ldr' ? 46 : 28 });
+        const words = r.quiet ? null : r.t === 'lamp' ? r.n : r.t === 'solar' ? null : r.t === 'meter' ? null : v === null || v === undefined ? (r.t === 'source' ? r.n === 'in' ? 'in' : r.n : null) : show(v, PARTS[r.t].unit || (r.t === 'ldr' ? 'Ω' : r.t === 'source' ? 'V' : '')).replace('-', '−'); if (words && r.t === 'ldr' && way === 'v' && sim.recs.some(q => q.t === 'comp' && q.at === `${a + 1},${b},v`)) g.text(mx - 26, my - 9, words, { size: 17, align: 'right' }); else if (words) label(mx, my, way, words, { fill: r.fixed ? 'soft' : 'ink', up: r.t === 'led' ? 42 : 27, off: r.t === 'ldr' ? 46 : 28 });
       }
       if (Math.abs(i) > 2e-6 && !(dead && sim.burnt)) { const s = (r.flip ? -1 : 1) * Math.sign(i), rate = Math.min(120, 16 * Math.log10(1 + Math.abs(i) / 1e-5)); phase.set(r.at, (phase.get(r.at) || 0) + s * rate * dt); if (r.t === 'nmos') flow(g, x1, y1, x2, y2, phase.get(r.at)); else if (r.t !== 'capacitor' && r.t !== 'battery' && r.t !== 'meter' && r.t !== 'source') flow(g, x1, y1, x2, y2, phase.get(r.at)); }
     }
@@ -100,10 +104,11 @@ function play(box, ctx, level, win) {
     if (!dead && sim.trouble()) { dead = sim.trouble(); say(msg, dead, 'bad'); sfx('bad'); } paint(t, dt); since += dt; if (since > 0.2 && sel) { since = 0; panel.meters?.(); }
   });
   const check = () => {
+    if (level.judge) return level.judge(own.parts);
     const r = test(level, own.parts, own.knobs); say(msg, ''); fill(out, r.lines.map(l => h('li', { class: l.ok ? 'yes' : 'no' }, icon(l.ok ? 'check' : 'close'), h('span', {}, h('b', {}, l.name), cap(l.got)))));
     if (r.ok) win(level.win, r.clean, level.tip); else { sfx('bad'); hintBtn?.classList.add('wanted'); }
   };
   const hintBtn = level.hint ? btn('Hint', () => say(msg, level.hint), 'quiet') : null;
   const hear = (part, name) => btn(name, () => { const [f, o, as = f] = level.listen, s = new Sim(level, own.parts, own.knobs); chord(tones(s, part, f, o).map((v, i) => [as[i], v])); }, 'small');
-  box.append(tray, wrap, panel, knobs, h('div', { class: 'boardacts' }, btn('Test it', check, 'primary'), hintBtn, level.scope && !level.scope.min ? btn('Start again', () => rebuild(true), 'quiet') : null, btn('Clear the board', () => { own.parts.length = 0; sel = null; changed(); }, 'quiet'), level.listen ? h('div', { class: 'hear' }, hear('in', 'Hear the input'), hear('out', 'Hear the output')) : null), out, msg); rebuild(true); return stop;
+  box.append(tray, wrap, panel, knobs, h('div', { class: 'boardacts', hidden: !!level.look }, btn('Test it', check, 'primary'), hintBtn, level.scope && !level.scope.min ? btn('Start again', () => rebuild(true), 'quiet') : null, btn('Clear the board', () => { own.parts.length = 0; sel = null; changed(); }, 'quiet'), level.listen ? h('div', { class: 'hear' }, hear('in', 'Hear the input'), hear('out', 'Hear the output')) : null), out, msg); rebuild(true); return stop;
 }

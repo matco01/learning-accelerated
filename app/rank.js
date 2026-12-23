@@ -1,12 +1,13 @@
 // Shows the rating: the number at the top, what an answer was worth, and a dial for each topic.
 import { h, s, calm } from './ui.js';
 import { state, today } from './store.js';
-import { SKILLS, KINDS, titleOf, total, pointsOf, todayOf, partsOf, levelOf, since, margin, started } from './core/rating.js';
+import { SKILLS, KINDS, titleOf, total, pointsOf, todayOf, knownOf, partsOf, levelOf, since, margin, started } from './core/rating.js';
 import { roots, ROOTS, isDue } from './core/coach.js';
 import { aged } from './core/compare.js';
 import { icon } from './icons.js';
+import { challengesFor } from './content/challenges/index.js';
 let live = null;
-export const rating = ids => total(state.rating, today(), ids && ids.filter(id => state.rating.topics[id])), topicOf = id => state.rating.topics[id], pointsIn = id => pointsOf(topicOf(id), today()), nowIn = id => todayOf(topicOf(id), today());
+export const rating = ids => total(state.rating, today(), ids && ids.filter(id => state.rating.topics[id])), topicOf = id => state.rating.topics[id], pointsIn = id => pointsOf(topicOf(id), today()), nowIn = id => todayOf(topicOf(id), today()), knownIn = id => knownOf(topicOf(id), today());
 // How far the rating may be off, up or down.
 export const off = ids => margin(state.rating, today(), ids && ids.filter(id => state.rating.topics[id]));
 // Where the learner stands among the people whose cards are here: the place, how many there are, and who is right ahead.
@@ -41,7 +42,7 @@ export const lights = id => { const n = roots(topicOf(id)), t = n ? `stays for $
 // The six kinds of thinking in one topic. low marks the one that is missing most.
 export function kindList(id, low = null) {
   const T = topicOf(id), p = partsOf(T, today()), open = KINDS.filter(k => !T?.k[k]?.[2]);
-  return h('div', { class: 'kindbox' }, h('ul', { class: 'kinds' }, KINDS.map(k => h('li', { class: open.includes(k) ? 'unshown' : k === low ? 'low' : null }, h('span', {}, SKILLS[k].name), bar(p[k] / SKILLS[k].max), h('span', {}, `${p[k]} of ${SKILLS[k].max}`)))), open.length && open.length < KINDS.length ? h('p', { class: 'soft palenote' }, 'Pale means: not shown yet. It counts half until you show it.') : null);
+  return h('div', { class: 'kindbox' }, h('ul', { class: 'kinds' }, KINDS.map(k => h('li', { class: open.includes(k) ? 'unshown' : k === low ? 'low' : null }, h('span', {}, SKILLS[k].name), bar(p[k] / SKILLS[k].max), h('span', {}, `${p[k]} of ${SKILLS[k].max}`)))), open.length && open.length < KINDS.length ? h('p', { class: 'soft palenote' }, 'Pale means: not shown yet. It counts half until you show it.') : null, T && !T.o ? h('p', { class: 'soft palenote' }, `${SKILLS.build.own} of the ${SKILLS.build.max} points for building come from an open challenge. `, challengesFor(id)[0] ? h('a', { href: '#/challenge/' + challengesFor(id)[0].id }, challengesFor(id)[0].name) : 'The one for this topic is not made yet.') : null);
 }
 export const level = id => levelOf(pointsIn(id));
 

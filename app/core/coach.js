@@ -1,5 +1,5 @@
 // The coach: what to do next, and why. It looks at what fades, what is weak and what comes next, and says how many points each of them can bring.
-import { KINDS, SKILLS, FULL, proven, solid, stay, lasts, longer, started, justLearned } from './rating.js';
+import { KINDS, SKILLS, FULL, asked, tested, designed, solid, stay, lasts, longer, started, justLearned } from './rating.js';
 // A topic wants to be recalled when 7 of 100 points have faded, and for the first time on the very next day, because a night in between helps most.
 const KEEP = 0.93, CURVE = 19 / 81, SOME = 8;
 export function dueDay(T) { if (!started(T) || solid(T) < SOME) return null; return T.day + (justLearned(T) ? 1 : Math.max(1, Math.round(((T.a / KEEP) ** 2 - 1) / CURVE * T.s))); }
@@ -22,11 +22,11 @@ export function profile(s, ids = Object.keys(s.rating.topics)) {
   const mid = on.reduce((a, x) => a + x.off, 0) / on.length, list = on.map(x => ({ k: x.k, off: Math.round(x.off - mid) })).sort((a, b) => a.off - b.off);
   return { low: list[0].off <= -CLEAR ? list[0] : null, top: list.at(-1).off >= CLEAR ? list.at(-1) : null };
 }
-// Everything that is missing in the topics somebody has started, the most useful first.
+// Everything that is missing in the topics somebody has started, the most useful first. Only what questions, games and workshops can bring: open challenges are offered by themselves.
 // What later lessons build on counts more: a gap at the bottom makes everything above it harder. So does the weakest kind of thinking.
 export function gaps(s, day, ids, needs = {}) {
   const above = {}, { low } = profile(s, ids), extra = k => low?.k === k ? 1 + Math.min(0.6, -low.off / 250) : 1; for (const list of Object.values(needs)) for (const x of list) above[x] = (above[x] || 0) + 1;
-  return ids.flatMap(id => { const T = s.rating.topics[id]; if (!T?.n) return []; return KINDS.map(skill => { const has = proven(T, skill), miss = SKILLS[skill].max * (1 - has); return { id, skill, has: Math.round(has * 100), miss, tested: T.k[skill]?.[2] || 0, above: above[id] || 0, use: miss * (1 + 0.15 * Math.min(4, above[id] || 0)) * (T.k[skill]?.[2] ? 1 : 0.75) * extra(skill) }; }); }).sort((a, b) => b.use - a.use);
+  return ids.flatMap(id => { const T = s.rating.topics[id]; if (!T?.n) return []; return KINDS.map(skill => { const has = tested(T, skill), miss = asked(skill) * (1 - has); return { id, skill, has: Math.round(has * 100), miss, tested: T.k[skill]?.[2] || 0, above: above[id] || 0, use: miss * (1 + 0.15 * Math.min(4, above[id] || 0)) * (T.k[skill]?.[2] ? 1 : 0.75) * extra(skill) }; }); }).sort((a, b) => b.use - a.use);
 }
 // Questions that were answered wrongly the last time they came up. ask: whether a question can be asked again. Scenes, games and guesses are written down too, but they belong to their lesson.
 export const mistakes = (s, ids, ask = () => true) => { const on = new Set(ids); return Object.keys(s.asked).filter(q => !s.asked[q][3] && on.has(q.split('/')[0]) && ask(q)); };
@@ -46,6 +46,10 @@ export function learning(s, hard = []) {
 }
 // What a round of ten questions about one topic is likely to bring: a recall, and about a tenth of what is missing. Measured with simulated learners.
 export const promise = (T, day) => started(T) ? Math.max(1, Math.round((FULL - solid(T)) * 0.1 * lasts(T, day) + recallWorth(T, day))) : 10;
-// What a new lesson usually brings this learner on its first day.
-const LESSON = 36, first = T => solid(T) * lasts({ day: 0, a: 1, s: 1 + solid(T) / 40 }, 0);
+// What an open challenge is likely to bring in one topic, with a good design and a few hints.
+const GOOD = 0.8; export const designWorth = (T, day) => (designed({ o: { ...T?.o, next: GOOD } }) - designed(T || {})) * SKILLS.build.own * (started(T) ? lasts(T, day) : 0.45);
+// What one problem of a set is likely to bring: about a fifth of what is missing in calculating.
+export const problemWorth = (T, day) => !started(T) ? 1 : SKILLS.numbers.max * (1 - tested(T, 'numbers')) * 0.2 * lasts(T, day);
+// What a new lesson usually brings this learner on its first day. Until some are done: what it brings a good simulated learner.
+const LESSON = 24, first = T => solid(T) * lasts({ day: 0, a: 1, s: 1 + solid(T) / 40 }, 0);
 export const usual = s => { const all = Object.values(s.rating.topics).filter(T => T.n >= 15 && !T.cold).map(first); return Math.round((all.reduce((a, x) => a + x, 0) + LESSON * 2) / (all.length + 2)); };

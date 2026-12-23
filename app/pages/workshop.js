@@ -9,6 +9,7 @@ import { shopById, graded } from '../content/workshops/index.js';
 import { startShop, shopDone, alone } from '../core/shops.js';
 import { screen, loop } from '../film.js';
 import { keypad, close, say } from '../keypad.js';
+import { diagnose } from '../work.js';
 import { mountSim } from '../mission.js';
 import { ideaFields } from '../ideaform.js';
 import { peek } from '../sheet.js';
@@ -45,8 +46,8 @@ export function workshop(id, onLeave) {
       const check = () => {
         const good = close(pad.value, a, step.tol), first = !tries.tries++ && !tries.shown; let m = null;
         if (first) { m = answer({ id: `${step.skillAt}/shop-${step.id}`, lesson: step.skillAt, skill: 'numbers', d: step.d, guess: 0, w: tries.hints > 1 ? 0.5 : 1 }, good); moved(m); }
-        if (good) return finish(m); sfx('bad'); const k = pad.value / a, near = [10, 100, 1000, 1e6].find(q => close(k, q, 0.05) || close(k, 1 / q, 0.05));
-        fill(msg, near ? `The digits are right, but you are off by a factor of ${near.toLocaleString('en')}. Look at the units.` : close(pad.value, 1 / a, 0.03) ? 'Upside down: you divided the wrong way round.' : tries.tries > 2 && tries.hints < 3 ? 'Not yet. A hint helps more than another try.' : `Not yet. ${pad.value > a ? 'Too much.' : 'Too little.'}`); pad.clear(); save();
+        if (good) return finish(m); sfx('bad'); const what = diagnose(pad.value, a);
+        fill(msg, /^Too/.test(what) ? tries.tries > 2 && tries.hints < 3 ? 'Not yet. A hint helps more than another try.' : `Not yet. ${what}` : what); pad.clear(); save();
       };
       box.onkeydown = e => { if (e.key === 'Enter' && !go.disabled && go.isConnected && e.target.tagName !== 'BUTTON') check(); }; const enter = e => { if (e.key === 'Enter' && !go.disabled && go.isConnected && (document.activeElement === document.body || document.activeElement?.id === 'main')) { e.preventDefault(); check(); } }; document.addEventListener('keydown', enter); stops.push(() => document.removeEventListener('keydown', enter));
       show = ['Show me the result', () => { pad.set(say(a).replace(/,/g, '')); sfx('step'); finish(null); }]; fill(box, h('p', { class: 'shopq' }, inline(val(step.q, s.d))), pad.el, msg, h('div', { class: 'endacts' }, go)); hints();

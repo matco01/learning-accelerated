@@ -14,8 +14,8 @@ export const LESSON = [['facts', 820, 1 / 3, .6], ['facts', 1040, .1, .8], ['fac
 export function learner(talent, seed, weak = {}) {
   const r = rng(seed), bell = () => { let x = 0; for (let i = 0; i < 6; i++) x += r(); return (x - 3) / .707; }, s = { rating: R.blankRating(), asked: {} }, mind = {}, time = { min: 0 };
   const kept = (m, day) => Math.max(.25, (1 + 19 / 81 * Math.max(0, day - m.day) / m.s) ** -.5), knows = (id, k, d, day) => mind[id] ? kept(mind[id], day) * L(mind[id].a + mind[id].off[k] - d) : L(talent - 500 - d);
-  // The points this learner really deserves in a topic: the share of all questions that will be known in a month, from easy to hard, of all kinds. now: the share known today.
-  const now = (id, day) => mind[id] ? R.KINDS.reduce((a, k) => a + R.SKILLS[k].max * R.SKILLS[k].ladder.reduce((x, d) => x + knows(id, k, d, day), 0) / R.SKILLS[k].ladder.length, 0) : 0, real = (id, day) => now(id, day + R.MONTH);
+  // The points this learner really deserves in a topic, without open challenges: the share of all questions that will be known in a month, from easy to hard, of all kinds. now: the share known today.
+  const now = (id, day) => mind[id] ? R.KINDS.reduce((a, k) => a + R.asked(k) * R.SKILLS[k].ladder.reduce((x, d) => x + knows(id, k, d, day), 0) / R.SKILLS[k].ladder.length, 0) : 0, real = (id, day) => now(id, day + R.MONTH);
   const answer = (q, day) => {
     const good = r() < q.guess + (1 - q.guess - .03) * knows(q.lesson, q.skill, q.d, day), m = mind[q.lesson], out = R.rate(s, q, good ? 1 : 0, day); time.min += .45;
     if (m) { m.a += good ? 3 : 8; if (day > m.day) { m.open = [m.s, kept(m, day), 0]; m.day = day; } if (good && m.open) { m.open[2] = Math.min(1, m.open[2] + .4); m.s = Math.max(m.s, m.open[0] * R.longer(m.open[0], m.open[1]) ** m.open[2]); } } return out;

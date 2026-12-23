@@ -1,6 +1,6 @@
 # Learn Accelerated: product plan
 
-Status: version 8 is built. It has one number that says how much somebody really learned. The number fades without practice, and people who have the app can compare it. Version 5 brought the first two units of the larger curriculum. This page describes the app as it is. `VISION.md` says what it should become, `LEARNING.md` how it teaches, `CURRICULUM.md` lists all lessons to come, and `TASKS.md` says what is next.
+Status: version 9 is built. New in it: help that follows the learner, problem sets, open challenges, and a score that rewards designing something of one's own. The unit Circuits is the first one that has all of it. This page describes the app as it is. `VISION.md` says what it should become, `LEARNING.md` how it teaches, `CURRICULUM.md` lists all lessons to come, and `TASKS.md` says what is next.
 
 ## Goal
 
@@ -33,7 +33,7 @@ Every lesson is a question about something real, such as "How can a solid piece 
 |---|---|---|
 | Guess | Picks an answer and says how sure they are, before seeing anything | Trying first, even wrongly, makes the real answer stick better |
 | Discover | Watches a short moving scene, gets the idea in three short lines and a comparison, and answers a question about it. After a mistake an easier one comes first, and missed tasks come back at the end. Then the guess is resolved | Recalling at once beats watching on. A picture and a voice together beat a page of text. A comparison ties the new thing to a known one |
-| Play | In newer lessons first works out a number: watches one example, does one step by step, then one alone. Then predicts the result and solves a game with the real mechanism | Help that shrinks from example to example beats starting with a blank page. A wrong prediction shows a gap that reading hides |
+| Play | In newer lessons first works out numbers, with as much help as fits: from a solved example to a new situation without hints. Then predicts the result and solves a game with the real mechanism | Help that shrinks from example to example beats starting with a blank page. A wrong prediction shows a gap that reading hides |
 | Dig | Taps down a chain of "why" until it ends in a law, a trade-off, a habit or something nobody knows | Goes from surface facts to causes, and shows where invention is possible |
 | Teach | Puts the causes in order, finds the mistake in somebody else's explanation, then explains it out loud without the technical words | Unclear explanations reveal unclear understanding |
 | Invent | Breaks an assumption, writes one sentence and picks the cheapest test. Can be skipped | Turns knowledge into ideas |
@@ -47,6 +47,26 @@ At the end the user sees how much of the topic they know today, how much of it w
 
 Whoever opens a finished stage again gets other questions.
 
+## Help that follows the learner
+
+The same help for everybody holds back one of two people: solved examples help beginners and slow down those who know more. So every topic has a help level.
+
+| Level | What the learner gets |
+|---|---|
+| 0 | A solved example, step by step, and then one to do |
+| 1 | An example with the last step missing |
+| 2 | Only the first step |
+| 3 | The whole problem, with a hint for every step on request |
+| 4 | A new situation without hints |
+
+It starts where the points of the topic say. Two problems right at the first try: one level up. Two wrong ones, or the last hint: one level down. After a wrong answer the app says what is wrong with the number, for example "off by a factor of 1,000, look at the units", and there is a second try, but only the first answer counts.
+
+## The problem set
+
+After the lessons of a unit come problems like in the homework of a university course: one for each lesson, mixed, and each needs ideas from several lessons. The learner sees as much of the way as the help level says. The numbers are new each time, and after a week the app suggests the next set.
+
+So far Circuits has one, with nine problems.
+
 ## The workshop
 
 Recognising a right answer is not the same as being able to do something. So a unit ends with a workshop: one real thing, built in 30 to 60 minutes from everything the unit taught.
@@ -57,14 +77,27 @@ Recognising a right answer is not the same as being able to do something. So a u
 - A picture and a data sheet grow with every step. At the end stands an idea of the learner's own, which goes to the Forge.
 - Everything is saved at every step.
 
+## The open challenge
+
+In a workshop every step is given. In an open challenge there is only a goal and three to five limits, and many designs are right. It is the only place where the last 22 points of a topic can be won.
+
+- **The numbers are one's own.** They come from the random `id` of the learner, so a design from a friend does not fit.
+- **Eight decisions of an engineer,** which experts make and school exercises usually take away: what matters, what may be left out, what to expect. In the first challenge the app asks them one after the other, in the next two it only looks back at the end, and later it does not ask.
+- **A prediction before the first test,** then as many tests as one likes. The app runs the design and shows every limit with what was measured.
+- **The result:** 60 of 100 for keeping all limits, up to 30 for how good the design is compared with the best one we know, up to 10 for the prediction. Every hint costs 8, and a design that works is worth at least 40. Handing in works only when all limits are kept.
+- **Afterwards** the app shows which way was taken, which other ways exist, and why the best known design is good.
+- **It comes back** after 21, 60 and 120 days with new numbers. A better design in the same round counts, too.
+
+So far there are three, all in Circuits: a lamp that lasts, power for an old radio, and a voice without the whistle.
+
 ## The rating
 
 One number says how much somebody will still know in a month. The whole app is built around it.
 
-- **It is the sum of all topics.** Every topic is worth 100 points. 60 points mean: of 100 questions about it, from easy to hard, at least 60 would be right in a month, even without any practice until then. So the number means something by itself, grows with every lesson, and can be compared between people, subjects and kinds of thinking.
+- **It is the sum of all topics.** Every topic is worth 100 points. 78 of them stand for what somebody knows and can use, 22 for what they design. Half of the 78 means: about half of all questions about it, from easy to hard, would be right in a month, even without any practice until then. So the number means something by itself, grows with every lesson, and can be compared between people, subjects and kinds of thinking.
 - **In a month, not today.** Right after a lesson everybody knows a lot, and much of it is gone soon. A number from that moment would reward cramming, and two people could not be compared unless they had learned on the same day. What is there today as well is shown as the pale part of every circle.
 - **It has a margin.** 770 can mean that the true number is most likely between 730 and 810. The margin comes from few answers, kinds of thinking that were not shown yet, and what nobody can know about a memory. It shrinks with every answer. Only "How it works" shows it, because one plain number is what people look at and compare.
-- **Six kinds of thinking share the 100 points:** know it (18), say why (20), work it out (14), use it (20), spot mistakes (14), build it (14). A kind that was never shown counts at most half. So easy facts alone lead nowhere.
+- **Six kinds of thinking share the 100 points:** know it (10), say why (15), work it out (20), use it (15), spot mistakes (10), build and design (30). Of the last 30, games and workshops can bring 8, and only open challenges the other 22. A kind that was never shown counts at most half. So easy facts alone lead nowhere.
 - **Only what is proven counts.** Like in chess, the learner and every question are on the same scale, and a hard question says more than an easy one. The app counts from the careful end of what is likely. A new topic starts at 0.
 - **Everything counts, but not equally.** It depends on the difficulty, on the chance of guessing it, and on the situation: right after an explanation less, later and without help more. A question that was asked before counts only half at first, because the answer may be remembered instead of the topic. "I don't know" costs less than a wrong answer.
 - **It fades.** The points follow the forgetting curve, down to a third. A right answer brings them back, and every recall after a night or longer makes them stay longer. What somebody knew before the lesson has lasted for a while already, so it fades more slowly than what is new today. Three lights show it: days, weeks, months.
@@ -78,7 +111,7 @@ What the app makes of it:
 - **Strengths and weaknesses.** A kind of thinking counts as weak when it is clearly below the learner's own level, not because it is harder for everybody.
 - **How somebody learns** is shown apart from what they know: how fast they catch on, how deep they go, what stays, and whether they know what they know.
 
-How far it can be trusted: `tools/learners.mjs` simulates learners whose knowledge is known. For them the number is usually a little below the truth, and too high in 3 to 19 of 100 topics. A lesson without a single mistake brings about 45 points: 80 to 85 are known that day, and the rest would fade. With recall, more than three times as much is left after 90 days as with lessons alone, for about 55 percent more time. But these learners are a model. The difficulty of every own question was set by hand, too. Only real answers can tell whether both are right. The table in "How it works" collects them, and `asked` in the saved state has every question.
+How far it can be trusted: `tools/learners.mjs` simulates learners whose knowledge is known. For them the number is usually a little below the truth, and too high in 3 to 12 of 100 topics. A lesson without a single mistake brings about 33 points: about 65 are known that day, and the rest would fade. With recall, more than three times as much is left after 90 days as with lessons alone, for about 55 percent more time. But these learners are a model. The difficulty of every own question was set by hand, too. Only real answers can tell whether both are right. The table in "How it works" collects them, and `asked` in the saved state has every question.
 
 Tried and left out: a forgetting speed for every single person. It sounds right, but it needs far more answers than anybody gives in the first months, and until then it made the numbers worse, not better. The margin contains it instead.
 
@@ -120,7 +153,9 @@ Where the ideas for the calculation come from:
 | Start | The best thing to do now with a moving picture of it, the rating and one's place among the others, what comes after that with points and minutes, and a card for every subject |
 | Maps | One for each subject: a tree like a circuit board, with a checkpoint after every unit. A tap on a lesson shows its stages and what it builds on. Current flows where something is learned |
 | Practice | A round the coach puts together from a pool of about 2,700 kinds of questions, many with new numbers every time: what fades, what went wrong, what is missing most. Also one topic, one kind of thinking, all open mistakes, and the Climb: harder with every right answer, over after three mistakes |
+| Problem sets | Problems that need several lessons at once, with as much help as the learner needs. On the map after the lessons |
 | Workshops | One bigger thing per unit, built step by step. On the map between the lessons and the checkpoint |
+| Open challenges | A goal and limits, an own design, and a test. On the map after the workshop |
 | Checkpoints | Ten mixed questions per unit, eight to pass. Also the way to skip a unit |
 | Arcade | All games and code missions, up to three stars each: solving it, predicting right, the best solution |
 | Forge | Three cards (a principle the user knows, a real problem, a twist), one sentence, and a first test aimed at the biggest worry |

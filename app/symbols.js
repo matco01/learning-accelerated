@@ -19,6 +19,7 @@ export function symbol(g, kind, x1, y1, x2, y2, o = {}) {
   else if (kind === 'battery') { lead(6); g.line(-6, -20, -6, 20, { line: 'hot', lw: 4 }); g.line(6, -11, 6, 11, { line: 'sig', lw: 7 }); g.line(-20, -17, -12, -17, { line: 'hot', lw: 2.5 }); g.line(-16, -21, -16, -13, { line: 'hot', lw: 2.5 }); }
   else if (kind === 'solar') { lead(20); g.box(-20, -20, 40, 40, { fill: '#1d3c6b', line: ink, r: 3, lw: 2 }); for (const k of [-7, 7]) { g.line(-20, k, 20, k, { line: 'soft', lw: 1 }); g.line(k, -20, k, 20, { line: 'soft', lw: 1 }); } c.save(); c.translate(0, -6); rays(false); c.restore(); }
   else if (kind === 'meter' || kind === 'source') { lead(19); g.dot(0, 0, 19, 'panel', 1, kind === 'meter' ? 'sig' : 'hot'); if (kind === 'source') { const p = []; for (let i = 0; i <= 24; i++) p.push([-11 + i * 22 / 24, -Math.sin(i / 24 * TAU) * 7]); c.rotate(-Math.atan2(y2 - y1, x2 - x1)); g.path(p, { line: 'ink', lw: 2.5 }); } }
+  else if (kind === 'ref') { lead(19); g.dot(0, 0, 19, 'panel', 1, 'hot'); g.line(-5, -10, -5, 10, { line: ink, lw: 3 }); g.line(5, -5, 5, 5, { line: ink, lw: 5 }); g.line(-31, -13, -23, -13, { line: 'hot', lw: 2.5 }); g.line(-27, -17, -27, -9, { line: 'hot', lw: 2.5 }); }
   c.restore();
 }
 // A transistor used as a valve. d: upper end, s: lower end, gate: where the control wire comes from.

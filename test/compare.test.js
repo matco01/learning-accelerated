@@ -17,8 +17,8 @@ test('a card says the same after it was written, sent and read', () => {
   const none = card({ rating: R.blankRating() }); assert.equal(none.r, 0); assert.deepEqual(read(X.writeCard(none)), none);
 });
 test('broken and foreign texts are noticed', () => {
-  const c = card(someone), text = X.writeCard(c); for (const t of ['', 'hello', 'LA9.x', null]) assert.equal(read(t), null); for (const t of [text.slice(0, -3), text.slice(0, 30), text.replace('Ann', 'Bob'), 'LA4.']) assert.equal(read(t), 'broken');
-  assert.equal(read('Ann: LA1.Ann.fd4.fk0.5k.1-2-3-4-5-6.abc12.x1y2'), 'version');
+  const c = card(someone), text = X.writeCard(c); for (const t of ['', 'hello', 'LA9.x', null]) assert.equal(read(t), null); for (const t of [text.slice(0, -3), text.slice(0, 30), text.replace('Ann', 'Bob'), 'LA5.']) assert.equal(read(t), 'broken');
+  for (const old of ['LA1.Ann.fd4.fk0.5k.1-2-3-4-5-6.abc12.x1y2', text.replace('LA5', 'LA4')]) assert.equal(read('Ann: ' + old), 'version');
   // A card from a newer version with a topic and a subject that do not exist here: the points still count.
   const back = read(X.writeCard({ ...c, subjects: { ...c.subjects, hardware: c.subjects.hardware + 60, physics: 300 }, topics: { ...c.topics, 'not-yet-built': 60 } })); assert.equal(back.r, c.r + 360); assert.deepEqual(back.topics, c.topics); assert.deepEqual(Object.keys(back.subjects).sort(), ['hardware', 'software']);
 });

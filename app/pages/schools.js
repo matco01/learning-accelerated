@@ -4,10 +4,10 @@ import { icon } from '../icons.js';
 import { tracks, byId } from '../content/index.js';
 import { schools, courseName, READ_AT } from '../content/schools.js';
 import { PROVEN } from '../core/state.js';
-import { nowIn } from '../rank.js';
+import { knownIn } from '../rank.js';
 import { isDone } from '../subjects.js';
 // Somebody is ready for a lecture when they know the ideas it starts from: learned here, or proven in another way.
-const has = id => isDone(byId[id]) || nowIn(id) >= PROVEN, ready = x => x.ids.length > 0 && x.ids.every(has);
+const has = id => isDone(byId[id]) || knownIn(id) >= PROVEN, ready = x => x.ids.length > 0 && x.ids.every(has);
 const lecture = (c, x) => h('li', { class: ready(x) ? 'ready' : x.ids.length ? null : 'absent' }, h('i', { role: 'img', 'aria-label': ready(x) ? 'You are ready' : x.ids.length ? 'Lessons are waiting' : 'Not in the app yet' }, ready(x) ? icon('check') : x.nr ?? ''),
   h('span', {}, c.direct ? h('a', { href: x.url, target: '_blank', rel: 'noopener noreferrer' }, x.name) : h('b', {}, x.name), x.ids.length ? h('span', { class: 'needslist' }, x.ids.map(id => h('a', { class: has(id) ? 'known' : null, href: `#/map/${byId[id].track}/${id}` }, byId[id].short))) : h('span', {}, 'Not in the app yet')));
 function course(c) {

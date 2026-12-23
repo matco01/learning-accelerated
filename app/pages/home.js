@@ -15,14 +15,14 @@ export const due = () => toRecall(state, today(), known().map(l => l.id));
 
 // The best thing to do now, on a dark stage. The picture belongs to it: a scene from the lesson, or from the first topic to recall.
 function stage(m, fresh, onLeave) {
-  const l = m.lesson, L = l || byId[m.shop?.from] || byId[m.topic] || byId[due()[0]?.id] || lessons[0], pic = preview(films[L.id][l ? 0 : 1]), own = lessonsOf(L.track), begun = l && state.lessons[l.id]?.done?.guess; onLeave(pic.stop);
-  const about = fresh ? `Start at the very bottom. In ${lessons.length} lessons you climb from one atom to an AI model that runs on your own machine.` : l ? (begun ? `${m.about}.` : l.hook) : m.kind === 'shop' && !Object.keys(state.shops[m.shop.id]?.steps || {}).length ? m.shop.about : `${m.about}.`;
+  const l = m.lesson, L = l || byId[m.shop?.from || m.design?.from] || byId[m.topic] || byId[due()[0]?.id] || lessons[0], pic = preview(films[L.id][l ? 0 : 1]), own = lessonsOf(L.track), begun = l && state.lessons[l.id]?.done?.guess; onLeave(pic.stop);
+  const about = fresh ? `Start at the very bottom. In ${lessons.length} lessons you climb from one atom to an AI model that runs on your own machine.` : l ? (begun ? `${m.about}.` : l.hook) : m.kind === 'shop' && !Object.keys(state.shops[m.shop.id]?.steps || {}).length ? m.shop.about : m.kind === 'design' && !state.designs[m.design.id] ? m.design.about : `${m.about}.`;
   return h('section', { class: `lead dark ${L.track}`, 'aria-label': 'What to do now' }, h('div', { class: 'leadpic' }, pic.el), h('div', { class: 'leadtext' },
     h('p', { class: 'eyebrow' }, l ? `${trackById[l.track].name}, lesson ${own.indexOf(l) + 1} of ${own.length}` : 'Best thing to do now'), h('h2', {}, l ? l.title : m.name), h('p', {}, inline(about)),
     h('div', { class: 'leadacts' }, h('a', { class: 'btn primary main', href: m.href }, fresh ? 'Start with one atom' : m.go), fresh ? null : h('p', { class: 'leadgain' }, m.gain ? h('b', {}, `+${m.gain} points`) : null, h('span', {}, `${m.min} minutes`)))));
 }
 // Shown once, after the meaning of the number has changed.
-const changed = () => { const box = h('div', { class: 'newsbox' }, icon('progress'), h('p', {}, h('b', {}, 'Your number has a new meaning. '), `It was ${num(state.rating.was)} and is ${num(rating())} now, because it counts what you will still know in a month, and not only today. Nothing is lost: every recall makes more of it last.`), btn('Got it', () => { delete state.rating.was; save(); box.remove(); }, 'small')); return box; };
+const changed = () => { const box = h('div', { class: 'newsbox' }, icon('progress'), h('p', {}, h('b', {}, 'Your number counts differently now. '), `It was ${num(state.rating.was)} and is ${num(rating())}. Nothing you know is lost, but creating counts more: 22 of the 100 points of a topic now come from open challenges, where you design something of your own. Calculating counts more too, and knowing facts less.`), btn('Got it', () => { delete state.rating.was; save(); box.remove(); }, 'small')); return box; };
 const steps = () => h('section', { class: 'seven' }, h('h2', {}, 'How each lesson works'), h('ol', {}, STAGES.map(x => h('li', {}, icon(x.id), h('b', {}, x.name), h('span', {}, x.about)))));
 
 export function home(onLeave) {

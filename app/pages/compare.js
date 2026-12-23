@@ -49,7 +49,7 @@ function versus(other) {
 }
 // The list, for everything or for one subject.
 function everybody(chosen) {
-  const box = h('div'), all = [mine(), ...state.friends], row = x => { const own = x.id === me().id, body = [h('i', {}, x.place), h('span', {}, h('b', {}, own ? 'You' : x.name), `${titleOf(x.r).name}${own ? '' : `, ${age(x)}`}`), h('strong', {}, num(x.n))]; return h('li', { class: own ? 'me' : x === chosen || x.id === chosen?.id ? 'chosen' : null }, own ? h('div', {}, body) : h('a', { href: '#/compare/' + x.id }, body)); };
+  const box = h('div'), all = [mine(), ...state.friends], row = x => { const own = x.id === me().id, body = [h('i', {}, x.place), h('span', {}, h('b', {}, own ? 'You' : x.name), `${titleOf(x.r).name}${own ? '' : x.old ? ', from an older version: ask for a new card' : `, ${age(x)}`}`), h('strong', {}, num(x.n))]; return h('li', { class: own ? 'me' : x === chosen || x.id === chosen?.id ? 'chosen' : null }, own ? h('div', {}, body) : h('a', { href: '#/compare/' + x.id }, body)); };
   const draw = by => fill(box, all.length > 1 ? choices([['', 'All'], ...tracks.map(t => [t.id, t.name])], by, draw, 'Subject') : null, h('ol', { class: 'ranking' }, ranked(all, today(), by).map(row))); draw('');
   return h('section', {}, h('h2', {}, 'Who knows how much'), box, h('p', { class: 'soft' }, all.length > 1 ? 'Everybody\'s number fades without practice. A new card shows what they learned since the last one.' : 'Only you so far. Send your card to somebody who has the app, and add theirs below.'));
 }

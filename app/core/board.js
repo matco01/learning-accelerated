@@ -5,7 +5,7 @@ import { Circuit, diode } from './circuit.js';
 const STEPS = (a, b) => { const out = []; for (let k = a; k <= b; k *= 10) for (const m of [1, 2, 3, 5]) if (k * m <= b) out.push(Number((k * m).toPrecision(3))); return out; };
 export const PARTS = {
   wire: { name: 'Wire' }, resistor: { name: 'Resistor', unit: 'Ω', v: 1000, values: STEPS(100, 1e5) }, lamp: { name: 'Lamp', unit: 'Ω', v: 100 }, led: { name: 'LED', turns: true }, diode: { name: 'Diode', turns: true }, switch: { name: 'Switch' },
-  capacitor: { name: 'Capacitor', unit: 'F', v: 1e-4, values: [1e-5, 2e-5, 5e-5, 1e-4, 2e-4, 5e-4, 1e-3, 2e-3, 5e-3] }, coil: { name: 'Coil', unit: 'H', v: 0.1 }, battery: { name: 'Battery', unit: 'V', v: 9 }, solar: { name: 'Solar panel' }, ldr: { name: 'Light sensor' }, meter: { name: 'Voltmeter' }, source: { name: 'Signal' }, device: { name: 'Device', unit: 'Ω', v: 1000 }, nmos: { name: 'Transistor' }, amp: { name: 'Amplifier' }, comp: { name: 'Comparator' }, stray: { name: '' }, core: { name: '' },
+  capacitor: { name: 'Capacitor', unit: 'F', v: 1e-4, values: [1e-5, 2e-5, 5e-5, 1e-4, 2e-4, 5e-4, 1e-3, 2e-3, 5e-3] }, coil: { name: 'Coil', unit: 'H', v: 0.1 }, battery: { name: 'Battery', unit: 'V', v: 9 }, ref: { name: 'Reference', unit: 'V', v: 2.5, turns: true }, solar: { name: 'Solar panel' }, ldr: { name: 'Light sensor' }, meter: { name: 'Voltmeter' }, source: { name: 'Signal' }, device: { name: 'Device', unit: 'Ω', v: 1000 }, nmos: { name: 'Transistor', turns: true }, amp: { name: 'Amplifier' }, comp: { name: 'Comparator', turns: true }, stray: { name: '' }, core: { name: '' },
 };
 // 15 kΩ, 4.7 mA, 100 µF: the letter in front of the unit stands for a factor of a thousand.
 export function show(v, unit = '', digits = 3) { const a = Math.abs(v); if (a < 1e-13) return `0 ${unit}`; const e = Math.max(-4, Math.min(3, Math.floor(Math.log10(a * 1.0000001) / 3))), x = v / 10 ** (3 * e); return `${Number(x.toPrecision(digits))} ${['p', 'n', 'µ', 'm', '', 'k', 'M', 'G'][e + 4]}${unit}`; }
@@ -15,9 +15,15 @@ export const ends = at => { const [x, y, d] = at.split(','), a = [+x, +y]; retur
 export const edgesOf = path => { const p = path.split(' ').map(q => q.split(',').map(Number)), out = []; for (let i = 1; i < p.length; i++) { let [x, y] = p[i - 1]; const [u, w] = p[i]; while (x !== u || y !== w) { const dx = Math.sign(u - x), dy = Math.sign(w - y); out.push(dx ? `${Math.min(x, x + dx)},${y},h` : `${x},${Math.min(y, y + dy)},v`); x += dx; y += dy; } } return out; };
 // Parts with three legs block the places they cover.
 export const covers = p => { if (p.t === 'nmos') { const [x, y] = ends(p.at)[0]; return [p.at, `${x - 1},${y},v`]; } if (p.t === 'amp' || p.t === 'comp') { const [x, y] = ends(p.at)[0]; return [p.at, `${x + 1},${y},v`, `${x + 2},${y},v`]; } return p.t === 'stray' || p.t === 'core' ? [] : [p.at]; };
+// On an open board the learner places these parts too. Then every place they cover has to be free. need says what is missing.
+export function fits(level, placed, p) { const open = new Set(free(level)), used = new Set(placed.filter(q => q !== p).flatMap(covers)); return covers(p).every(e => open.has(e) && !used.has(e)); }
+export const need = t => t === 'nmos' ? 'A transistor needs the place to its left as well, for its gate.' : t === 'comp' ? 'A comparator is wide: it needs the two places to its right as well.' : 'This place is taken.';
+// Turning around: a transistor moves its gate to the other end. A comparator goes through all four ways: which input is on top, and where the exit is.
+export function turnPart(p) { if (p.t === 'nmos') p.up = !p.up; else if (p.t === 'comp') { if (p.up) p.turned = !p.turned; p.up = !p.up; } else p.flip = !p.flip; }
 export const taken = level => new Set([...level.wires.flatMap(edgesOf), ...level.fixed.flatMap(covers)]);
 export const free = level => { const no = taken(level), out = []; for (let y = 0; y < level.rows; y++) for (let x = 0; x < level.cols; x++) { if (x < level.cols - 1) out.push(`${x},${y},h`); if (y < level.rows - 1) out.push(`${x},${y},v`); } return out.filter(e => !no.has(e)); };
-const LED = { red: [2, 0.052], green: [3.2, 0.09], blue: [3.2, 0.09], white: [3, 0.08], infrared: [1.3, 0.045] };
+// What a frugal comparator takes for itself, day and night: about 20 millionths of an amp.
+const QUIET = 2e-5, LED = { red: [2, 0.052], green: [3.2, 0.09], blue: [3.2, 0.09], white: [3, 0.08], infrared: [1.3, 0.045] };
 
 export class Sim {
   constructor(level, placed = [], knobs = {}) {
@@ -35,15 +41,20 @@ export class Sim {
     const { a, b } = r, R = o => ({ k: 'R', a, b, r: o });
     switch (r.t) {
       case 'led': { const [v, nv] = LED[r.color || this.level.colors?.led || 'red']; return { k: 'D', a, b, ...diode(v, 0.015, nv) }; } case 'diode': return { k: 'D', a, b, ...diode(0.7, 0.1, 0.045) }; case 'solar': return { k: 'D', a, b, is: 4e-10, nv: 0.31, ph: 0.1 };
-      case 'capacitor': case 'stray': return { k: 'C', a, b, c: this.val(r) }; case 'coil': return { k: 'L', a, b, l: this.val(r), r: r.ohm || 1 }; case 'battery': return { k: 'V', a, b, e: this.val(r), r: 0.05 }; case 'source': return { k: 'V', a, b, e: this.val(r), r: r.ohm || 0.05 };
+      case 'capacitor': case 'stray': return { k: 'C', a, b, c: this.val(r) }; case 'coil': return { k: 'L', a, b, l: this.val(r), r: r.ohm || 1 }; case 'battery': return { k: 'V', a, b, e: this.val(r), r: 0.05 }; case 'ref': return { k: 'V', a, b, e: this.val(r), r: 1e5 }; case 'source': return { k: 'V', a, b, e: this.val(r), r: r.ohm || 0.05 };
       case 'nmos': return { k: 'M', d: r.d, g: r.g, s: r.s, vt: r.vt || 2, kp: r.kp || 0.5 }; case 'amp': return { k: 'O', p: r.p, n: r.n, o: r.o, gain: this.val(r), lo: -9, hi: 9 }; case 'comp': return { k: 'K', p: r.p, n: r.n, o: r.o, lo: 0, hi: 9 };
       case 'wire': return R(1e-3); case 'meter': return R(1e7); case 'switch': return R(r.on ? 1e-3 : 1e9); case 'ldr': return R(ldrOhm(this.k.lux ?? 500)); default: return R(this.val(r));
     }
   }
   // Everything that can change while it runs: signals, switches, light and burnt parts.
   refresh(dt) {
-    for (const r of this.recs) { const e = r.el; if (r.t === 'source' || r.t === 'battery') e.e = this.val(r); else if (r.t === 'switch') { if (r.auto) r.on = r.auto(this.t); e.r = r.on && !r.cut ? 1e-3 : 1e9; } else if (r.t === 'solar') e.ph = 0.1 * (this.k.sun ?? 1); else if (r.t === 'amp') e.gain = this.val(r); else if (r.t === 'ldr') { const own = this.level.own ? this.level.own * Math.min(1, Math.abs(this.I(this.level.lit)) / 0.015) : 0; r.glow += (own - r.glow) * (dt ? Math.min(1, dt / 0.04) : 1); e.r = ldrOhm((this.k.lux ?? 500) + r.glow); } else if (r.cut && e.k === 'R') e.r = 1e9; }
+    for (const r of this.recs) { const e = r.el; if (r.t === 'source' || r.t === 'battery') e.e = this.val(r); else if (r.t === 'switch') { if (r.auto) r.on = r.auto(this.t); e.r = r.on && !r.cut ? 1e-3 : 1e9; } else if (r.t === 'solar') e.ph = 0.1 * (this.k.sun ?? 1); else if (r.t === 'amp') e.gain = this.val(r); else if (r.t === 'comp') e.hi = this.supply; else if (r.t === 'ldr') { const own = this.level.own ? this.level.own * Math.min(1, this.light / 0.015) : 0; r.glow += (own - r.glow) * (dt ? Math.min(1, dt / 0.04) : 1); e.r = ldrOhm((this.k.lux ?? 500) + r.glow); } else if (r.cut && e.k === 'R') e.r = 1e9; }
   }
+  // The voltage of the battery, and the light that falls on the sensor: from the lamp with a name, or from every LED on an open board.
+  get supply() { const b = this.recs.find(r => r.t === 'battery'); return b ? this.val(b) : 9; }
+  get light() { return this.level.lit ? Math.abs(this.I(this.level.lit)) : this.of('led').reduce((a, r) => a + Math.max(0, r.el.i), 0); }
+  // Everything the battery delivers. A comparator takes its current from there too, and a little for itself all the time. So does a reference, which holds its voltage but cannot feed anything.
+  get drain() { return -this.I('Battery') + this.of('comp').reduce((a, r) => a + QUIET + Math.max(0, r.el.i), 0) + this.of('ref').length * QUIET / 2; }
   settle() { this.refresh(0); this.c.settle(); return this.look(1); }
   step(dt) { this.t += dt; this.refresh(dt); this.c.step(dt); return this.look(dt); }
   run(time, dt, each) { for (let n = Math.round(time / dt); n > 0; n--) { this.step(dt); each?.(this); } return this; }

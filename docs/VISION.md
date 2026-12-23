@@ -25,7 +25,7 @@ What we take from Duolingo: starting without a hurdle, and always knowing what c
 **Now:** first the course, then its core ideas, then its typical problems. A unit is good when the learner can solve these problems at the end.
 
 - The new list in `CURRICULUM.md`: 48 units with 472 lessons instead of 25 with 164, from 34 courses instead of 14.
-- Every unit gets a problem set with typical problems, and a harder one for those who want more.
+- Every unit gets a problem set with typical problems. They get harder by taking the help away. The first one exists, for Circuits.
 - Maths comes at the moment it is needed to build something. It has its own map, shared by all three subjects.
 - Before a unit is written, the lectures and problem sets of its course are read, not only the list of titles.
 
@@ -40,10 +40,12 @@ What we take from Duolingo: starting without a hurdle, and always knowing what c
 | What is given | Every step | A goal and three to five limits |
 | Right answers | One way | Many |
 | Help | Three hints per step | None at first, hints cost points |
-| Example | A lamp that switches on at dusk | The same lamp with at most six parts that runs twice as long |
+| Example | A lamp that switches on at dusk | A lamp that lasts all night on the smallest solar cell, for little money |
 | What it is for | Seeing how it is done | Doing it alone |
 
 The challenge leaves the decisions to the learner that experts really make: which numbers matter, what to leave out, what to test first, what to expect, and whether it is good enough. `LEARNING.md`, loop 5, has the list and the study behind it.
+
+Three challenges exist, all in Circuits: a lamp that lasts, power for an old radio, and a voice without the whistle.
 
 The app can judge this without AI, because it runs the design: circuits and motors in the simulator, programs against tests, models against data they have not seen.
 
@@ -51,9 +53,9 @@ The app can judge this without AI, because it runs the design: circuits and moto
 
 **Before:** "Build it" was 14 of 100 points, and following the steps was enough.
 
-**Now** (a proposal, to be tested with the simulated learners first):
+**Now** (built in version 9, and tested with the simulated learners):
 
-| Kind of thinking | Points today | Points new |
+| Kind of thinking | Points before | Points now |
 |---|---|---|
 | Know it | 18 | 10 |
 | Say why | 20 | 15 |
@@ -73,10 +75,11 @@ How a design is judged:
 And three rules, so that the points stay honest:
 
 - **Everybody gets other numbers.** A design from a friend does not fit.
-- **It fades like everything else.** After some weeks a new version of the challenge asks whether the skill is still there.
-- **The app does not score originality,** because it cannot judge that honestly. But it says when a design is different from all the ones it knows, and keeps it in the Forge.
+- **It fades like everything else.** After 21 days a new round with other numbers asks whether the skill is still there, then after 60 and 120.
+- **A hint costs 8 of 100,** and a design that keeps all limits is always worth at least 40.
+- **The app does not score originality,** because it cannot judge that honestly. But it says which way somebody took, and which other ways exist.
 
-Everybody's score changes when this comes. The app stores what somebody can do and not the points, so the new number can be calculated. It has to be explained once on the start page.
+Everybody's score changed with this. The app stores what somebody can do and not the points, so the new number was calculated from the old answers. The start page explains it once. A topic without a challenge can bring 78 points at most until its unit has one.
 
 ## How the app teaches
 
@@ -113,8 +116,8 @@ What really becomes tight, long before the space does:
 
 ## The order
 
-1. The engine: help levels, problem sets, open challenges, the new score.
-2. Circuits, the new way. The simulator exists, so it shows best what the changes bring.
+1. The engine: help levels, problem sets, open challenges, the new score. **Built.**
+2. Circuits, the new way. **Half built:** its problem set and three challenges exist, seven new lessons are still to come. The simulator exists, so it shows best what the changes bring.
 3. Logic, the first unit built completely from its courses.
 4. The user tries both. What the numbers say after two weeks decides what is changed.
 5. Then unit by unit.

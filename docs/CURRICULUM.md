@@ -856,8 +856,8 @@ The lists of lectures or readings of these courses were read in December 2026, a
 
 One unit at a time, finished, tested and tried out by the user before the next. The first two show whether the recipe works, before it is used 48 times.
 
-1. **The engine:** help levels, problem sets, open challenges and the new score, see `VISION.md`.
-2. **H3 Circuits, the new way.** Half of it exists, the simulator too, and the user knows it. So it shows best what the new parts bring.
+1. **The engine:** help levels, problem sets, open challenges and the new score, see `VISION.md`. Built.
+2. **H3 Circuits, the new way.** Six lessons, the workshop, the problem set and three open challenges exist, and seven lessons are to come. The simulator exists, too, and the user knows it. So it shows best what the new parts bring.
 3. **H8 Logic,** the first unit built completely from its courses, together with the maths it needs.
 4. The verdict of the user, and what the numbers say after two weeks.
 5. Then one unit from each subject in turn, or one subject to the end, as the user likes.

@@ -28,9 +28,9 @@ test('a lesson builds only on lessons that come before it', () => {
 });
 test('the map has every lesson once, in reach, above what it needs, and without overlaps', () => {
   for (const t of tracks) for (const width of [300, 336, 390, 640]) {
-    const row = width > 520 ? 226 : 164, us = unitsOf(t.id), p = plan(us, needs, { width, row, shops: Object.keys(shopById) }), at = Object.fromEntries(p.parts.map(x => [x.id, x])), where = `${t.id} at ${width}`;
+    const row = width > 520 ? 226 : 164, us = unitsOf(t.id), p = plan(us, needs, { width, row, stations: Object.fromEntries(Object.keys(shopById).map(u => [u, [{ kind: 'shop', id: u }, { kind: 'design', id: 'x' }]])) }), at = Object.fromEntries(p.parts.map(x => [x.id, x])), where = `${t.id} at ${width}`;
     assert.deepEqual(p.parts.map(x => x.id).sort(), lessonsOf(t.id).map(l => l.id).sort(), where); assert.equal(p.gates.length, us.length); assert.equal(p.heads.length, us.length);
-    assert.deepEqual(p.benches.map(b => b.id), us.map(u => u.id).filter(id => shopById[id]), where); for (const a of [...p.parts, ...p.gates, ...p.heads, ...p.benches]) assert.ok(a.x >= 50 && a.x <= width - 50 && a.y >= 0 && a.y <= p.height, `${where}: ${a.id} is outside`);
+    assert.deepEqual(p.benches.filter(b => b.kind === 'shop').map(b => b.id), us.map(u => u.id).filter(id => shopById[id]), where); assert.equal(p.benches.length, 2 * p.benches.filter(b => b.kind === 'shop').length); for (const a of [...p.parts, ...p.gates, ...p.heads, ...p.benches]) assert.ok(a.x >= 50 && a.x <= width - 50 && a.y >= 0 && a.y <= p.height, `${where}: ${a.id} is outside`);
     p.parts.forEach((a, i) => p.parts.slice(i + 1).forEach(b => assert.ok(Math.abs(a.x - b.x) >= 90 || Math.abs(a.y - b.y) >= 150, `${where}: ${a.id} and ${b.id} overlap`)));
     // No wire runs through a lesson, a workshop or a checkpoint that it does not belong to.
     for (const w of p.wires) { const m = bend(w.from.y - (w.a ? 40 : 0), w.to.y + (w.b ? 24 : 0), crossing(width > 520)), lo = Math.min(w.from.x, w.to.x) - 32, hi = Math.max(w.from.x, w.to.x) + 32; for (const a of [...p.parts, ...p.benches, ...p.gates]) { if (a === w.from || a === w.to) continue; assert.ok(!(Math.abs(a.y - m) < 32 && a.x > lo && a.x < hi), `${where}: the wire from ${w.a} to ${w.b} crosses ${a.id}`); for (const [x, y1, y2] of [[w.from.x, w.from.y, m], [w.to.x, m, w.to.y]]) assert.ok(!(Math.abs(a.x - x) < 32 && a.y < y1 - 5 && a.y > y2 + 5), `${where}: the wire from ${w.a} to ${w.b} runs through ${a.id}`); } }
@@ -45,7 +45,7 @@ const learn = (ids, start, note) => { const s = S.blank(); ids.forEach((id, i) =
 test('two devices: nothing learned on either one is lost, in both directions, and doing it twice changes nothing', () => {
   const a = learn(['atoms', 'electricity', 'silicon'], day, 'from the PC'), b = learn(['atoms', 'bits', 'patterns', 'attention', 'gates'], day + 1, 'from the phone');
   b.ideas.push({ id: 'i1', at: '2026-01-02', idea: 'x', result: 'long result' }); a.ideas.push({ id: 'i1', at: '2026-01-02', idea: 'x', result: '' }, { id: 'i2', at: '2026-01-01', idea: 'y' }); a.lab.solved.not = 1; b.lab.solved.and = 2;
-  const card = (name, d, r) => ({ id: name + 1, name, day: d, r, later: [90, 80, 70, 60], subjects: {}, topics: {} }); a.friends = [card('Ann', 5, 50), card('Bo', 3, 30)]; b.friends = [card('Ann', 9, 90)]; a.me = { id: 'bbb', name: 'Kim' }; b.me = { id: 'aaa' };
+  const card = (name, d, r) => ({ id: name + 1, name, day: d, r, later: [90, 80, 70, 60], subjects: {}, topics: {} }); a.friends = [card('Ann', 5, 50), card('Bo', 3, 30)]; b.friends = [card('Ann', 9, 90)]; a.me = { id: 'bbb', name: 'Kim' }; b.me = { id: 'aaa' }; a.units.circuits = { best: 7, sets: 2, setDay: day }; b.units.circuits = { sets: 1, setDay: day + 4 }; b.units.matter = { best: 9, passed: true, at: '2026-02-01' };
   S.finishStage(a, byId.memory, 'guess', day); for (const x of ['discover', 'play', 'dig', 'teach', 'prove']) S.finishStage(b, byId.memory, x, day);
   const [ca, cb] = [structuredClone(a), structuredClone(b)];
   for (const [x, y] of [[a, b], [b, a]]) {
@@ -56,6 +56,7 @@ test('two devices: nothing learned on either one is lost, in both directions, an
       for (const k of Object.keys(s.lab.solved)) assert.ok(m.lab.solved[k]); assert.ok(m.rating.n >= s.rating.n && m.rating.peak >= s.rating.peak); assert.ok(R.total(m.rating, day + 9) >= R.total(s.rating, day + 9), 'the rating is lower than on one of the devices');
     }
     assert.ok(m.lessons.memory.doneAt, 'a lesson that was half done on each device is not complete'); assert.deepEqual(m.friends.map(f => [f.name, f.r]).sort(), [['Ann', 90], ['Bo', 30]]); assert.deepEqual(m.me, { id: 'aaa', name: 'Kim' }, 'both devices must be the same person for others');
+    assert.deepEqual([m.units.circuits.best, m.units.circuits.sets, m.units.circuits.setDay], [7, 2, day + 4], 'the problem sets of a unit'); assert.deepEqual(m.units.matter, { best: 9, passed: true, at: '2026-02-01' });
     assert.equal(m.ideas.length, 2); assert.equal(m.ideas.find(i => i.id === 'i1').result, 'long result'); assert.ok(S.isState(m)); assert.deepEqual(S.upgrade(m, lessons), m);
     assert.deepEqual(S.merge(m, y, lessons, day + 9), m, 'a second time changes something'); assert.deepEqual(S.merge(m, x, lessons, day + 9), m); assert.deepEqual(S.merge(m, m, lessons, day + 9), m);
   }

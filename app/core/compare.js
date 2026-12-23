@@ -21,10 +21,10 @@ export function cardOf(s, day, who, lessons) {
   const topics = {}, subjects = {}; for (const l of lessons) { const p = pointsOf(s.rating.topics[l.id], day); if (p) { topics[l.id] = p; subjects[l.track] = (subjects[l.track] || 0) + p; } }
   const r = Object.values(subjects).reduce((a, x) => a + x, 0), ids = Object.keys(topics); return { id: who.id, name: cleanName(who.name), day, r, later: LATER.map(d => r ? Math.round(total(s.rating, day + d, ids) / r * 100) : 100), subjects, topics };
 }
-export const writeCard = c => seal(['LA4', say(c.name), c.id, num(c.day), c.later.map(p => num(p, 2)).join(''), pack(c.subjects, 3), pack(c.topics, 2)]);
+export const writeCard = c => seal(['LA5', say(c.name), c.id, num(c.day), c.later.map(p => num(p, 2)).join(''), pack(c.subjects, 3), pack(c.topics, 2)]);
 // ids and tracks: the lessons and subjects of this version of the app. What it does not know still counts for the sum.
 export function readCard(text, ids, tracks) {
-  const p = unseal(text, 'LA4', 6); if (!p) return /\bLA\d+\.[^\s.]+\.[^\s.]+\./.test(text) ? 'version' : null; if (p === 'broken') return p;
+  const p = unseal(text, 'LA5', 6); if (!p) return /\bLA\d+\.[^\s.]+\.[^\s.]+\./.test(text) ? 'version' : null; if (p === 'broken') return p;
   const [name, id, day, later, subjects, topics] = p, sums = unpack(subjects, 3), known = (list, all, most = Infinity) => { const names = Object.fromEntries(all.map(x => [tag(x), x])); return Object.fromEntries(list.filter(x => names[x[0]]).map(([t, n]) => [names[t], Math.min(most, n)])); };
   return { id, name: hear(name) || 'Somebody', day: back(day), r: sums.reduce((a, x) => a + x[1], 0), later: (later.match(/../g) || []).map(back), subjects: known(sums, tracks), topics: known(unpack(topics, 2), ids, 100) };
 }

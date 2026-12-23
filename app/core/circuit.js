@@ -36,7 +36,7 @@ export class Circuit {
     this.v = x; this.t += dt;
     for (const e of parts) {
       const u = e.a === undefined ? 0 : x[e.a] - x[e.b];
-      if (e.k === 'R') e.i = u / e.r; else if (e.k === 'V') e.i = (u - e.e) / e.r; else if (e.k === 'C') { e.i = !dt ? 0 : this.smooth ? 2 * e.c * (u - e.u) / dt - e.i : e.c * (u - e.u) / dt; e.u = u; } else if (e.k === 'L') { const k = dt / e.l / (this.smooth ? 2 : 1); e.i = !dt ? u / e.r : (this.smooth ? e.i * (1 - e.r * k) + k * ((e.u || 0) + u) : e.i + k * u) / (1 + e.r * k); e.u = u; }
+      if (e.k === 'R') e.i = u / e.r; else if (e.k === 'V') e.i = (u - e.e) / e.r; else if (e.k === 'C') { e.i = !dt ? 0 : this.smooth ? 2 * e.c * (u - e.u) / dt - e.i : e.c * (u - e.u) / dt; e.u = u; } else if (e.k === 'K') e.i = ((e.high ? e.hi : e.lo) - x[e.o]) / OUT; else if (e.k === 'L') { const k = dt / e.l / (this.smooth ? 2 : 1); e.i = !dt ? u / e.r : (this.smooth ? e.i * (1 - e.r * k) + k * ((e.u || 0) + u) : e.i + k * u) / (1 + e.r * k); e.u = u; }
       else if (e.k === 'D') e.i = e.is * (Math.exp(Math.min(700, u / e.nv)) - 1) - (e.ph || 0);
       else if (e.k === 'M') { const turned = x[e.d] < x[e.s], s = turned ? e.d : e.s, o = x[e.g] - x[s] - e.vt, w = Math.abs(x[e.d] - x[e.s]), i = o <= 0 ? 0 : (w < o ? e.kp * (o * w - w * w / 2) : e.kp / 2 * o * o) * (1 + 0.01 * w); e.i = turned ? -i : i; }
     }
@@ -53,6 +53,15 @@ export class Circuit {
     }
     for (let r = n - 1; r > 0; r--) { let v = b[r]; for (let k = r + 1; k < n; k++) v -= A[r * n + k] * x[k]; x[r] = v / (A[r * n + r] || 1e-30); } return x;
   }
+}
+// One frequency at a time, without waiting: how large the wave between a and b is when the source sends one of 1 volt. Exact for resistors, capacitors, coils and sources.
+// Every voltage has two parts, in step with the source and a quarter of a wave behind it. So there are twice as many unknowns.
+export function response(c, source, f, a, b) {
+  const n = c.n, N = 2 * n, w = 2 * Math.PI * f, A = Array.from({ length: N }, () => new Float64Array(N + 1)), put = (p, q, g, s) => { for (const [i, j, k] of [[p, p, 1], [q, q, 1], [p, q, -1], [q, p, -1]]) { A[i][j] += k * g; A[i + n][j + n] += k * g; A[i][j + n] -= k * s; A[i + n][j] += k * s; } };
+  for (const e of c.parts) if (e.k === 'R') put(e.a, e.b, 1 / e.r, 0); else if (e.k === 'C') put(e.a, e.b, 0, w * e.c); else if (e.k === 'L') { const z = e.r * e.r + w * w * e.l * e.l; put(e.a, e.b, e.r / z, -w * e.l / z); } else if (e.k === 'V') { put(e.a, e.b, 1 / e.r, 0); if (e === source) { A[e.a][N] += 1 / e.r; A[e.b][N] -= 1 / e.r; } }
+  for (let i = 0; i < N; i++) if (i % n === 0) { A[i].fill(0); A[i][i] = 1; } else A[i][i] += LEAK;
+  for (let k = 0; k < N; k++) { let p = k; for (let r = k + 1; r < N; r++) if (Math.abs(A[r][k]) > Math.abs(A[p][k])) p = r; [A[k], A[p]] = [A[p], A[k]]; const d = A[k][k] || 1e-30; for (let r = 0; r < N; r++) { const m = r === k ? 0 : A[r][k] / d; if (m) for (let j = k; j <= N; j++) A[r][j] -= m * A[k][j]; } }
+  const x = i => A[i][N] / (A[i][i] || 1e-30); return Math.hypot(x(a) - x(b), x(a + n) - x(b + n));
 }
 // The current of a diode that lets through i amps at v volts.
 export const diode = (v, i, nv) => ({ nv, is: i / (Math.exp(v / nv) - 1) });

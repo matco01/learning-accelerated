@@ -1,7 +1,9 @@
 // The saved state: its shape, its conversion from older versions, and what counts as learned.
-import { blankRating, rate, total, todayOf } from './rating.js';
+import { blankRating, rate, total, knownOf, tested, stay, lasts, KINDS } from './rating.js';
 import { dayNumber, INTERVALS } from './review.js';
 import { mergeShop } from './shops.js';
+import { mergeDesign } from './designs.js';
+import { mergeHelp } from './help.js';
 import * as M from './moments.js';
 export const STAGES = [
   { id: 'guess', name: 'Guess', about: 'Commit to an answer first' },
@@ -15,8 +17,8 @@ export const STAGES = [
 export const NEEDED = ['guess', 'discover', 'play', 'dig', 'teach', 'prove'];
 // Who can answer this many of 100 questions about a topic today has learned it, on whatever way.
 export const PROVEN = 40;
-export const blank = () => ({ version: 4, lessons: {}, cards: {}, ideas: [], questions: [], lab: { solved: {}, circuits: {}, sims: {} }, drills: {}, units: {}, log: {}, stars: {}, settings: {}, rating: blankRating(), asked: {}, climb: { best: 0, runs: 0 }, shops: {}, friends: [], me: {} });
-export const isState = x => !!x && typeof x === 'object' && [1, 2, 3, 4].includes(x.version) && !!x.lessons && typeof x.lessons === 'object' && !!x.cards && Array.isArray(x.ideas) && Array.isArray(x.questions);
+export const blank = () => ({ version: 5, lessons: {}, cards: {}, ideas: [], questions: [], lab: { solved: {}, circuits: {}, sims: {} }, drills: {}, units: {}, log: {}, stars: {}, settings: {}, rating: blankRating(), asked: {}, climb: { best: 0, runs: 0 }, shops: {}, friends: [], me: {}, help: {}, designs: {} });
+export const isState = x => !!x && typeof x === 'object' && [1, 2, 3, 4, 5].includes(x.version) && !!x.lessons && typeof x.lessons === 'object' && !!x.cards && Array.isArray(x.ideas) && Array.isArray(x.questions);
 export const key = b => `${b.kind}-${b.id}${b.levels ? '-' + b.levels[0] : ''}`;
 
 // Version 1 had other steps and typed answers. Version 2 had another rating. Everything is kept, and finished steps stay finished.
@@ -25,8 +27,8 @@ export function upgrade(old, lessons, poolOf = () => []) {
   const b = blank(), s = { ...b, ...structuredClone(old), lab: { ...b.lab, ...structuredClone(old.lab || {}) } };
   // Version 0.7 of the app had duels, a level test and questions from studies for one day. Nothing of what somebody learned is in these fields.
   delete s.duels; delete s.world; delete s.rating.level; for (const [id, T] of Object.entries(s.rating.topics || {})) { delete T.g; delete T.lv; if (!T.n) delete s.rating.topics[id]; }
-  s.friends = s.friends.filter(f => f.id && f.later); if (old.version === 4) return s;
-  s.version = 4; if (old.version === 3) return lasting(s); if (old.version === 2) return replay(s, lessons, poolOf);
+  s.friends = s.friends.filter(f => f.id && f.later); if (old.version === 5) return s;
+  s.version = 5; if (old.version >= 3) return reweigh(s, old.version); if (old.version === 2) return replay(s, lessons, poolOf);
   for (const l of lessons) {
     const r = s.lessons[l.id]; if (!r) continue;
     const done = b => !!r.builds?.[key(b)]?.done;
@@ -35,11 +37,14 @@ export function upgrade(old, lessons, poolOf = () => []) {
   }
   return replay(s, lessons, poolOf);
 }
-// Until version 3 the points said what somebody knew on that day. Now they say what will be left in a month. Ability and memory stay as they are,
-// and the past is put on the new scale, so that the line does not jump.
-function lasting(s) {
-  const R = s.rating = { ...blankRating(), ...s.rating, v: 4 }, day = R.days.at(-1)?.[0], all = Object.values(R.topics); for (const T of all) delete T.open;
-  const then = all.reduce((a, T) => a + todayOf(T, day), 0), k = then ? total(R, day) / then : 1, on = x => Math.round(x * k) || 0; if (then) R.was = then;
+// Until version 3 the points said what somebody knew on that day, and not what will be left in a month. Until version 4 the six kinds of thinking had these weights, and nothing was for open challenges.
+// Ability and memory stay as they are, and the past is put on the new scale, so that the line does not jump. R.was is the number the learner knew: the start page explains the change once.
+const WEIGHTS = { facts: 18, causes: 20, numbers: 14, apply: 20, errors: 14, build: 14 };
+function reweigh(s, from) {
+  const R = s.rating = { ...blankRating(), ...s.rating, v: 5 }, day = R.days.at(-1)?.[0], all = Object.values(R.topics); if (from === 3) for (const T of all) delete T.open;
+  const then = all.reduce((a, T) => a + Math.round(KINDS.reduce((x, k) => x + WEIGHTS[k] * tested(T, k), 0) * (from === 3 ? stay : lasts)(T, day)), 0), k = then ? total(R, day) / then : 1, on = x => Math.round(x * k) || 0; if (then) R.was ??= then;
+  // Cards of others were written with the old weights too. They stay until a new one comes, but are marked.
+  for (const f of s.friends) f.old = true;
   R.days = R.days.map(([d, v, n, won, lost]) => [d, on(v), n, on(won), on(lost)]); R.line = R.line.map(on); R.peak = on(R.peak); for (const r of Object.values(s.lessons)) delete r.was; return s;
 }
 // Until version 2 only a few questions counted. The save still knows most of what happened in the lessons, so all of it is rated now, in the order of the days.
@@ -68,7 +73,7 @@ export const nextStage = (s, id) => STAGES.findIndex(x => !s.lessons[id]?.done?.
 // Marks a stage as done. The lesson is learned when all the needed ones are, or when somebody proves enough without them.
 export function finishStage(s, l, stage, today, now = new Date()) {
   const r = record(s, l.id); r.done[stage] = true;
-  if (r.doneAt || !NEEDED.every(x => r.done[x]) && !(stage === 'prove' && todayOf(s.rating.topics[l.id], today) >= PROVEN)) return false;
+  if (r.doneAt || !NEEDED.every(x => r.done[x]) && !(stage === 'prove' && knownOf(s.rating.topics[l.id], today) >= PROVEN)) return false;
   r.doneAt = now.toISOString(); return true;
 }
 // Puts the progress of two devices together. Nothing that was learned on either of them is lost, and doing it twice changes nothing.
@@ -85,13 +90,15 @@ export function merge(a, b, lessons, today) {
   });
   out.cards = each(out.cards, other.cards, more(c => c.seen || 0)); out.drills = each(out.drills, other.drills, more(count)); out.asked = each(out.asked, other.asked, more(q => q[0] + q[2] / 1e6));
   out.ideas = list(out.ideas, other.ideas); out.questions = list(out.questions, other.questions); out.stars = each(a.stars, other.stars, Math.max);
-  out.units = each(a.units, other.units, (x, y) => ({ best: Math.max(x.best || 0, y.best || 0), passed: !!(x.passed || y.passed), at: early(x.at, y.at) }));
-  out.shops = each(a.shops, other.shops, mergeShop);
+  out.units = each(a.units, other.units, (x, y) => ({ best: Math.max(x.best || 0, y.best || 0), passed: !!(x.passed || y.passed), at: early(x.at, y.at), ...(x.sets || y.sets ? { sets: Math.max(x.sets || 0, y.sets || 0), setDay: Math.max(x.setDay || 0, y.setDay || 0) } : {}) }));
+  out.shops = each(a.shops, other.shops, mergeShop); out.designs = each(a.designs, other.designs, mergeDesign); out.help = each(a.help, other.help, mergeHelp);
   out.log = each(a.log, other.log, (x, y) => each(x, y, Math.max)); out.climb = { best: Math.max(a.climb.best, other.climb.best), runs: Math.max(a.climb.runs, other.climb.runs) };
   out.lab = { solved: { ...other.lab.solved, ...a.lab.solved }, circuits: { ...other.lab.circuits, ...a.lab.circuits }, sims: { ...other.lab.sims, ...a.lab.sims } };
   out.settings = { ...other.settings, ...a.settings }; const own = [...new Set([...(a.settings.problems || []), ...(other.settings.problems || [])])]; if (own.length) out.settings.problems = own;
   // Every topic comes from the device where more was answered about it.
   const R = a.rating, Q = other.rating; out.rating = { ...structuredClone(more(count)(R, Q)), peak: Math.max(R.peak, Q.peak), topics: each(R.topics, Q.topics, more(count)) };
+  // Open challenges from both devices count, whichever of them knows more about a topic.
+  for (const [id, T] of Object.entries(out.rating.topics)) { const o = each(R.topics[id]?.o, Q.topics[id]?.o, Math.max); if (Object.keys(o).length) T.o = o; }
   out.friends = [...a.friends, ...other.friends.filter(f => !a.friends.some(g => g.id === f.id))].map(f => { const g = other.friends.find(x => x.id === f.id); return g && g.day > f.day ? g : f; });
   // One person is the same person for others on all devices, so both devices have to choose the same number.
   const [first = {}, second = {}] = [a.me, other.me].sort((x, y) => (x.id || '~') < (y.id || '~') ? -1 : 1), name = first.name || second.name; out.me = { ...second, ...first, ...(name && { name }) };

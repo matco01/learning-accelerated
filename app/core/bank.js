@@ -1,6 +1,6 @@
 // The question maker. From the facts in app/content/bank-*.js it builds many kinds of questions for a lesson,
 // and picks the one that fits the learner best right now: not too easy, not asked lately, and mistakes come back.
-import { ability, proven, stay, SKILLS } from './rating.js';
+import { ability, tested, stay, SKILLS } from './rating.js';
 import { drills, LEVEL } from './drills.js';
 import { hard } from './hard.js';
 // Problems of a lesson: from the two files here, or from the file of the lesson itself.
@@ -56,7 +56,7 @@ export function templates(l, B, checks = [], names = {}, because = {}) {
 export const TARGET = 90;
 export function choose(list, s, day, { now = [], last = null, r = Math.random, aim = null } = {}) {
   const asked = s.asked || {}, R = s.rating, seen = {}, streak = Math.min(8, Math.max(0, (R.run || 0) - 2)) * 25;
-  const look = t => seen[t.lesson + t.skill] ||= (() => { const T = R.topics[t.lesson], x = ability(R, t.lesson, t.skill, day), left = T?.n ? stay(T, day) : 1; return { me: x.m - TARGET - (1 - left) * 200 + streak, need: 1.6 * (SKILLS[t.skill].max / 20) * (1 - (T?.n ? proven(T, t.skill) : 0)) + 4 * (1 - left) }; })();
+  const look = t => seen[t.lesson + t.skill] ||= (() => { const T = R.topics[t.lesson], x = ability(R, t.lesson, t.skill, day), left = T?.n ? stay(T, day) : 1; return { me: x.m - TARGET - (1 - left) * 200 + streak, need: 1.6 * (SKILLS[t.skill].max / 20) * (1 - (T?.n ? tested(T, t.skill) : 0)) + 4 * (1 - left) }; })();
   const cost = t => {
     const { me, need } = look(t), a = asked[t.id], calc = /\/(calc|match|sort)/.test(t.id), gap = a ? day - a[2] : null;
     // What was wrong on an earlier day comes back, also when it is easier or harder than what would fit now. But right after a mistake comes something that fits.

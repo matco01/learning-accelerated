@@ -33,7 +33,7 @@ One question drives everything: **what brings this person the most knowledge tha
 |---|---|
 | How much is known, in six kinds of thinking, and how sure that is | built |
 | How long it will last, and when it was last recalled | built |
-| How much help is needed right now (help level 0 to 4) | missing |
+| How much help is needed right now (help level 0 to 4) | built |
 | Which wrong idea is behind the mistakes | half: wrong answers are stored, but not what they mean |
 | Which steps of solving a problem fail: choosing the model, calculating, checking | missing |
 
@@ -68,9 +68,9 @@ One question drives everything: **what brings this person the most knowledge tha
 | 7. Elsewhere | Meets the same principle in another field | Makes knowledge usable for new things | |
 | 8. Prove | Answers without help, all kinds of thinking | Shows what is really there | |
 
-Today's seven stages already have steps 1, 3, 5, 6 and 8. Step 0, step 2 and step 7 are new, and step 4 is the same for everybody.
+Today's seven stages already have steps 1, 3, 5, 6 and 8. Step 0, step 2 and step 7 are new. Step 4 follows the learner since version 9.
 
-**Help levels** (our setting):
+**Help levels** (our setting, built in `app/core/help.js`):
 
 | Level | What the learner gets | Starts at |
 |---|---|---|
@@ -221,13 +221,12 @@ Before that, every change runs through the simulated learners in `tools/learners
 
 ## 4. What is missing in the app
 
-The most useful first.
+Built in version 9: help levels (1), open challenges with the eight decisions and points for a good design (2), and mixed problem sets (3), these two for Circuits only.
+
+The most useful of the rest first.
 
 | | What | Loop |
 |---|---|---|
-| 1 | Help levels 0 to 4 that change with every answer. Today everybody gets the same three examples | 2 |
-| 2 | Open challenges with the eight decisions, and points for a good design | 5 |
-| 3 | Mixed problem sets on the level of the university course | 4 |
 | 4 | "How sure are you?" in every recall and test, not only before a lesson | 1 |
 | 5 | Using is recalling: a solved problem also refreshes the topics below it | 3 |
 | 6 | Feedback in three parts, and wrong answers that know which wrong idea they stand for | 1 |

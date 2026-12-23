@@ -1,6 +1,6 @@
 # Learn Accelerated
 
-A learning app for future inventors, on the PC and as an installable app on Android. Subjects so far: hardware down to transistors, software, and how AI works. Many more are planned. Read `docs/VISION.md` first: what the app is for, and the three big changes that come next. Read `docs/LEARNING.md` before changing how the app teaches. `docs/PLAN.md` describes the app as it is.
+A learning app for future inventors, on the PC and as an installable app on Android. Subjects so far: hardware down to transistors, software, and how AI works. Many more are planned. Read `docs/VISION.md` first: what the app is for, and the three big changes that are being built. Read `docs/LEARNING.md` before changing how the app teaches. `docs/PLAN.md` describes the app as it is.
 
 ## How we work
 
@@ -13,12 +13,12 @@ One Claude Code session works at a time. When one account runs out of usage, the
 ## Commands
 
 - `npm start` or `Start Learning.cmd`: start the server on 127.0.0.1:4317 and open the window
-- `npm test`: logic, lessons, maps, saved state and the phone build, about 1 second
+- `npm test`: logic, lessons, maps, saved state and the phone build, about 6 seconds, most of it for the challenge that simulates a whole night
 - `npm run build`: makes the phone version in `dist/`, which is not in git
 - `node tools/icons.mjs`: draws the phone icons again after a change of `app/icon.svg`
 - `node tools/learners.mjs`: simulated learners, about 2 seconds. Compares what they really know with their rating. Run it before and after every change of `rating.js`, `coach.js` or `choose` in `bank.js`
 - `npm run test:browser`: the whole app in hidden Edge windows with throwaway data, about 40 seconds. Options, set as environment variables:
-  - `PART=pages`, `games`, `lessons`, `practice`, `shops`, `flow`, `phone` or `films` runs one part. Parts can run at the same time, but too many at once make a game time out: repeat a failure alone before you believe it. `ONLY=robot` runs one game, `ONLY=coils,filters` everything about these lessons in one browser: film, sheet, both ways through the lesson, games.
+  - `PART=pages`, `games`, `lessons`, `practice` (also the problem sets), `shops` (also the open challenges), `flow`, `phone` or `films` runs one part. Parts can run at the same time, but too many at once make a game time out: repeat a failure alone before you believe it. `ONLY=robot` runs one game, `ONLY=coils,filters` everything about these lessons in one browser: film, sheet, both ways through the lesson, games.
   - `SHOTS=<existing folder>` saves pictures and one sheet per film. Look at them after changing a film, a game or the style: the test finds overlapping and cut-off text, but not a drawing that is wrong.
   - The hidden Edge reuses the folders `learn-test-edge-*` in the temp folder of Windows, about 30 MB each. Do not go back to a new one for each run: that filled the user's disk.
 
@@ -34,6 +34,8 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `app/app.webmanifest`, `app/icons/`, `app/fonts/` | Name, icons and shortcuts of the installed app, and the two fonts for devices without the ones from Windows |
 | `app/content/lessons/` | **New lessons: one file each**, with text, film, tasks, facts, problems, worked examples, icon and sources. `index.js` lists them |
 | `app/content/workshops/` | What is built at the end of a unit, step by step. The top of `index.js` explains each kind of step |
+| `app/content/problems/` | The problem set of a unit: problems that need several lessons at once, one file per unit |
+| `app/content/challenges/` | **Open challenges**: a goal and limits, no steps. One file each. The top of `index.js` explains every field, `kit.js` has prices and value lists |
 | `app/content/` | The older lessons, spread over several files. `index.js` lists the subjects (`tracks`), units, the order, and `needs`: what builds on what, which makes the tree of each map |
 | `app/content/play.js` | What makes a lesson playable: guess, wrong answers, cause chain, principle, predictions. The top of the file explains each field |
 | `app/content/checks.js` | Tasks by lesson id, one per study section in the same order: `pick, num, order, match, sort` |
@@ -47,12 +49,14 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `app/core/` | Logic without interface. `state.js`: saved state, what counts as learned, and `merge` for the progress of two devices. `tree.js`: where everything goes on a map. `drills.js` and `hard.js`: fresh problems with a difficulty. `bank.js`: makes about 74 kinds of questions per lesson and picks the next one. `games.js`: game rules and levels. Also gates, tiny computer, AI maths, code missions |
 | `app/core/rating.js` | The rating: 100 points per topic for what will be left in a month, six kinds of thinking, forgetting, the margin, titles. The top of the file explains how it works |
 | `app/core/coach.js` | What to do next: which topics to recall when, gaps, open mistakes, strengths and weaknesses, and how many points something brings |
+| `app/core/help.js` | How much help somebody gets with a problem, 0 to 4 for each topic, and when it changes |
+| `app/core/designs.js` | Open challenges: rounds with own numbers, judging a design, when a challenge comes back, and which decisions are asked |
 | `app/core/moments.js` | What counts in a lesson besides the questions from the pool: guesses, film questions, games, calculations, with the difficulty of each |
 | `app/core/compare.js` | Cards for other people who have the app: write, read, let their numbers fade, and rank them |
-| `app/core/circuit.js`, `app/core/board.js` | The circuit simulator, and the circuit board on top of it: parts, and every level with its checks and one solution |
+| `app/core/circuit.js`, `app/core/board.js` | The circuit simulator (`response` measures a circuit at one frequency, exactly and at once), and the circuit board on top of it: parts, and every level with its checks and one solution |
 | `app/core/physics.js`, `app/core/shops.js` | Rules of the games about crystals, motors and voltage; progress in the workshops |
 | `app/symbols.js` | Circuit symbols and moving current, for films and the board |
-| `app/keypad.js`, `app/work.js` | Typing numbers with a finger; worked examples: watch one, do one step by step, do one alone |
+| `app/keypad.js`, `app/work.js` | Typing numbers with a finger; problems with as much help as the learner needs, for the lessons and the problem sets |
 | `app/ideaform.js` | One sentence, the worry about it, and its test: for the Invent stage and the workshops |
 | `app/sims/` | Games. Each is `name(root, ctx)`, calls `ctx.done(best, tip)` when solved (`best` is false when a better solution exists), and may return a cleanup function. `kit.js` has levels and shared parts, `index.js` registers them |
 | `app/lesson.js` | The seven stages and the end of a lesson |
@@ -61,7 +65,7 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `app/deck.js`, `app/cards.js` | One card at a time with the bar at the bottom, and the kinds of cards. `ask` shows a rated question from the pool |
 | `app/mission.js`, `app/code.js` | Prediction, game and stars; the code editor |
 | `app/film.js`, `app/draw.js` | Film player, drawing tools (`pen`), shared drawings |
-| `app/pages/` | Start page (`home.js`), the map of a subject (`map.js`), a workshop (`workshop.js`), practice with the climb and checkpoints, arcade, forge, library (`notes.js`), the rating (`progress.js`), comparing (`compare.js`), university courses (`schools.js`), settings |
+| `app/pages/` | Start page (`home.js`), the map of a subject (`map.js`), a workshop (`workshop.js`), an open challenge (`challenge.js`), practice with the climb, the problem sets and checkpoints, arcade, forge, library (`notes.js`), the rating (`progress.js`), comparing (`compare.js`), university courses (`schools.js`), settings |
 | `app/subjects.js` | What the start page, the maps and the rating share: `moves`, the list of what is worth doing now, subject cards and tabs, the panel of a lesson |
 | `app/main.js`, `app/store.js` | Addresses and navigation; progress in memory and saving |
 | `app/storage.js` | Where progress is kept: through `server.js` on the PC, in the browser's storage in the published app. `HOSTED` says which one it is |
@@ -75,6 +79,8 @@ There are no packages to install. Keep it that way unless there is a strong reas
 - Before writing a unit, read the lectures **and the problem sets** of its course, and build the unit backwards from the problems a student has to solve. Write every problem and text new: material of MIT OpenCourseWare may not be used commercially.
 - A new lesson is one file in `app/content/lessons/`. Copy the structure of `coils.js`. It covers **one** idea in four ways: why, how much, where it breaks, and build. `test/content.test.js` checks that it is complete.
 - Every new lesson has worked examples (`work`), a game on its own mechanism, and `more` with the sources of its facts.
+- Every unit has a problem set: at least one problem for each lesson, each with four steps or more and ideas from two lessons or more. `test/challenges.test.js` calculates every result in a second way, so a new problem needs an entry there.
+- Every unit has at least one open challenge: a goal, 3 to 5 limits, more than one way that works, and a best design we know. The test tries the best design with the numbers of many rounds. Look for a cheaper one with a search before you call it the best.
 - Every unit ends with a workshop: 30 to 60 minutes, nothing to choose from, checked by the app, with three hints per step. `test/workshops.test.js` tries every decision a learner can make.
 - Text markup: `**bold**`, `[[code]]`, blank line for a new paragraph, `- ` for lists.
 - Check facts and numbers against a source. Say so when something is uncertain or disputed.
@@ -112,9 +118,9 @@ The map, start page, tabs, rating, practice and library follow by themselves. Th
 
 - Never commit `data/` or `private/`.
 - Progress on the PC and on the phone are separate. They are put together with a file in the settings. `merge` must lose nothing and change nothing the second time: a new field in the saved state needs a line there, and in its test.
-- If the format of the saved state changes, raise `version` (now 4) and convert old saves in `app/core/state.js`. Never drop progress. A new field that may be missing in old saves only needs a default in `blank()`.
+- If the format of the saved state changes, raise `version` (now 5) and convert old saves in `app/core/state.js`. Never drop progress. A new field that may be missing in old saves only needs a default in `blank()`.
 - `asked` in the saved state refers to question ids such as `atoms/case2`, made from the position in the bank file. So add new facts at the end of a list.
-- A card holds three letters for each lesson id. If its format changes, use a new mark instead of `LA4`, so that older ones are recognised. `LA1` to `LA3` were earlier formats.
+- A card holds three letters for each lesson id. If its format changes, use a new mark instead of `LA5`, so that older ones are recognised. `LA1` to `LA4` were earlier formats.
 - `me` in the saved state is who somebody is for others: a random `id` and a name. Two devices of one person keep the same `id` after `merge`.
 - The rating is stored as ability, uncertainty and memory per topic, not as points. So a better formula also corrects the points of the past. If that changes the number a learner knows, tell them once on the start page, like `rating.was` does.
 

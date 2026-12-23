@@ -5,7 +5,7 @@ import { shopById } from './content/workshops/index.js';
 import { icon } from './icons.js';
 import { sfx, sparks, soundsOn, setSounds } from './fx.js';
 import { state, rec, save, complete, addQuestion, key, today, answer } from './store.js';
-import { SKILLS, KINDS, proven, titleOf } from './core/rating.js';
+import { SKILLS, KINDS, tested, asked, knownOf, MONTH, titleOf } from './core/rating.js';
 import { recallWorth } from './core/coach.js';
 import { deeper, courseName, lectureName } from './content/schools.js';
 import { choose } from './core/bank.js';
@@ -15,13 +15,13 @@ import { LABELS, lessons, unitById } from './content/index.js';
 import { deck, brief } from './deck.js';
 import { taskCard, sceneCard, photoCard, options, explainCard, ask, honest } from './cards.js';
 import { missionCard } from './mission.js';
-import { workCards } from './work.js';
+import { workRun } from './work.js';
 import { preview } from './film.js';
 import { films } from './films.js';
 import checks from './content/checks.js';
 import { bank, poolOf } from './content/bank.js';
 import { sheet, coverButton, peek } from './sheet.js';
-import { chip, moved, points, bar, dial, turn, topicOf, pointsIn, nowIn, rating, nextLine, count, num, kindList } from './rank.js';
+import { chip, moved, points, bar, dial, turn, topicOf, pointsIn, knownIn, rating, nextLine, count, num, kindList } from './rank.js';
 import { photos } from './content/media.js';
 
 // Counts something for the rating and gives back what the footer shows: the points.
@@ -52,8 +52,8 @@ function discover(l, r) {
   list.push(api => { const again = [...miss]; api.add(...again.map(second), revealCard(l, r)); if (!again.length) { queueMicrotask(api.next); return h('div'); } api.ok('Try again'); return h('div', { class: 'qcard center' }, h('span', { class: 'badge' }, icon('replay')), h('h1', { class: 'ask' }, again.length === 1 ? 'One more look at the one you missed' : `One more look at the ${again.length} you missed`), h('p', { class: 'soft' }, 'Getting it right the second time is what makes it stick.')); });
   return list;
 }
-// First the numbers by hand, then the games. Whoever comes back gets one problem alone instead of the whole way there.
-const play = (l, r) => [...workCards(l, r.done.play), ...l.builds.map(b => missionCard(l, b))];
+// First the numbers by hand, then the games. Whoever comes back gets one problem instead of the whole way there.
+const play = (l, r) => [...workRun(l, r.done.play ? { most: 1, first: Math.floor(Math.random() * 9) } : {}), ...l.builds.map(b => missionCard(l, b))];
 const depth = (n, all) => h('div', { class: 'depth', 'aria-label': `Level ${n + 1} of ${all}` }, Array.from({ length: all }, (_, i) => h('i', { class: i < n ? 'past' : i === n ? 'now' : '' })));
 function dig(l, r) {
   const n = l.whys.length;
@@ -103,7 +103,7 @@ function invent(l, r) {
 const PROVE = 6, SKIP = 10, MORE = 3, skipping = r => !r.doneAt && !['discover', 'play', 'dig', 'teach'].some(x => r.done[x]);
 function prove(l, r) {
   const quick = skipping(r), n = quick ? SKIP : PROVE, pool = poolOf(l), T = topicOf(l.id), now = []; let last = null, extra = 0;
-  const kinds = shuffle(KINDS.filter(k => k !== 'build')).sort((a, b) => T ? proven(T, a) - proven(T, b) : 0);
+  const kinds = shuffle(KINDS.filter(k => k !== 'build')).sort((a, b) => T ? tested(T, a) - tested(T, b) : 0);
   const card = (skill, again) => ask(() => { const t = choose(skill ? pool.filter(t => t.skill === skill) : pool, state, today(), { now, last }); now.push(t.id); last = t; return t; }, { eyebrow: t => SKILLS[t.skill].name + (again ? ', once more' : ''), after: (good, t, m, api) => { if (!good && extra < MORE) { extra++; api.add(card(t.skill, true)); } } });
   const intro = api => { api.ok('Start'); return h('div', { class: 'qcard center proveintro' }, dial(l.id, { size: 108 }), h('h1', { class: 'ask' }, quick ? 'You know this already? Prove it.' : 'Now without help'), h('p', { class: 'soft' }, quick ? `${n} questions. If you know ${PROVEN} of 100 questions about it, the lesson counts as learned and you save the rest.` : `${n} questions that fit you. A right answer makes the next one harder and brings more.`), h('p', { class: 'soft' }, 'Not sure at all? "I don\'t know" costs less than a wrong answer.')); };
   return [intro, ...Array.from({ length: n }, (_, i) => card(kinds[i]))];
@@ -112,14 +112,14 @@ export const ideaCard = l => h('div', { class: `principle ${l.track}` }, h('span
 
 // The end: what you can show now, what is still missing, the principle you take with you, and the whole lesson on one sheet.
 function ending(l, r) {
-  const i = lessons.indexOf(l), next = lessons[i + 1], open = STAGES.filter(s => !r.done[s.id] && s.id !== 'invent'), last = !next || next.unit !== l.unit, T = topicOf(l.id), now = pointsIn(l.id), know = nowIn(l.id), was = Math.min(100, r.was ?? 0), change = now - was, all = rating(), t = titleOf(all), learned = !!r.doneAt, quick = learned && open.length > 1;
+  const i = lessons.indexOf(l), next = lessons[i + 1], open = STAGES.filter(s => !r.done[s.id] && s.id !== 'invent'), last = !next || next.unit !== l.unit, T = topicOf(l.id), now = pointsIn(l.id), know = knownIn(l.id), was = Math.min(100, r.was ?? 0), change = now - was, all = rating(), t = titleOf(all), learned = !!r.doneAt, quick = learned && open.length > 1;
   r.was = now; save();
   const link = (text, href, cls = '') => h('a', { class: 'btn ' + cls, href }, text), card = ideaCard(l), page = sheet(l), knob = dial(l.id, { size: 132, from: was }), big = h('b', {}, num(all - change)); setTimeout(() => { sfx('win'); sparks(knob, 60); turn(knob, now); count(big, all - change, all, 900); }, 350);
-  const gap = KINDS.filter(k => k !== 'build').map(k => ({ k, miss: SKILLS[k].max * (1 - (T ? proven(T, k) : 0)) })).sort((a, b) => b.miss - a.miss)[0], back = T ? Math.round(recallWorth(T, today() + 1)) : 0, far = learned ? deeper(l.id, 2) : [];
+  const gap = KINDS.filter(k => k !== 'build').map(k => ({ k, miss: asked(k) * (1 - (T ? tested(T, k) : 0)) })).sort((a, b) => b.miss - a.miss)[0], back = T ? Math.round(recallWorth(T, today() + 1)) : 0, far = learned ? deeper(l.id, 2) : [];
   const shop = last && !state.shops[l.unit]?.doneAt && shopById[l.unit], on = main => shop ? link(`Workshop: ${shop.name}`, '#/workshop/' + l.unit, main ? 'primary main' : '') : last ? link(`Checkpoint: ${unitById[l.unit].name}`, '#/checkpoint/' + l.unit, main ? 'primary main' : '') : link(`Next: ${next.short}`, `#/lesson/${next.id}/1`, main ? 'primary main' : '');
   const say = !learned && !open.some(s => s.id === 'prove') && open.length > 1 ? 'Not proven yet. The lesson fills the gaps.' : !learned ? 'Good work. Some parts are still open.' : quick ? 'Proven. This lesson counts as learned.' : know >= 70 ? 'You really know this' : know >= 40 ? 'You can explain this now' : 'A first step. This topic needs another round.';
   return h('div', { class: 'ending' }, h('div', { class: 'endcard' },
-    h('div', { class: 'outcome' }, h('div', { class: 'outtop' }, knob, h('div', {}, h('p', { class: 'eyebrow' }, l.short), h('h1', { class: 'ask' }, say), h('p', { class: 'soft' }, know ? `Of 100 questions about it, from easy to hard, you would know about ${know} today, and ${now} in a month if you never came back.` : 'Nothing is proven yet. Look at the sheet below and try again.'))),
+    h('div', { class: 'outcome' }, h('div', { class: 'outtop' }, knob, h('div', {}, h('p', { class: 'eyebrow' }, l.short), h('h1', { class: 'ask' }, say), h('p', { class: 'soft' }, know ? `Of 100 questions about it, from easy to hard, you would know about ${know} today, and ${knownOf(T, today(), MONTH)} in a month if you never came back.` : 'Nothing is proven yet. Look at the sheet below and try again.'))),
       kindList(l.id, learned ? gap.k : null),
       h('div', { class: 'outrate' }, h('span', {}, 'Your rating'), big, change ? h('span', { class: 'points ' + (change > 0 ? 'up' : 'down') }, (change > 0 ? '+' : '−') + Math.abs(change)) : null, h('span', { class: 'soft' }, t.name), bar(t.part), h('span', { class: 'soft' }, nextLine(t)))),
     learned ? h('div', { class: 'after' }, h('div', {}, h('b', {}, `Most is missing at "${SKILLS[gap.k].name}"`), h('p', { class: 'soft' }, SKILLS[gap.k].about), link('Ten questions on that', `#/practice/${l.id}/${gap.k}`, 'small')), back > 1 ? h('div', {}, h('b', {}, `Tomorrow it brings +${back} more`), h('p', { class: 'soft' }, 'Two minutes of recall after one night, and it lasts much longer. The app reminds you.')) : null,

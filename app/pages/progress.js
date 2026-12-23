@@ -1,15 +1,16 @@
 // The rating: one number, where it comes from, and what brings it up. Four short pages.
 import { h, fill } from '../ui.js';
 import { icon } from '../icons.js';
-import { state, today, key } from '../store.js';
+import { state, today } from '../store.js';
 import { tracks, unitsOf, lessons, lessonsOf, byId } from '../content/index.js';
 import { poolOf } from '../content/bank.js';
 import { research } from '../content/studies.js';
-import { SKILLS, KINDS, TITLES, titleOf, bySkill, proven, lasts, since, started, todayOf } from '../core/rating.js';
+import { SKILLS, KINDS, TITLES, titleOf, bySkill, proven, asked, lasts, since, started, todayOf } from '../core/rating.js';
 import { dueDay, learning, profile } from '../core/coach.js';
 import { lineChart } from '../chart.js';
 import { rating, num, signed, bar, dial, lights, nextLine, topicOf, off } from '../rank.js';
-import { moves, moveRow, isDone, known, partTabs } from '../subjects.js';
+import { moves, moveRow, isDone, known, partTabs, buildHref, trainBuild } from '../subjects.js';
+import { challengesFor } from '../content/challenges/index.js';
 const dateOf = d => new Date(d * 864e5).toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 // The number and its history.
@@ -30,7 +31,7 @@ function hero() {
 // Every topic by every kind of thinking. The darker a cell, the more is proven. A tap trains exactly that. A unit nobody has started yet is one line.
 function matrix(track) {
   const day = today(), units = unitsOf(track), on = u => u.ids.some(id => started(topicOf(id))), some = units.some(on);
-  const cell = (l, k) => { const T = topicOf(l.id), n = T?.k[k]?.[2] || 0, p = started(T) ? Math.round(proven(T, k) * lasts(T, day) * 100) : 0, game = l.builds[0], href = k === 'build' ? (game ? '#/arcade/' + key(game) : '#/arcade') : T?.n ? `#/practice/${l.id}/${k}` : `#/lesson/${l.id}/1`, say = `${l.short}, ${SKILLS[k].name}: ${n ? `${p} of 100` : 'not shown yet'}`; return h('a', { class: 'cellbox' + (n ? '' : ' none'), href, style: `--v:${p}%`, 'aria-label': say, title: say }, n ? p : ''); };
+  const cell = (l, k) => { const T = topicOf(l.id), n = T?.k[k]?.[2] || 0, p = started(T) ? Math.round(proven(T, k) * lasts(T, day) * 100) : 0, href = k === 'build' ? buildHref(l) : T?.n ? `#/practice/${l.id}/${k}` : `#/lesson/${l.id}/1`, say = `${l.short}, ${SKILLS[k].name}: ${n ? `${p} of 100` : 'not shown yet'}`; return h('a', { class: 'cellbox' + (n ? '' : ' none'), href, style: `--v:${p}%`, 'aria-label': say, title: say }, n ? p : ''); };
   return h('div', { class: `matrix ${track}` }, some ? h('div', { class: 'matrow mathead', 'aria-hidden': 'true' }, h('span'), KINDS.map(k => h('span', {}, SKILLS[k].short)), h('span', {}, 'Points')) : null,
     units.map(u => !on(u) ? h('a', { class: 'matunit off', href: `#/map/${track}/${u.ids[0]}` }, h('b', {}, u.name), h('span', {}, `${u.ids.length} topics, ${num(u.ids.length * 100)} points to win`)) : [h('div', { class: 'matunit' }, h('b', {}, u.name), h('span', {}, `${num(rating(u.ids))} of ${num(u.ids.length * 100)}`)), u.ids.map(id => { const l = byId[id]; return h('div', { class: 'matrow' + (started(topicOf(id)) ? '' : ' untouched') }, h('a', { class: 'matname', href: `#/map/${track}/${id}` }, h('b', {}, l.short), lights(id)), KINDS.map(k => cell(l, k)), dial(id, { size: 40 })); })]),
     some ? h('p', { class: 'soft matlegend' }, h('i', { 'aria-hidden': 'true' }), 'from 0 to 100. An empty field was not shown yet. The pale part of a circle is known today, but would fade within a month. The three lights say how long a topic stays: days, weeks, months.') : null);
@@ -42,11 +43,13 @@ function topics() {
   return h('section', {}, h('h2', {}, 'Where your points come from'), tabs, place);
 }
 function kinds() {
-  const day = today(), all = KINDS.map(k => { const [a, n] = bySkill(state.rating, k, day), p = n ? Math.round(a / n * 100) : 0; return { k, p, open: SKILLS[k].max * (100 - p) }; }), { low, top } = profile(state), sure = state.rating.n >= 60;
+  // Some points for building need an open challenge, and not every topic has one yet. Only what can be won counts as open.
+  const day = today(), seen = lessons.filter(l => topicOf(l.id)?.n), share = seen.filter(l => challengesFor(l.id).length).length / Math.max(1, seen.length);
+  const all = KINDS.map(k => { const [a, n] = bySkill(state.rating, k, day), part = n ? a / n : 0, s = SKILLS[k]; return { k, p: Math.round(part * 100), open: asked(k) + (s.own || 0) * share - s.max * part }; }), { low, top } = profile(state), sure = state.rating.n >= 60;
   // There is always one kind to work on: the one that is clearly weak, or else the one with the most points left.
   const aim = low?.k || (sure ? [...all].sort((a, b) => b.open - a.open)[0].k : null), say = [top && `Your strength is "${SKILLS[top.k].name}".`, low ? `What holds you back: ${SKILLS[low.k].weak}.` : sure && `No kind is clearly weak. The most points are waiting in "${SKILLS[aim].name}".`].filter(Boolean).join(' ');
   return h('section', { class: 'skillbox' }, h('h2', {}, 'Six kinds of thinking'), h('p', { class: 'soft' }, say || 'After some more answers you will see here what is strong and what is weak.'),
-    h('ul', { class: 'skills' }, all.map(x => h('li', { class: x.k === aim ? 'low' : null }, h('span', { class: 'skillname' }, h('b', {}, SKILLS[x.k].name), SKILLS[x.k].about), h('span', { class: 'skillbar' }, bar(x.p / 100), h('span', {}, x.p)), h('a', { class: 'btn small' + (x.k === aim ? ' primary' : ''), href: x.k === 'build' ? '#/arcade' : '#/practice/' + x.k }, 'Train')))));
+    h('ul', { class: 'skills' }, all.map(x => h('li', { class: x.k === aim ? 'low' : null }, h('span', { class: 'skillname' }, h('b', {}, SKILLS[x.k].name), SKILLS[x.k].about), h('span', { class: 'skillbar' }, bar(x.p / 100), h('span', {}, x.p)), h('a', { class: 'btn small' + (x.k === aim ? ' primary' : ''), href: x.k === 'build' ? trainBuild() : '#/practice/' + x.k }, 'Train')))));
 }
 // How somebody learns, apart from what they know. These numbers are shares, not points.
 function habits() {
@@ -76,9 +79,11 @@ function truth() {
 function how() {
   const li = (name, text) => h('li', {}, h('b', {}, name + ' '), text), at = titleOf(rating()).level, m = off();
   return [h('section', { class: 'howrating' }, h('h2', {}, 'How the rating works'), h('ul', {},
-    li('One number.', 'Every topic is worth 100 points, and your rating is the sum of all of them. 60 points mean: of 100 questions about it, from easy to hard, you will still know about 60 in a month, even if you do not look at it again.'),
+    li('One number.', 'Every topic is worth 100 points, and your rating is the sum of all of them.'),
+    li('78 points for what you know and can use.', 'With half of them, 39, you will still get about half of all questions on the topic right in a month, from easy to hard, even if you do not look at it again.'),
+    li('22 points for what you create.', 'They only come from open challenges: a goal, limits, and your own design. Where a topic has no challenge yet, nobody can have more than 78.'),
     li('Why in a month?', 'Right after a lesson everybody knows a lot, and a week later much of it is gone. What stays is what you really have. So a recall brings points too, minute for minute about as many as a new lesson.'),
-    li('Everything counts.', 'Questions, films, games, calculations, why-chains, workshops. A hard question brings more than an easy one, and an answer without help more than one right after the explanation.'),
+    li('Everything counts.', 'Questions, films, games, calculations, why-chains, workshops, designs. A hard question brings more than an easy one, and an answer without help more than one right after the explanation.'),
     li('Only what you show.', 'A new topic starts at 0. Six kinds of thinking belong to each one, so ten easy facts do not make a high number.'),
     li('How exact is it?', m ? `Yours is most likely between ${num(Math.max(0, rating() - m))} and ${num(rating() + m)}. The more you answer, the closer it gets.` : 'The more you answer, the closer it gets.'),
     li('Where it is rough.', 'We set the difficulty of our own questions by hand when we wrote them. After few answers the number is careful, so it is more often too low than too high.'))),
