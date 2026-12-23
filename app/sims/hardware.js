@@ -1,5 +1,5 @@
 import { h, s, fill, slider, choices } from '../ui.js';
-import { screen, loop } from '../film.js';
+import { screen, loop, small } from '../film.js';
 import { cacheRun, chipPower } from '../core/machine.js';
 const row = (...k) => h('div', { class: 'simrow' }, ...k);
 const read = (label, value, cls = '') => h('div', { class: 'reading ' + cls }, h('span', {}, label), h('b', {}, value));
@@ -8,6 +8,7 @@ export function ohm(root, ctx) {
   let v = 5, r = 1000; const hit = {}, { cv, g } = screen('Circuit with a battery, a resistor and an LED', 800, 300), out = h('div', { class: 'readings' }), note = h('p', { class: 'simnote', role: 'status' });
   const amps = () => Math.max(0, (v - 2) / r * 1000), way = [[120, 230], [120, 60], [660, 60], [660, 230], [120, 230]], legs = way.slice(1).map((p, i) => Math.hypot(p[0] - way[i][0], p[1] - way[i][1])), all = legs.reduce((a, b) => a + b, 0);
   const at = d => { d = ((d % all) + all) % all; let i = 0; while (d > legs[i]) d -= legs[i++]; const k = d / legs[i]; return [way[i][0] + (way[i + 1][0] - way[i][0]) * k, way[i][1] + (way[i + 1][1] - way[i][1]) * k]; };
+  if (small()) g.grow = () => 1.5;
   let shift = 0; const stop = loop((t, dt) => {
     const mA = amps(), dead = mA > 30, glow = dead ? 0 : Math.min(1, mA / 20), heat = Math.min(1, Math.max(0, v - 2) * mA / 160); shift += dt * (dead ? 0 : Math.min(260, mA * 9)); g.clear();
     g.path(way, { line: 'line', lw: 12 }); if (!dead && mA > 0) for (let i = 0; i < 26; i++) { const [x, y] = at(i * all / 26 - shift); g.dot(x, y, 5.5, 'sig'); }

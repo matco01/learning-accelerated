@@ -1,6 +1,6 @@
 // The rating over time: one line, with a crosshair that shows each value.
 import { h, s, fill } from './ui.js';
-export function lineChart(points, { name, w = 760, H = 240 } = {}) { // points: [label, value]
+export function lineChart(points, { name, w = innerWidth < 760 ? 380 : 760, H = innerWidth < 760 ? 210 : 240 } = {}) { // points: [label, value]
   const vals = points.map(p => p[1]), lo = Math.floor((Math.min(...vals) - 20) / 100) * 100, hi = Math.max(lo + 200, Math.ceil((Math.max(...vals) + 20) / 100) * 100), stepY = hi - lo > 500 ? 200 : 100, L = 44, R = 58, T = 14, B = 28;
   const x = i => L + (points.length < 2 ? 0 : i / (points.length - 1) * (w - L - R)), y = v => T + (hi - v) / (hi - lo) * (H - T - B), ticks = []; for (let v = lo; v <= hi; v += stepY) ticks.push(v);
   const d = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(''), n = points.length - 1, hair = s('line', { class: 'hair', y1: T, y2: H - B, visibility: 'hidden' }), dot = s('circle', { class: 'dot', r: 5, visibility: 'hidden' }), tip = h('div', { class: 'tip', hidden: true });

@@ -2,21 +2,28 @@
 import { h, s, fill, btn, slider, shuffle, calm } from '../ui.js';
 import { icon } from '../icons.js';
 import { sfx } from '../fx.js';
-import { screen, loop } from '../film.js';
+import { screen, loop, small } from '../film.js';
 import { bohr, shellsOf } from '../draw.js';
 import { ELEMENTS, ATOM_LEVELS, isStable, ROBOT_LEVELS, readMap, blocks, runRobot, fitData, fitPoly, missOf } from '../core/games.js';
-import { levels, note, say, stepper } from './kit.js';
+import { levels, note, say, stepper, grab } from './kit.js';
 
 export const atomlab = (root, ctx) => levels(root, ctx, ATOM_LEVELS, (box, L, win) => {
-  let [p, n, e] = L.start, miss = 0, fly = []; const { cv, g } = screen('Your atom', 800, 360), msg = note('Add and remove particles, then check your atom.');
+  let [p, n, e] = L.start, miss = 0, fly = []; const tall = small(), { cv, g } = tall ? screen('Your atom', 520, 520) : screen('Your atom', 800, 360), msg = note('Add and remove particles, then check your atom.');
   const charge = () => p - e, sign = c => c === 0 ? 'neutral' : `charge ${c > 0 ? '+' : '−'}${Math.abs(c)}`;
   const stop = loop((t, dt) => {
-    g.clear(); const el = ELEMENTS[p], ok = isStable(p, n), x = 250, y = 180, shake = p && !ok ? Math.sin(t * 40) * 2.2 : 0;
-    if (p + n + e) bohr(g, x + shake, y, { p, n, e }, t, { size: p + n > 24 ? 7.5 : 9 }); else g.text(x, y, 'Empty. Add a proton.', { fill: 'soft' });
-    fly = fly.filter(f => (f.t += dt * 3.2) < 1); for (const f of fly) { const k = f.t * f.t; g.dot(560 + (x - 560) * k, 330 + (y - 330) * k - Math.sin(f.t * 3) * 40, 8, f.c); }
+    g.clear(); const el = ELEMENTS[p], ok = isStable(p, n), x = tall ? 260 : 250, y = tall ? 202 : 180, from = tall ? [260, 520] : [560, 330], shake = p && !ok ? Math.sin(t * 40) * 2.2 : 0;
+    if (p + n + e) bohr(g, x + shake, y, { p, n, e }, t, { size: p + n > 24 ? 7.5 : 9 }); else g.text(x, y, 'Empty. Add a proton.', { fill: 'soft', size: tall ? 26 : 18 });
+    fly = fly.filter(f => (f.t += dt * 3.2) < 1); for (const f of fly) { const k = f.t * f.t; g.dot(from[0] + (x - from[0]) * k, from[1] + (y - from[1]) * k - Math.sin(f.t * 3) * 40, 8, f.c); }
+    const sh = shellsOf(e), last = sh.findLastIndex(k => k > 0), room = last ? 8 : 2, seats = (sx, sy, step) => { for (let i = 0; i < room; i++) g.dot(sx + (i - (room - 1) / 2) * step, sy, 7, i < sh[last] ? 'sig' : null, 1, i < sh[last] ? null : 'line'); };
+    if (tall) {
+      if (last >= 0) { g.text(18, 24, `Outer shell: ${sh[last]} of ${room}`, { size: 23, align: 'left' }); seats(410, 24, 24); }
+      g.box(16, 358, 488, 146, { line: 'line', r: 14 }); g.text(84, 432, el ? el[1] : '–', { size: 74, bold: true, fill: ok ? 'sig' : 'ink' }); g.text(160, 392, el ? el[0] : 'Nothing yet', { size: 31, align: 'left', bold: true });
+      g.text(160, 432, p + e ? [p ? `mass ${p + n}` : '', sign(charge())].filter(Boolean).join(', ') : '', { size: 25, align: 'left', fill: charge() ? 'hot' : 'soft' }); if (p) g.text(160, 470, ok ? 'stable nucleus' : 'unstable nucleus', { size: 25, align: 'left', fill: ok ? 'sig' : 'hot' });
+      return;
+    }
     g.box(490, 40, 270, 130, { line: 'line', r: 12 }); g.text(560, 106, el ? el[1] : '–', { size: 64, bold: true, fill: ok ? 'sig' : 'ink' }); g.text(620, 86, el ? el[0] : 'Nothing yet', { size: 20, align: 'left', bold: true }); g.text(620, 116, p ? `mass ${p + n}` : '', { size: 16, align: 'left', fill: 'soft' }); g.text(620, 140, p + e ? sign(charge()) : '', { size: 16, align: 'left', fill: charge() ? 'hot' : 'soft' });
     if (p) g.text(625, 205, ok ? 'The nucleus is stable' : 'The nucleus is unstable', { size: 18, fill: ok ? 'sig' : 'hot' });
-    const sh = shellsOf(e), last = sh.findLastIndex(k => k > 0); if (last >= 0) { g.text(625, 245, `Outer shell: ${sh[last]} of ${last ? 8 : 2}`, { size: 18 }); const c = last ? 8 : 2; for (let i = 0; i < c; i++) g.dot(625 + (i - (c - 1) / 2) * 26, 280, 7, i < sh[last] ? 'sig' : null, 1, i < sh[last] ? null : 'line'); }
+    if (last >= 0) { g.text(625, 245, `Outer shell: ${sh[last]} of ${room}`, { size: 18 }); seats(625, 280, 26); }
   });
   const add = c => (v, up) => { if (up) fly.push({ t: 0, c }); msg.textContent = ''; };
   box.append(cv, h('div', { class: 'steppers' }, stepper('proton', 'p', p, 18, (v, up) => { p = v; add('hot')(v, up); }), stepper('neutron', 'n', n, 22, (v, up) => { n = v; add('soft')(v, up); }), stepper('electron', 'e', e, 18, (v, up) => { e = v; add('sig')(v, up); })),
@@ -81,16 +88,17 @@ const FITS = [
   { name: 'How much bend?', goal: 'A rule that bends more fits the known points better. Which bend will do best on new points?', win: 'One bend follows the pattern. Nine bends follow every accident as well, and that is called overfitting. Only new examples can show the difference.' },
 ];
 export const linefit = (root, ctx) => levels(root, ctx, FITS, (box, L, win, level) => {
-  const W = 800, H = 400, X = x => 400 + x * 350, Y = y => 360 - y * 300, { train, test } = fitData(level), svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'plotsvg dark', role: 'group', 'aria-label': 'Points and your line' }), msg = note(''), grid = () => [0, 0.25, 0.5, 0.75, 1].map(v => s('line', { x1: 30, x2: 770, y1: Y(v), y2: Y(v), class: 'gridline' }));
+  const W = 800, H = 400, big = small(), X = x => 400 + x * 350, Y = y => 360 - y * 300, { train, test } = fitData(level), svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'plotsvg dark', role: 'group', 'aria-label': 'Points and your line' }), msg = note(''), grid = () => [0, 0.25, 0.5, 0.75, 1].map(v => s('line', { x1: 30, x2: 770, y1: Y(v), y2: Y(v), class: 'gridline' }));
   if (level < 2) {
     const start = level ? [0.35, 0.8] : [0.8, 0.35], end = [...start]; let out = null, drag = null, wrongTap = 0, live = () => train.filter((_, i) => i !== out), best = () => missOf(live(), fitPoly(live(), 1)), f = x => end[0] + (end[1] - end[0]) * (x + 1) / 2, won = false; const bar = h('div', { class: 'missbar' }, h('i'), h('b')), num = h('b'), sl = ['Left end', 'Right end'].map((n, i) => slider(n, { min: 0, max: 1.1, step: 0.01, value: start[i], show: v => v.toFixed(2), onchange: v => { end[i] = v; draw(); check(); } }));
     const draw = () => {
       const m = missOf(live(), f), goalMiss = level ? 2.9 : 4.3; num.textContent = m.toFixed(1); bar.children[0].style.width = Math.min(100, Math.sqrt(m) / Math.sqrt(120) * 100) + '%'; bar.children[1].style.left = Math.sqrt(goalMiss) / Math.sqrt(120) * 100 + '%'; bar.classList.toggle('ok', m <= goalMiss);
-      svg.replaceChildren(...[grid(), train.map(([x, y], i) => i === out ? null : s('line', { x1: X(x), x2: X(x), y1: Y(y), y2: Y(f(x)), class: 'missline' })), s('line', { x1: X(-1), y1: Y(end[0]), x2: X(1), y2: Y(end[1]), class: 'fitline' }), train.map(([x, y], i) => s('circle', { cx: X(x), cy: Y(y), r: 9, class: `pt ${i === out ? 'gone' : ''}`, 'data-pt': i, ...(level ? { tabindex: 0, role: 'button', 'aria-label': `Point ${i + 1}`, onclick: () => toss(i), onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toss(i); } } } : {}) })), end.map((v, i) => s('circle', { cx: X(i ? 1 : -1), cy: Y(v), r: 15, class: 'handle', 'data-end': i }))].flat(3).filter(Boolean));
+      svg.replaceChildren(...[grid(), train.map(([x, y], i) => i === out ? null : s('line', { x1: X(x), x2: X(x), y1: Y(y), y2: Y(f(x)), class: 'missline' })), s('line', { x1: X(-1), y1: Y(end[0]), x2: X(1), y2: Y(end[1]), class: 'fitline' }), big ? end.map((v, i) => s('circle', { cx: X(i ? 1 : -1), cy: Y(v), r: 62, class: 'grip', 'data-end': i })) : null, train.map(([x, y], i) => s('circle', { cx: X(x), cy: Y(y), r: big ? 13 : 9, class: `pt ${i === out ? 'gone' : ''}`, 'data-pt': i, ...(level ? { tabindex: 0, role: 'button', 'aria-label': `Point ${i + 1}`, onclick: () => toss(i), onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toss(i); } } } : {}) })), end.map((v, i) => s('circle', { cx: X(i ? 1 : -1), cy: Y(v), r: big ? 26 : 15, class: 'handle', 'data-end': i }))].flat(3).filter(Boolean));
     };
     const toss = i => { if (won || out !== null) return; if (i === 10) { out = i; sfx('flip'); say(msg, 'Out it goes. Now fit the line to the rest.', 'good'); draw(); check(); } else { wrongTap++; sfx('bad'); say(msg, 'That one agrees with its neighbours. Look for one that does not.', 'bad'); } };
+    if (level && big) svg.addEventListener('click', e => { if (e.target.closest('[data-pt],[data-end]')) return; const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height, near = train.map((p, i) => [Math.hypot(X(p[0]) - x, Y(p[1]) - y), i]).sort((a, b) => a[0] - b[0])[0]; if (near[0] < 80) toss(near[1]); });
     const check = () => { if (won || drag !== null || level && out === null) return; const m = missOf(live(), f); if (m <= (level ? 2.9 : 4.3)) { won = true; win(`${L.win} Your miss is ${m.toFixed(1)}, the best possible is ${best().toFixed(1)}.`, !wrongTap); } };
-    svg.addEventListener('pointerdown', e => { const k = e.target.dataset?.end; if (k === undefined) return; drag = +k; svg.setPointerCapture(e.pointerId); e.preventDefault(); }); svg.addEventListener('pointermove', e => { if (drag === null) return; const r = svg.getBoundingClientRect(); end[drag] = Math.max(0, Math.min(1.1, (360 - (e.clientY - r.top) * H / r.height) / 300)); sl[drag].set(end[drag]); draw(); }); svg.addEventListener('pointerup', () => { if (drag === null) return; drag = null; check(); });
+    grab(svg, '[data-end]'); svg.addEventListener('pointercancel', () => { drag = null; }); svg.addEventListener('pointerdown', e => { const k = e.target.dataset?.end; if (k === undefined) return; drag = +k; svg.setPointerCapture(e.pointerId); e.preventDefault(); }); svg.addEventListener('pointermove', e => { if (drag === null) return; const r = svg.getBoundingClientRect(); end[drag] = Math.max(0, Math.min(1.1, (360 - (e.clientY - r.top) * H / r.height) / 300)); sl[drag].set(end[drag]); draw(); }); svg.addEventListener('pointerup', () => { if (drag === null) return; drag = null; check(); });
     box.append(svg, h('div', { class: 'missrow' }, h('span', {}, 'Miss: '), num, bar), ...sl, msg); say(msg, 'The red lines are the errors. Miss is the average of their squares. Bring the bar to the mark.'); draw(); return;
   }
   let deg = 9, tried = {}, shown = false; const table = h('div'), range = [...Array(141)].map((_, i) => -1 + i / 70), fitOf = k => fitPoly(train, k), missN = k => missOf(test, fitOf(k)), show = v => v < 0.05 ? '0.0' : v.toFixed(1);

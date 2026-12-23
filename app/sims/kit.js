@@ -3,6 +3,8 @@ import { h, fill, btn } from '../ui.js';
 import { icon } from '../icons.js';
 import { sfx, sparks } from '../fx.js';
 export const read = (label, value, cls = '') => h('div', { class: 'reading ' + cls }, h('span', {}, label), h('b', {}, value));
+// A finger that starts on one of these parts of a drawing moves the part, and does not scroll the page. Browsers ignore touch-action inside a drawing.
+export const grab = (svg, parts) => svg.addEventListener('touchstart', e => { if (e.target.closest?.(parts)) e.preventDefault(); }, { passive: false });
 export const note = (t = '') => h('p', { class: 'simnote', role: 'status' }, t);
 export const say = (el, text, cls = '') => { el.textContent = text; el.className = 'simnote ' + cls; };
 export const nice = n => Math.round(n).toLocaleString('en');

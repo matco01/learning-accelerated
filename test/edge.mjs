@@ -38,7 +38,7 @@ export async function worker(name, state, job) {
   await browser(); const port = await freePort(), dir = fs.mkdtempSync(path.join(tmp, 'd'));
   if (state) fs.writeFileSync(path.join(dir, 'progress.json'), JSON.stringify({ rev: 1, state }));
   servers.push(spawn(process.execPath, ['server.js'], { cwd: root, env: { ...process.env, LEARN_PORT: port, LEARN_DATA_DIR: dir }, stdio: 'ignore' }));
-  const base = `http://127.0.0.1:${port}/`; for (let i = 0; i < 80; i++) { try { await fetch(base); break; } catch { await wait(100); } }
+  let base = `http://127.0.0.1:${port}/`; for (let i = 0; i < 80; i++) { try { await fetch(base); break; } catch { await wait(100); } }
   const ws = new WebSocket(`ws://127.0.0.1:${dbg}/devtools/page/${await newWindow()}`); await new Promise(r => { ws.onopen = r; });
   let id = 0, where = 'start'; const open = new Map(), bad = t => problems.push(`${name}, ${where}: ${t}`);
   const send = (method, params = {}) => new Promise(r => { const i = ++id, t = setTimeout(() => { bad(`${method} got no answer`); open.delete(i); r({ result: {} }); }, 58000); open.set(i, m => { clearTimeout(t); r(m); }); ws.send(JSON.stringify({ id: i, method, params })); });
@@ -51,7 +51,13 @@ export async function worker(name, state, job) {
   };
   await send('Page.enable'); await send('Runtime.enable'); await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   const ev = async code => { const r = (await send('Runtime.evaluate', { expression: `(async()=>{${PAGE}${code}})()`, awaitPromise: true, returnByValue: true })).result; if (!r) return undefined; if (r.exceptionDetails) { bad(r.exceptionDetails.exception?.description?.split('\n')[0]); return undefined; } return r.result?.value; };
-  const size = (width, height = 900) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+  // phone: fingers instead of a mouse, and the fonts that Android has instead of the ones from Windows.
+  const size = async (width, height = 900, phone = false) => {
+    await send('Emulation.setTouchEmulationEnabled', { enabled: phone, maxTouchPoints: phone ? 5 : 1 });
+    await send('Emulation.setEmitTouchEventsForMouse', { enabled: phone, configuration: phone ? 'mobile' : 'desktop' });
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: phone, ...(phone ? { screenOrientation: { type: width > height ? 'landscapePrimary' : 'portraitPrimary', angle: width > height ? 90 : 0 } } : {}) });
+    await ev(`let s=$('#phonefonts');if(!s){s=document.createElement('style');s.id='phonefonts';document.head.append(s)}s.textContent=${phone}?':root{--display:"Learn Display",sans-serif;--text:Roboto,sans-serif;--hand:"Learn Hand",cursive}':'';if(${phone})await document.fonts.load('600 18px "Learn Display"')`);
+  };
   const go = async (hash, ms = 40) => { where = hash; await ev(`location.hash='${hash}';await wait(${ms})`); };
   const theme = dark => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }] });
   // full: the whole page and not only what fits into the window.
@@ -67,8 +73,12 @@ export async function worker(name, state, job) {
   // A busy computer may need long to open a window. Going on without the app would blame the first test for it.
   const ready = async () => { const t = Date.now(); while (Date.now() - t < 30000) { await wait(80); if (await ev(`return location.href.startsWith('${base}')&&!!$('main h1')`)) { if (Date.now() - t > 6000) console.log(`${name}: slow start, ${((Date.now() - t) / 1000).toFixed(1)} s`); return; } } throw new Error('the app did not appear within 30 seconds'); };
   const reload = async () => { await ev('await wait(900)'); await send('Page.navigate', { url: base }); await ready(); };
+  // Another address in the same window, for the published version of the app.
+  const visit = async url => { base = url; await send('Page.navigate', { url }); await ready(); };
+  // A finger that goes down at the first point, moves to the others and lifts at the last.
+  const touch = async (...points) => { const at = ([x, y]) => [{ x, y }]; await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(points[0]) }); for (const p of points.slice(1)) await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(p) }); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await wait(30); };
   const t0 = Date.now();
-  try { await size(1280); await theme(false); await send('Page.navigate', { url: base }); await ready(); await job({ ev, go, size, shot, pdf, mouse, reload, base, theme, at: w => { where = w; } }); } catch (e) { bad(e.stack); }
+  try { await size(1280); await theme(false); await send('Page.navigate', { url: base }); await ready(); await job({ ev, go, size, shot, pdf, mouse, touch, reload, visit, send, base, theme, at: w => { where = w; } }); } catch (e) { bad(e.stack); }
   ws.close(); console.log(`${name}: ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }
 export async function finish() {

@@ -1,0 +1,22 @@
+{
+  "name": "Learn Accelerated",
+  "short_name": "Accelerated",
+  "description": "From a single atom to an AI model on your own machine. Learn how things really work by predicting, playing and explaining.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e161b",
+  "theme_color": "#0e161b",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/mono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "monochrome" }
+  ],
+  "shortcuts": [
+    { "name": "Practice", "url": "./#/practice/go", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Arcade", "url": "./#/arcade", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

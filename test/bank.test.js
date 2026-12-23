@@ -58,7 +58,7 @@ test('right answers raise it, wrong ones lower it, and hard questions count for 
   const s = blank(); for (let i = 0; i < 200; i++) R.rate(s, q(900), true, day); const top = s.rating.r; assert.ok(top < 1900, 'easy questions alone must not lead to the top: ' + top); assert.equal(s.rating.line.length, 150); assert.equal(s.rating.days.length, 1); assert.equal(s.rating.n, 200);
 });
 test('it knows which skill and which topic are weak, and says nothing without enough answers', () => {
-  assert.deepEqual(R.weakSpots(blank(), day), { skill: null, best: null, topic: null, rusty: [] });
+  assert.deepEqual(R.weakSpots(blank(), day), { skill: null, best: null, topic: null, grasp: null, rusty: [] });
   let skill = 0, topic = 0; for (let seed = 1; seed <= 6; seed++) { const s = simulate(t => 1250 - (t.skill === 'causes' ? 350 : 0) - (t.lesson === 'silicon' ? 350 : 0), 260, seed * 31, some), w = R.weakSpots(s, day + 13); if (w.skill?.id === 'causes') skill++; if (w.topic?.id === 'silicon') topic++; } assert.ok(skill >= 4 && topic >= 4, `found the weak skill in ${skill} and the weak topic in ${topic} of 6 runs`);
   const s = simulate(1000, 60, 3, some); assert.ok(R.weakSpots(s, day + 90).rusty.length >= 3); assert.ok(!R.settled(s.rating, day + 90) && R.settled(s.rating, day + 3));
 });

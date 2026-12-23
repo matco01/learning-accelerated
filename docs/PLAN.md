@@ -1,10 +1,10 @@
 # Learn Accelerated: product plan
 
-Status: version 3 is built. See `TASKS.md` for what comes next.
+Status: version 4 is built: subjects with their own maps, and an app for Android. See `TASKS.md` for what comes next.
 
 ## Goal
 
-A PC app that helps one person become a better inventor in software and hardware. It should build:
+An app for PC and phone that helps people become better inventors. Today it is made for one person and three subjects: hardware, software and AI. It should be able to grow into a product with many subjects. It should build:
 
 1. Deep understanding of how things work, down to first principles.
 2. The ability to explain those things simply.
@@ -16,7 +16,8 @@ It is not a note-taking app or a video course. The user thinks and builds; the a
 
 ## Principles
 
-- **One path from the bottom to the top.** It starts with one atom and ends with an AI model on the user's own PC. The user always sees where they are and what comes next.
+- **Every subject is a tree that grows from the bottom up.** Hardware starts with one atom, software with one instruction, AI with a line through some dots. The map shows what builds on what, where the user is and what comes next. Together they lead from an atom to an AI model on the user's own machine.
+- **The phone is a full citizen.** Everything can be done with one finger, offline, in the minutes that are free.
 - **Do first, read later.** On a lesson screen there is one thing to do and at most a few sentences. The full text is in the Library, for looking things up.
 - **No AI and no running costs.** Every answer is checked by the app itself.
 - **Nothing is locked.** The app recommends an order. Whoever already knows a unit takes its checkpoint.
@@ -44,7 +45,8 @@ Whoever opens a finished stage again gets other questions.
 
 It works like in chess. The user and every question have a number on the same scale. A right answer to a hard question gives many points, a right answer to an easy one few, and wrong answers cost points. The chance of guessing is taken into account.
 
-- One overall rating, one for each topic, and one for each of five skills: know it, say why, work it out, use it, spot mistakes. From these the app says what holds the user back and trains exactly that.
+- **What the number means: how well you grasp things.** Three ratings of their own say how: how fast you catch on (the first ten answers in every new topic), how deep it goes (saying why, using it somewhere new, spotting mistakes), and how long it stays (answers after three days or more without the topic).
+- One overall rating, one for each subject, one for each topic, and one for each of five skills: know it, say why, work it out, use it, spot mistakes. From these the app says what holds the user back and trains exactly that.
 - New ratings move fast and carry a question mark until ten answers. After a month without a question they become uncertain again.
 - Titles from Newcomer to Inventor need points and breadth, so nobody becomes an Engineer with one topic.
 - What counts: questions in Practice, the Climb and checkpoints fully, the questions inside a lesson half. Opening guesses, predictions and cards the user grades alone do not count. The same question twice on one day counts once.
@@ -62,13 +64,14 @@ It works like in chess. The user and every question have a number on the same sc
 
 | Part | What it is for |
 |---|---|
-| Map | The path through 28 lessons in 8 units, and a short plan for today: recall first, then the next lesson, then one idea |
+| Start | A short plan for today (recall first, then the next lesson, then one idea) and a card for every subject |
+| Maps | One for each subject: a tree like a circuit board, with a checkpoint after every unit. A tap on a lesson shows its stages and what it builds on. Current flows where something is learned |
 | Practice | Rated rounds from a pool of about 2,000 kinds of questions, many with new numbers every time. Old questions come back at growing intervals. Also one topic, one skill, weak spots, and the Climb: harder with every right answer, over after three mistakes |
 | Checkpoints | Ten mixed questions per unit, eight to pass. Also the way to skip a unit |
 | Arcade | All games and code missions, up to three stars each: solving it, predicting right, the best solution |
 | Forge | Three cards (a principle the user knows, a real problem, a twist), one sentence, and a first test aimed at the biggest worry |
 | Library | One sheet for every lesson, a search over all words and formulas, and behind it the full text, photos, sources and videos |
-| Progress | The rating with its history, the five skills and what to work on. Three lights per lesson: learned, practised with fresh problems, still known after weeks. Also how well the user's confidence matches reality |
+| Progress | The rating with its history, grasp, subjects, the five skills and what to work on. Three lights per lesson: learned, practised with fresh problems, still known after weeks. Also how well the user's confidence matches reality |
 
 ## The path
 
@@ -84,18 +87,31 @@ It works like in chess. The user and every question have a number on the same sc
 - **Code**: free, written by hand in small pieces and checked by tests. They come after the games as expert missions and can be skipped, so that no lesson depends on being able to write code.
 - **Parts**: cheap components. Later.
 
+## From one user to a product
+
+The order matters: first find out whether it teaches, then make it bigger, then sell it.
+
+1. **One user, two devices.** Built. The phone version is a website that can be installed. It costs nothing to run and needs no app store.
+2. **Five to ten testers.** Send them the address. Watch where they stop, and whether they still know things after two weeks. The rating and `asked` in the saved state show it.
+3. **More subjects.** The app is ready for them, the work is the content: every lesson needs its text, a film, a game, tasks and a page of facts that somebody has checked. Good next ones build on what is there: electronics to build with, networks and security, maths for inventors, physics.
+4. **Accounts and sync.** Needed as soon as people pay or use two devices every day. This is the first thing with running costs and with personal data, so also the first with legal duties.
+5. **Google Play.** The same app in a thin wrapper (a Trusted Web Activity). Needs a developer account, a privacy policy, and a test period with real testers for new personal accounts. Check the current rules before planning it.
+6. **Price.** Open. Fits the idea: the first unit of every subject is free, the rest costs once or per month.
+
+Before anything is sold: check every fact against a source, check the licence of every photo again, decide whether the code should stay public, and move to another web host, because the terms of GitHub Pages do not allow running a business on it.
+
 ## Later
 
 - A capstone for each track that combines several lessons
 - Missions with physical parts, with shopping lists
 - An optional tutor through the Claude API. The user does not want this now because it costs money for every use
-- Sync between devices
+- Automatic sync between devices. Until then the settings can put two saves together
 
 ## Technology
 
 - A small Node server and plain JavaScript modules, with no packages to install
-- Edge in app mode as the window
-- Progress in `data/progress.json`, with a backup of the previous save
+- On the PC: Edge in app mode as the window, and progress in `data/progress.json`, with a backup of the previous save
+- On the phone: the same files as an installable web app (PWA) on GitHub Pages. A service worker keeps them on the phone, and progress stays in the browser's storage, with a backup once a day
 - Node's built-in test runner, plus a browser test that drives the real app
 
-Reason: nothing to download, it starts at once, and moving the project to another PC means copying a folder.
+Reason: nothing to download, it starts at once, and moving the project to another PC means copying a folder. One set of files serves PC and phone, so a new lesson is on both at once. A native Android app would mean writing everything twice.

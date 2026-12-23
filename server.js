@@ -11,7 +11,7 @@ const dataDir = process.env.LEARN_DATA_DIR || path.join(root, 'data');
 const file = path.join(dataDir, 'progress.json');
 const port = Number(process.env.LEARN_PORT || 4317);
 const url = `http://127.0.0.1:${port}/`;
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
 
 async function readSaved() {
   try { return JSON.parse(await fs.readFile(file, 'utf8')); }

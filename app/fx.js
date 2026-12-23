@@ -2,6 +2,11 @@
 let ctx, on = true; try { on = localStorage.getItem('sounds') !== 'off'; } catch {}
 export const soundsOn = () => on;
 export function setSounds(v) { on = v; try { localStorage.setItem('sounds', v ? 'on' : 'off'); } catch {} }
+// A short buzz in the hand, on devices that can.
+let buzz = true; try { buzz = localStorage.getItem('buzz') !== 'off'; } catch {}
+export const canBuzz = () => !!navigator.vibrate && matchMedia('(pointer: coarse)').matches, buzzOn = () => buzz;
+export function setBuzz(v) { buzz = v; try { localStorage.setItem('buzz', v ? 'on' : 'off'); } catch {} if (v) navigator.vibrate?.(15); }
+const BUZZ = { good: 14, bad: [28, 50, 28], win: [14, 60, 14, 60, 40], step: 6 };
 function note(f, at, len, { type = 'triangle', vol = 0.09, to } = {}) {
   const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + len);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + len + 0.02);
@@ -10,7 +15,7 @@ const SETS = {
   tap: () => note(520, 0, 0.05, { vol: 0.035 }), good: () => { note(587, 0, 0.13); note(880, 0.08, 0.2); }, bad: () => note(220, 0, 0.2, { to: 165, vol: 0.07 }), step: () => note(330, 0, 0.05, { type: 'sine', vol: 0.05 }),
   win: () => [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.09, 0.28)), flip: () => note(300, 0, 0.09, { to: 520, type: 'sine', vol: 0.05 }),
 };
-export function sfx(name) { if (!on) return; try { ctx ||= new AudioContext(); if (ctx.state === 'suspended') ctx.resume(); SETS[name]?.(); } catch {} }
+export function sfx(name) { if (buzz && BUZZ[name] && canBuzz() && navigator.userActivation?.hasBeenActive) navigator.vibrate(BUZZ[name]); if (!on) return; try { ctx ||= new AudioContext(); if (ctx.state === 'suspended') ctx.resume(); SETS[name]?.(); } catch {} }
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Sparks fly from the middle of an element, like from a contact that closes.
 export function sparks(el, n = 42) {

@@ -1,10 +1,11 @@
 {
   "name": "learn-accelerated",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node server.js --open",
+    "build": "node tools/build.mjs",
     "test": "node --test \"test/*.test.js\"",
     "test:browser": "node test/browser.mjs"
   }

@@ -34,7 +34,7 @@ export function sheet(l, { note = true } = {}) {
   return el;
 }
 export function coverButton(el) { const b = btn('Cover the answers', () => { const on = el.classList.toggle('covered'); el.querySelectorAll('.shown').forEach(x => x.classList.remove('shown')); b.textContent = on ? 'Show everything' : 'Cover the answers'; b.setAttribute('aria-pressed', String(on)); }, 'small', { 'aria-pressed': 'false', title: 'Hides the answers. Say one, then tap it to check.' }); return b; }
-function dialog(cls, label, tools, body, onclose = () => {}) {
+export function dialog(cls, label, tools, body, onclose = () => {}) {
   const d = h('dialog', { class: cls, 'aria-label': label }, h('div', { class: 'peekbar' }, tools, h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Close', onclick: () => d.close() }, icon('close'))), body);
   d.addEventListener('close', () => { onclose(); d.remove(); }); d.addEventListener('click', e => { if (e.target === d) d.close(); }); document.body.append(d); d.showModal(); d.scrollTop = 0; return d;
 }
