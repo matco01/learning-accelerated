@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { tracks, units, lessons, needs, byId, unitsOf, lessonsOf, cardsOf } from '../app/content/index.js';
-import { plan, rowsOf, allNeeds, direct, wirePath } from '../app/core/tree.js';
+import { plan, rowsOf, allNeeds, direct, wirePath, bend, crossing } from '../app/core/tree.js';
 import * as S from '../app/core/state.js';
+import { shopById } from '../app/content/workshops/index.js';
 import * as R from '../app/core/rating.js';
 import { hasIcon } from '../app/icons.js';
 import { files } from '../tools/build.mjs';
@@ -27,10 +28,12 @@ test('a lesson builds only on lessons that come before it', () => {
 });
 test('the map has every lesson once, in reach, above what it needs, and without overlaps', () => {
   for (const t of tracks) for (const width of [300, 336, 390, 640]) {
-    const row = width > 520 ? 226 : 164, us = unitsOf(t.id), p = plan(us, needs, { width, row }), at = Object.fromEntries(p.parts.map(x => [x.id, x])), where = `${t.id} at ${width}`;
+    const row = width > 520 ? 226 : 164, us = unitsOf(t.id), p = plan(us, needs, { width, row, shops: Object.keys(shopById) }), at = Object.fromEntries(p.parts.map(x => [x.id, x])), where = `${t.id} at ${width}`;
     assert.deepEqual(p.parts.map(x => x.id).sort(), lessonsOf(t.id).map(l => l.id).sort(), where); assert.equal(p.gates.length, us.length); assert.equal(p.heads.length, us.length);
-    for (const a of [...p.parts, ...p.gates, ...p.heads]) assert.ok(a.x >= 50 && a.x <= width - 50 && a.y >= 0 && a.y <= p.height, `${where}: ${a.id} is outside`);
+    assert.deepEqual(p.benches.map(b => b.id), us.map(u => u.id).filter(id => shopById[id]), where); for (const a of [...p.parts, ...p.gates, ...p.heads, ...p.benches]) assert.ok(a.x >= 50 && a.x <= width - 50 && a.y >= 0 && a.y <= p.height, `${where}: ${a.id} is outside`);
     p.parts.forEach((a, i) => p.parts.slice(i + 1).forEach(b => assert.ok(Math.abs(a.x - b.x) >= 90 || Math.abs(a.y - b.y) >= 150, `${where}: ${a.id} and ${b.id} overlap`)));
+    // No wire runs through a lesson, a workshop or a checkpoint that it does not belong to.
+    for (const w of p.wires) { const m = bend(w.from.y - (w.a ? 40 : 0), w.to.y + (w.b ? 24 : 0), crossing(width > 520)), lo = Math.min(w.from.x, w.to.x) - 32, hi = Math.max(w.from.x, w.to.x) + 32; for (const a of [...p.parts, ...p.benches, ...p.gates]) { if (a === w.from || a === w.to) continue; assert.ok(!(Math.abs(a.y - m) < 32 && a.x > lo && a.x < hi), `${where}: the wire from ${w.a} to ${w.b} crosses ${a.id}`); for (const [x, y1, y2] of [[w.from.x, w.from.y, m], [w.to.x, m, w.to.y]]) assert.ok(!(Math.abs(a.x - x) < 32 && a.y < y1 - 5 && a.y > y2 + 5), `${where}: the wire from ${w.a} to ${w.b} runs through ${a.id}`); } }
     for (const w of p.wires) { assert.ok(w.to.y < w.from.y, `${where}: a wire runs down`); assert.doesNotMatch(wirePath(w.from.x, w.from.y, w.to.x, w.to.y), /NaN|undefined/); for (const id of [w.a, w.b]) assert.ok(id === null || at[id], where + ': a wire leads to no lesson'); }
     for (const l of lessonsOf(t.id)) { assert.ok(p.wires.some(w => w.b === l.id), `${where}: nothing leads to ${l.id}`); assert.ok(p.wires.some(w => w.a === l.id), `${where}: nothing leads on from ${l.id}`); }
   }

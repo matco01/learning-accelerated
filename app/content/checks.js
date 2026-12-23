@@ -1,7 +1,9 @@
 // One small task for each study section, in the same order as the sections.
-// P pick one, N guess a number, O put in order, M match pairs, S sort into two groups. P and N come before the text, the others after it.
-const P = (q, o, a, y) => ({ type: 'pick', q, o, a, y }), N = (q, min, max, a, unit, y, log = false) => ({ type: 'num', q, min, max, a, unit, y, log }), O = (q, items, y) => ({ type: 'order', q, items, y }), M = (q, pairs, y) => ({ type: 'match', q, pairs, y }), S = (q, bins, items, y) => ({ type: 'sort', q, bins, items, y });
+// Newer lessons bring their tasks along in their own file, see lessons/.
+import { P, N, O, M, S } from './kinds.js';
+import { extra } from './lessons/index.js';
 export default {
+...extra('checks'),
 atoms: [
   M('Who carries which charge?', [['Proton', 'plus'], ['Electron', 'minus'], ['Neutron', 'none']], 'Three parts, and everything you can touch is made of them.'),
   P('An atom has 8 protons and 10 electrons. What is its charge?', ['−2', '0', '+2'], 0, 'Two more minus than plus. This is an oxygen ion, as found in rust and in sand.'),

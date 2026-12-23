@@ -2,6 +2,7 @@ import { h, fill } from './ui.js';
 import { icon } from './icons.js';
 import { load, onStatus } from './store.js';
 import { byId, unitById, trackById } from './content/index.js';
+import { shopById } from './content/workshops/index.js';
 import { STAGES } from './core/state.js';
 import { quiet, redraw, regrow } from './film.js';
 import { isDark, setTheme, paintBar } from './theme.js';
@@ -11,6 +12,7 @@ import { lessonPage } from './lesson.js';
 import { home, due } from './pages/home.js';
 import { map } from './pages/map.js';
 import { practice, checkpoint } from './pages/practice.js';
+import { workshop } from './pages/workshop.js';
 import { arcade } from './pages/arcade.js';
 import { forge } from './pages/forge.js';
 import { notes } from './pages/notes.js';
@@ -28,10 +30,11 @@ function route() {
   let [, page = '', a, b] = location.hash.split('/').map(decodeURIComponent); page = OLD[page] || page; let el; document.querySelectorAll('dialog[open]').forEach(d => d.close());
   if (page === 'lesson' && byId[a]) el = lessonPage(byId[a], Math.min(STAGES.length - 1, Math.max(0, (+b || 1) - 1)), onLeave);
   else if (page === 'checkpoint' && unitById[a]) el = checkpoint(a, onLeave);
+  else if (page === 'workshop' && shopById[a]) el = workshop(a, onLeave);
   else if (page === 'map' && trackById[a]) el = map(a, b, onLeave);
   else el = ({ practice: () => practice(a, onLeave), arcade: () => arcade(a, onLeave), forge, notes: () => notes(a, b), progress, settings: () => settings(onLeave) }[page] || (() => { page = ''; return home(onLeave); }))();
   const player = el.classList.contains('player'); document.body.classList.toggle('focus', player); if (!player) fill(rank, chip()); window.scrollTo(0, 0); fill(main, el); drawNav(page);
-  document.title = `${page === 'lesson' && byId[a] ? byId[a].short + ' | ' : page === 'map' && trackById[a] ? trackById[a].name + ' | ' : ''}Learn Accelerated`;
+  document.title = `${page === 'lesson' && byId[a] ? byId[a].short + ' | ' : page === 'workshop' && shopById[a] ? shopById[a].name + ' | ' : page === 'map' && trackById[a] ? trackById[a].name + ' | ' : ''}Learn Accelerated`;
 }
 onStatus((kind, text) => { statusBox.textContent = text; statusBox.className = kind; });
 at('theme').addEventListener('click', () => setTheme(isDark() ? 'light' : 'dark')); paintBar();

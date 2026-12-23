@@ -1,13 +1,8 @@
 // Moving pictures: scenes drawn on a canvas, with spoken narration and words that appear as they are said.
 import { h, fill, color } from './ui.js';
 import { icon } from './icons.js';
-export const W = 800, H = 380;
-export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-export const ease = (p, a = 0, b = 1) => { const x = clamp((p - a) / (b - a)); return x * x * (3 - 2 * x); };
-export const mix = (a, b, t) => a + (b - a) * t;
-export const range = n => Array.from({ length: n }, (_, i) => i);
-// The same "random" number every time, so that nothing jumps between frames.
-export const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+import { W, H, clamp } from './core/ease.js';
+export * from './core/ease.js';
 
 // Lighter (k > 0) or darker (k < 0) version of a #rrggbb colour, optionally see-through.
 const shades = new Map();

@@ -8,7 +8,7 @@ atoms: {
   whys: [
     { q: 'Why is gold not iron, if both are made of the same parts?', a: 'The number of protons decides which element it is. Iron has 26, gold has 79. Add one proton to an atom and it becomes a different material with different behaviour.' },
     { q: 'Why do electrons stay near the nucleus?', a: 'Electrons are negative, the protons in the nucleus are positive, and opposite charges attract. What keeps an electron from falling all the way in is quantum physics: it can only have certain energies, and there is a lowest one.' },
-    { q: 'Why do only the outer electrons matter in chemistry?', a: 'The inner ones are held tightly and are shielded by the outer ones. When two atoms meet, their outer shells meet. So atoms with the same number of outer electrons behave alike.' },
+    { q: 'Why do only the outer electrons matter in chemistry?', a: 'The inner ones are held tightly, close to the nucleus, and other atoms never get to them. When two atoms meet, their outer shells meet. So atoms with the same number of outer electrons behave alike.' },
     { q: 'Why do atoms join together at all?', a: 'Because the joined state has less energy. When atoms share outer electrons, each gets a fuller shell. You would have to put energy in to tear them apart again, so they stay.' },
     { q: 'Why do opposite charges attract?', a: 'This is the bottom. We can measure the force to many decimal places and predict what it does, but nobody can say why charge exists at all. It is a basic property of nature.' },
   ],

@@ -2,10 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lessons } from '../app/content/index.js';
-import { bank, poolOf, pics } from '../app/content/bank.js';
-import because from '../app/content/because.js';
-import { choose, remember, near } from '../app/core/bank.js';
-import { hard } from '../app/core/hard.js';
+import { bank, poolOf, pics, because } from '../app/content/bank.js';
+import { choose, remember, near, hardOf } from '../app/core/bank.js';
 import { rng } from '../app/core/drills.js';
 import * as R from '../app/core/rating.js';
 
@@ -20,7 +18,7 @@ test('every lesson has a complete sheet: an explanation for each section, words,
     for (const f of b.facts) assert.ok(because[f] || near(f, b.steps), `${l.id}: nothing explains "${f}"`);
     for (const [q, ids] of b.uses) assert.ok(ids.length === 3 && !ids.includes(l.id) && ids.every(x => bank[x]), `${l.id}: ${q}`);
     const [, bins, items] = b.sort; assert.ok(bins.length === 2 && [0, 1].every(k => items.filter(x => x[1] === k).length >= 3) && new Set(items.map(x => x[0])).size === items.length, l.id + ' sorting');
-    assert.ok(hard[l.id]?.length >= 2, l.id + ' has no harder problems');
+    assert.ok(hardOf(l).length >= 2, l.id + ' has no harder problems');
   }
   const all = new Set(lessons.flatMap(l => bank[l.id].facts)); for (const f of Object.keys(because)) assert.ok(all.has(f), 'an explanation for a fact that does not exist: ' + f);
 });

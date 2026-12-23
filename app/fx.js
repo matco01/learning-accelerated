@@ -16,6 +16,8 @@ const SETS = {
   win: () => [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.09, 0.28)), flip: () => note(300, 0, 0.09, { to: 520, type: 'sine', vol: 0.05 }),
 };
 export function sfx(name) { if (buzz && BUZZ[name] && canBuzz() && navigator.userActivation?.hasBeenActive) navigator.vibrate(BUZZ[name]); if (!on) return; try { ctx ||= new AudioContext(); if (ctx.state === 'suspended') ctx.resume(); SETS[name]?.(); } catch {} }
+// Several tones at once, to hear what a filter does. tones: [waves per second, how strong from 0 to 1].
+export function chord(tones, len = 1.6) { try { ctx ||= new AudioContext(); if (ctx.state === 'suspended') ctx.resume(); for (const [f, v] of tones) if (v > 0.01) { const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(Math.min(1, v) * (f > 2000 ? 0.05 : 0.14), t + 0.05); g.gain.setValueAtTime(Math.min(1, v) * (f > 2000 ? 0.05 : 0.14), t + len - 0.15); g.gain.linearRampToValueAtTime(0.0001, t + len); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + len + 0.02); } } catch {} }
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Sparks fly from the middle of an element, like from a contact that closes.
 export function sparks(el, n = 42) {

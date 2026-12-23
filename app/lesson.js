@@ -1,8 +1,10 @@
 // A lesson: six short stages, one card at a time. Nothing has to be typed.
 import { h, fill, inline, rich, btn, shuffle } from './ui.js';
+import { ideaFields } from './ideaform.js';
+import { shopById } from './content/workshops/index.js';
 import { icon } from './icons.js';
 import { sfx, sparks, soundsOn, setSounds } from './fx.js';
-import { state, rec, save, complete, addQuestion, uid, key, today } from './store.js';
+import { state, rec, save, complete, addQuestion, key, today } from './store.js';
 import { SETTLED } from './core/rating.js';
 import { choose } from './core/bank.js';
 import { STAGES, strength } from './core/state.js';
@@ -10,6 +12,7 @@ import { LABELS, lessons, cardsOf, unitById } from './content/index.js';
 import { deck, brief } from './deck.js';
 import { taskCard, sceneCard, photoCard, options, explainCard, ask } from './cards.js';
 import { missionCard } from './mission.js';
+import { workCards } from './work.js';
 import { preview } from './film.js';
 import { films } from './films.js';
 import checks from './content/checks.js';
@@ -17,7 +20,6 @@ import { bank, poolOf } from './content/bank.js';
 import { sheet, coverButton, peek } from './sheet.js';
 import { chip, rated } from './rank.js';
 import { photos } from './content/media.js';
-import { RISKS } from './content/forge.js';
 
 const guessCard = (l, r) => api => {
   const g = l.play.guess, pic = preview(films[l.id][0]), sure = h('div', { class: 'sure', hidden: true }); api.onleave(pic.stop); api.actions();
@@ -39,9 +41,8 @@ function discover(l, r) {
   list.push(api => { const again = [...miss]; api.add(...again.map(second), revealCard(l, r)); if (!again.length) { queueMicrotask(api.next); return h('div'); } api.ok('Try again'); return h('div', { class: 'qcard center' }, h('span', { class: 'badge' }, icon('replay')), h('h1', { class: 'ask' }, again.length === 1 ? 'One more look at the one you missed' : `One more look at the ${again.length} you missed`), h('p', { class: 'soft' }, 'Getting it right the second time is what makes it stick.')); });
   return list;
 }
-function play(l) {
-  const list = l.builds.map(b => missionCard(l, b)); return list;
-}
+// First the numbers by hand, then the games. Whoever comes back gets one problem alone instead of the whole way there.
+const play = (l, r) => [...workCards(l, r.done.play), ...l.builds.map(b => missionCard(l, b))];
 const depth = (n, all) => h('div', { class: 'depth', 'aria-label': `Level ${n + 1} of ${all}` }, Array.from({ length: all }, (_, i) => h('i', { class: i < n ? 'past' : i === n ? 'now' : '' })));
 function dig(l, r) {
   const n = l.whys.length;
@@ -75,10 +76,9 @@ function invent(l, r) {
   return [api => { api.actions(btn('Skip for now', api.next, 'quiet'));
     const choose = () => { fill(root, h('p', { class: 'eyebrow' }, 'Break something'), h('h1', { class: 'ask' }, 'Everybody assumes one of these. Pick one and imagine it is wrong.'), h('div', { class: 'opts two' }, l.challenges.map((c, i) => h('button', { type: 'button', class: 'opt tall', 'data-key': String(i + 1), onclick: () => { d.pick = i; save(); sfx('flip'); think(); } }, h('s', {}, c.assume), h('span', {}, c.ask))))); };
     const think = () => {
-      const c = l.challenges[d.pick]; let risk = RISKS.find(x => x.id === d.risk), test = d.test; const tests = h('div'), text = h('input', { type: 'text', class: 'wide', maxlength: 240, value: d.idea || '', 'aria-label': 'Your idea in one sentence', placeholder: 'What if ...', oninput: e => { d.idea = e.target.value; save(); upd(); } });
-      const upd = () => api.cta('Save the idea', () => { state.ideas.unshift({ id: uid(), from: l.id, at: new Date().toISOString(), breaks: c.assume, idea: d.idea.trim(), works: '', fails: risk.ask, test, status: 'new', result: '' }); r.challenged = true; r.idea = {}; save(); sfx('good'); api.next(); }, !!(d.idea || '').trim() && !!test, btn('No idea yet, keep the question', () => { addQuestion(c.ask, l.id); r.challenged = true; r.idea = {}; save(); api.next(); }, 'quiet'));
-      const pick = () => fill(tests, h('div', { class: 'surerow' }, RISKS.map(x => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(x === risk), onclick: () => { risk = x; d.risk = x.id; test = null; pick(); upd(); } }, x.ask))), risk ? [h('h2', { class: 'ask small' }, 'Then test that first. Which way is the cheapest for you?'), h('div', { class: 'opts' }, risk.tests.map(t => h('button', { type: 'button', class: 'opt', 'aria-pressed': String(t === test), onclick: () => { test = d.test = t; save(); pick(); upd(); } }, h('span', {}, t))))] : null);
-      fill(root, h('p', { class: 'eyebrow' }, 'What if this is wrong?'), h('h1', { class: 'ask struck' }, h('s', {}, c.assume)), h('p', { class: 'hook' }, c.ask), h('label', { class: 'field' }, h('span', { class: 'label' }, 'One sentence. It may be strange, but not vague.'), text), h('h2', { class: 'ask small' }, 'What worries you most about it?'), tests); pick(); upd();
+      const c = l.challenges[d.pick], end = () => { r.challenged = true; r.idea = {}; save(); api.next(); };
+      const upd = ready => { save(); api.cta('Save the idea', () => { form.save(l.id, c.assume); sfx('good'); end(); }, ready, btn('No idea yet, keep the question', () => { addQuestion(c.ask, l.id); end(); }, 'quiet')); }, form = ideaFields(d, upd);
+      fill(root, h('p', { class: 'eyebrow' }, 'What if this is wrong?'), h('h1', { class: 'ask struck' }, h('s', {}, c.assume)), h('p', { class: 'hook' }, c.ask), form.els); upd(form.ready());
     };
     d.pick === undefined ? choose() : think(); return root; }];
 }
@@ -89,7 +89,7 @@ export const ideaCard = l => h('div', { class: `principle ${l.track}` }, h('span
 function ending(l, r) {
   const i = lessons.indexOf(l), next = lessons[i + 1], open = STAGES.filter(s => !r.done[s.id] && s.id !== 'invent'), last = !next || next.unit !== l.unit, topic = state.rating.topics[l.id], tested = topic?.n >= SETTLED;
   const card = ideaCard(l), page = sheet(l), link = (text, href, cls = '') => h('a', { class: 'btn ' + cls, href }, text); setTimeout(() => { sfx('win'); sparks(card, 60); }, 350);
-  const test = main => link('Test yourself', '#/practice/' + l.id, main ? 'primary main' : ''), on = main => last ? link(`Checkpoint: ${unitById[l.unit].name}`, '#/checkpoint/' + l.unit, main ? 'primary main' : '') : link(`Next: ${next.short}`, `#/lesson/${next.id}/1`, main ? 'primary main' : '');
+  const test = main => link('Test yourself', '#/practice/' + l.id, main ? 'primary main' : ''), shop = last && !state.shops[l.unit]?.doneAt && shopById[l.unit], on = main => shop ? link(`Workshop: ${shop.name}`, '#/workshop/' + l.unit, main ? 'primary main' : '') : last ? link(`Checkpoint: ${unitById[l.unit].name}`, '#/checkpoint/' + l.unit, main ? 'primary main' : '') : link(`Next: ${next.short}`, `#/lesson/${next.id}/1`, main ? 'primary main' : '');
   return h('div', { class: 'ending' }, h('div', { class: 'endcard' }, h('h1', { class: 'ask' }, open.length ? 'Good work. Some parts are still open.' : `You can explain ${l.short.toLowerCase() === 'code' ? 'code' : 'this'} now`), h('p', { class: 'eyebrow' }, 'A principle you can take anywhere'), card),
     h('div', { class: 'endsheet' }, h('div', { class: 'sheettools' }, h('p', {}, h('b', {}, 'Your sheet.'), ' Everything from this lesson on one page. You find it again on the map and in the Library.'), coverButton(page)), page),
     h('footer', { class: 'deckfoot' }, h('div', { class: 'footin' }, h('div', { class: 'note' }, h('p', {}, open.length ? 'These stages are still open:' : tested ? `Your rating in this topic: ${rated(topic)}` : 'Ten questions, and you have a rating in this topic.')),
@@ -101,7 +101,7 @@ export function lessonPage(l, n, onLeave) {
   const tabs = h('nav', { class: 'stages', 'aria-label': 'Stages of this lesson' }, STAGES.map((s, i) => h('a', { href: `#/lesson/${l.id}/${i + 1}`, class: r.done[s.id] ? 'done' : '', 'aria-current': i === n ? 'step' : null, 'aria-label': s.name, title: s.about }, icon(r.done[s.id] && i !== n ? 'check' : s.id), h('span', {}, s.name))));
   const snd = h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Sound effects', 'aria-pressed': String(soundsOn()), onclick: () => { setSounds(!soundsOn()); snd.setAttribute('aria-pressed', String(soundsOn())); fill(snd, icon(soundsOn() ? 'sound' : 'mute')); sfx('tap'); } }, icon(soundsOn() ? 'sound' : 'mute'));
   root.append(h('header', { class: 'playtop' }, h('a', { class: 'iconbtn', href: '#/map/' + l.track, 'aria-label': 'Close the lesson' }, icon('close')), h('span', { class: 'playname' }, l.short), tabs, chip(), h('button', { type: 'button', class: 'iconbtn tonotes', 'aria-label': 'Sheet for this lesson', title: 'The whole lesson on one page', onclick: () => peek(l) }, icon('book')), snd), place);
-  const cards = { guess: () => [guessCard(l, r)], discover: () => discover(l, r), play: () => play(l), dig: () => dig(l, r), teach: () => teach(l, r), invent: () => invent(l, r) }[stage.id]();
+  const cards = { guess: () => [guessCard(l, r)], discover: () => discover(l, r), play: () => play(l, r), dig: () => dig(l, r), teach: () => teach(l, r), invent: () => invent(l, r) }[stage.id]();
   // What counts as done: every card seen, and for games every one that is not an expert mission.
   const passed = () => stage.id === 'play' ? l.builds.filter(b => b.kind === 'sim').every(b => r.builds[key(b)]?.done) : stage.id === 'invent' ? !!r.challenged : true;
   const pos = (r.pos ||= {}), start = r.done[stage.id] ? 0 : Math.min(pos[stage.id] || 0, cards.length - 1);

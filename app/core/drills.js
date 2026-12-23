@@ -13,6 +13,8 @@ export function make(r, q, right, wrong, y, { unit = '', pre } = {}) {
   return { q, o, a: o.indexOf(good), y, pre };
 }
 const P = list => Object.assign(r => { const [q, right, wrong, y] = pick(r, list); return make(r, q, right, wrong, y); }, { list });
+// The same for lesson files: with the difficulty in front.
+export const at = (d, f) => Object.assign(f, { d }), picks = (d, list) => Object.assign(P(list), { d });
 const bin = (n, w) => n.toString(2).padStart(w, '0');
 const EL = [['hydrogen', 1], ['helium', 2], ['carbon', 6], ['nitrogen', 7], ['oxygen', 8], ['neon', 10], ['sodium', 11], ['magnesium', 12], ['aluminium', 13], ['silicon', 14], ['phosphorus', 15], ['sulfur', 16], ['chlorine', 17]];
 

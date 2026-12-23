@@ -1,0 +1,2 @@
+// Short ways to write tasks. P pick one, N guess a number, O put in order, M match pairs, S sort into two groups.
+export const P = (q, o, a, y) => ({ type: 'pick', q, o, a, y }), N = (q, min, max, a, unit, y, log = false) => ({ type: 'num', q, min, max, a, unit, y, log }), O = (q, items, y) => ({ type: 'order', q, items, y }), M = (q, pairs, y) => ({ type: 'match', q, pairs, y }), S = (q, bins, items, y) => ({ type: 'sort', q, bins, items, y });

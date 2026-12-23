@@ -3,6 +3,7 @@ import software from './software.js';
 import ai from './ai.js';
 import base from './foundations.js';
 import play from './play.js';
+import newer from './lessons/index.js';
 // The subjects. Each one has its own map, rating and colour (a class with the id in style.css).
 // ground is written below the first lesson of the map. A new subject needs an entry here, units below, and its lessons.
 export const tracks = [
@@ -10,10 +11,11 @@ export const tracks = [
   { id: 'software', name: 'Software', icon: 'code', about: 'From one instruction to systems that never lose data', ground: 'You start here, with one instruction' },
   { id: 'ai', name: 'AI', icon: 'networks-deep', about: 'From a line through some dots to a model on your own machine', ground: 'You start here, with a line through some dots' },
 ];
-const all = Object.fromEntries([...Object.values(base), ...hardware, ...software, ...ai].map(l => [l.id, l]));
+const all = Object.fromEntries([...Object.values(base), ...hardware, ...software, ...ai, ...newer].map(l => [l.id, l]));
 // The way through the app, from the bottom up. Every unit ends with a checkpoint.
 export const units = [
-  { id: 'matter', track: 'hardware', name: 'Matter', about: 'What the world is made of, and what makes it move', ids: ['atoms', 'electricity', 'silicon'] },
+  { id: 'matter', track: 'hardware', name: 'Matter', about: 'What the world is made of, and what makes it move', ids: ['atoms', 'electricity', 'bands', 'silicon', 'diodes'] },
+  { id: 'circuits', track: 'hardware', name: 'Circuits', about: 'What a handful of simple parts can do when you connect them the right way', ids: ['branches', 'capacitor', 'coils', 'filters', 'amplifier', 'supply'] },
   { id: 'switches', track: 'hardware', name: 'Switches', about: 'From one switch to a circuit that calculates', ids: ['transistor', 'bits', 'gates', 'adder'] },
   { id: 'machine', track: 'hardware', name: 'The machine', about: 'Memory, processor, and why it cannot simply go faster', ids: ['memory', 'cpu', 'hierarchy', 'limits'] },
   { id: 'programs', track: 'software', name: 'Programs', about: 'Telling the machine what to do, and doing it well', ids: ['program', 'code', 'variables', 'algorithms'] },
@@ -25,7 +27,13 @@ export const units = [
 // What each lesson builds on. This makes the tree of a map, and the hint "builds on" of a lesson. Lessons of other subjects are fine.
 // Within a unit a lesson must come after everything it needs. Nothing is locked because of this.
 export const needs = {
-  atoms: [], electricity: ['atoms'], silicon: ['electricity'],
+  atoms: [], electricity: ['atoms'], bands: ['electricity'], silicon: ['bands'], diodes: ['silicon'],
+  branches: ['electricity'],
+  capacitor: ['branches'],
+  coils: ['branches'],
+  filters: ['capacitor', 'coils'],
+  amplifier: ['branches', 'diodes'],
+  supply: ['filters', 'amplifier'],
   transistor: ['silicon'], bits: ['electricity'], gates: ['transistor', 'bits'], adder: ['gates'],
   memory: ['gates'], cpu: ['adder', 'memory'], hierarchy: ['cpu', 'memory'], limits: ['transistor', 'cpu'],
   program: ['cpu'], code: ['program'], variables: ['program', 'memory'], algorithms: ['code', 'variables'],
@@ -34,7 +42,7 @@ export const needs = {
   embeddings: ['networks-deep'], attention: ['embeddings'], generation: ['attention'],
   assistant: ['generation'], running: ['generation', 'hierarchy'],
 };
-export const lessons = units.flatMap(u => u.ids.map(id => ({ ...all[id], unit: u.id, play: play[id], builds: [...(play[id].games || []), ...all[id].builds] })));
+export const lessons = units.flatMap(u => u.ids.map(id => { const l = all[id], p = play[id] || l.play; return { ...l, unit: u.id, play: p, builds: [...(p.games || []), ...l.builds] }; }));
 export const byId = Object.fromEntries(lessons.map(l => [l.id, l]));
 export const trackById = Object.fromEntries(tracks.map(t => [t.id, t]));
 export const unitsOf = track => units.filter(u => u.track === track);

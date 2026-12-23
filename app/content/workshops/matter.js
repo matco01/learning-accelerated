@@ -1,0 +1,53 @@
+// Workshop of the unit Matter: a light with a colour the learner chose. Each field is explained at the top of index.js.
+import { clamp } from '../../core/ease.js';
+import { MIXES, colorOf, kindOf, familyFor, grown, judge, power10 } from '../../core/physics.js';
+const eV = d => 1240 / d.nm, got = d => d.crystal || grown(familyFor(d.nm), 0), volts = d => MIXES[got(d).m].volts, percent = d => Math.max(1, Math.round(got(d).eff * 100)), milliwatts = d => volts(d) * 20 * percent(d) / 100;
+const photons = d => milliwatts(d) / 1000 / (eV(d) * 1.602e-19), hit = d => Math.min(95, Math.round(photons(d) / (0.02 / 1.602e-19) * 100)), fix = (x, n) => Number(x.toFixed(n)), gap = d => d.nm > 535 && d.nm < 600;
+// The best share, for the last hint.
+const bestShare = d => { const m = familyFor(d.nm), M = MIXES[m]; let b = null; for (let s = 0; s <= M.max; s += M.step) { const c = grown(m, s); if (judge(c, d.nm) === 'ok' && (!b || Math.abs(c.nm - d.nm) < Math.abs(b.nm - d.nm))) b = c; } return b; };
+const ohms = d => Math.round((5 - volts(d)) / 0.02);
+
+export default {
+  id: 'matter', name: 'A light in your colour', time: 'About 30 minutes', from: 'diodes', uses: ['atoms', 'electricity', 'bands', 'silicon', 'diodes'],
+  about: 'You choose a colour. Then you grow the crystal for it, give it a border, and build the lamp.',
+  steps: [
+    { id: 'colour', kind: 'set', name: 'Choose your colour', key: 'nm', label: 'Wavelength', min: 400, max: 645, step: 5, start: 470, show: v => `${v} nm`, say: 'An LED has exactly one colour, and its crystal decides which. Which one do you want?', word: v => kindOf(v)[0].toUpperCase() + kindOf(v).slice(1), tone: colorOf, button: 'This one',
+      why: d => d.nm < 430 ? 'Violet at about 405 nm hardens the resin in many 3D printers.' : d.nm < 500 ? 'Without blue there would be no white LED: inside a usual one sits a blue crystal under a yellow phosphor.' : d.nm < 556 ? 'Green is harder to make than blue. In step 3 you will see why.' : d.nm < 600 ? 'You chose the hardest region of all. You will meet the reason in step 3.' : 'Red came first: a red LED that everybody could see shone in 1962. Blue took another 30 years.',
+      row: d => ['Colour', `${d.nm} nm, ${kindOf(d.nm)}`] },
+    { id: 'energy', kind: 'number', name: 'The energy of one photon', skillAt: 'bands', d: 1000, q: d => `Your light has a wavelength of **${d.nm} nm**. How much energy does one of its photons carry?`, unit: 'eV', a: eV, how: d => `1240 ÷ ${d.nm}`, tol: 0.02,
+      hints: ['The shorter the wave, the more energy. One number connects the two. You used it in Bands.', 'Energy in eV = 1240 ÷ wavelength in nm.', d => `1240 ÷ ${d.nm}`],
+      why: d => `So your crystal needs a gap of about **${fix(eV(d), 2)} eV**: an electron that falls across it gives away exactly that. Silicon has 1.12 eV. Far too little for light you can see.`, row: d => ['One photon', `${fix(eV(d), 2)} eV`] },
+    { id: 'crystal', kind: 'sim', name: 'Grow the crystal', sim: d => ({ id: 'grow', opts: { target: d.nm } }), take: (d, x) => { d.crystal = x.got; }, look: ['bands'],
+      say: d => `You need a gap of **${fix(eV(d), 2)} eV**, and no pure crystal has it. But gaps can be mixed. Gallium nitride starts at 363 nm, and indium pulls it towards red. The phosphide starts at 649 nm, and aluminium pulls it towards green.`,
+      hints: ['Which of the two starts closer to your colour? The more you have to mix in, the worse the crystal gets.', 'Grow two crystals with different shares. How many nanometres did one percent change? Then calculate how far it still is.', d => { const c = bestShare(d); return `${MIXES[c.m].name} with about ${c.share}% ${MIXES[c.m].add}.`; }],
+      why: d => gap(d) ? 'Your crystal shines weakly, and that is not your fault. Nobody has found one that is really good between green and amber. It is called the **green gap**, and whoever closes it gets white light without phosphor.' : 'Grow, measure, correct: this is how it is really done. Factories even turn the same knob: a little more indium, a little more red.', row: d => ['Crystal', MIXES[got(d).m].formula(got(d).share)] },
+    { id: 'layers', kind: 'sim', name: 'Give it a border', sim: d => ({ id: 'layers', opts: { target: d.nm } }), take: (d, x) => { d.layers = x.got; }, look: ['silicon', 'diodes'],
+      say: 'Pure, your crystal hardly conducts. In both kinds, foreign atoms can take the place of gallium, and gallium has **3 outer electrons**.',
+      hints: ['In Silicon you did it with phosphorus and boron. Here you count against gallium: which atom brings one electron more, and which one less?', 'Silicon brings one too many, magnesium one too few. One layer each. Then the battery has to push both towards the border.', 'Magnesium above, silicon below, and plus above.'],
+      why: 'With blue, the magnesium layer was the part that nobody could do. Hydrogen from the oven clung to the magnesium and switched it off. Akasaki and Amano woke it up with an electron beam in 1989, and in 1992 Nakamura found that heating it is enough. In 2014 they got the Nobel Prize.', row: d => ['Layers', d.layers?.top === 'si' ? 'silicon above, magnesium below' : 'magnesium above, silicon below'] },
+    { id: 'resistor', kind: 'number', name: 'Protect it', skillAt: 'electricity', d: 1050, q: d => `Your light runs on **5 volts**. At **20 mA**, your LED takes **${volts(d)} volts**. Which resistor does it need?`, unit: 'Ω', a: ohms, how: d => `(5 − ${volts(d)}) ÷ 0.02`,
+      hints: ['The resistor has to take the volts that the LED leaves over.', 'Resistance = volts ÷ amps. And 20 mA are 0.02 A.', d => `(5 − ${volts(d)}) ÷ 0.02`],
+      why: d => `Your box has no resistor with exactly ${ohms(d)} Ω? Then take the next larger one. A smaller one would let more current through than planned.`, row: d => ['Resistor', `${ohms(d)} Ω or a little more`] },
+    { id: 'build', kind: 'sim', name: 'Build it', sim: d => ({ id: 'board', levels: ['ownlight'], opts: { hint: null, colors: { led: got(d).m === 'nitride' ? 'blue' : 'red', light: colorOf(d.nm) } } }), take: (d, x) => { d.ohms = x.boards?.ownlight?.parts.find(p => p.t === 'resistor')?.v; }, look: ['electricity'],
+      sol: d => ['ownlight', [{ t: 'resistor', at: '0,0,h', v: got(d).m === 'nitride' ? 100 : 150 }, { t: 'led', at: '1,0,v' }, { t: 'wire', at: '1,1,v' }, { t: 'wire', at: '1,2,v' }, { t: 'wire', at: '0,3,h' }]],
+      hints: ['It has to be one closed path: from plus through the resistor and the LED back to minus.', 'The arrow of the LED points along the current, away from plus. Tap a part to turn it or to change its value.', d => `Resistor: ${got(d).m === 'nitride' ? 100 : 150} Ω. Then the LED, and wires for the rest of the way.`],
+      why: 'It shines. From the choice of the atoms to the finished lamp, every decision in it was yours.', row: d => ['Circuit', `5 V, ${d.ohms || '?'} Ω`] },
+    { id: 'light', kind: 'number', name: 'How much light is it?', skillAt: 'diodes', d: 1150, q: d => `Your LED takes **${volts(d)} volts** and **20 mA**. A good one of this colour turns about **${percent(d)}%** of that into light. How many milliwatts of light come out?`, unit: 'mW', a: milliwatts, how: d => `${volts(d)} × 20 × ${percent(d) / 100}`, tol: 0.05,
+      hints: ['First the power that goes in, then the part of it that becomes light.', 'Power = volts × amps. With milliamps you get milliwatts.', d => `${volts(d)} × 20 × ${percent(d) / 100}`],
+      why: d => `That is ${power10(photons(d))} photons every second. Of 100 electrons that go through, about ${hit(d)} send a photon out. The rest becomes heat.`, row: d => ['Light', `${fix(milliwatts(d), 1)} mW, ${power10(photons(d))} photons per second`] },
+    { id: 'idea', kind: 'idea', name: 'And now something of your own', say: 'A lamp with exactly one colour can do things that white light cannot.', sparks: ['A clip on your finger sends red and infrared light through it and reads the oxygen in your blood.', 'Plants use mostly red and blue light, so lamps for greenhouses often leave out most of the rest.', 'An LED also works backwards: it notices light of its own colour.'], q: 'What could your colour be good for?', breaks: d => `My own light: ${d.nm} nm, ${kindOf(d.nm)}`, row: d => d.idea ? ['Your idea', d.idea] : null },
+  ],
+  more: [{ t: 'US Department of Energy, 2022: how efficient LEDs of each colour are, and the green gap (page 64)', u: 'https://www.energy.gov/sites/default/files/2022-02/2022-ssl-rd-opportunities.pdf' }, { t: 'Nobel Prize 2014: how blue light was made', u: 'https://www.nobelprize.org/prizes/physics/2014/popular-information/' }],
+  end: d => `Your own light: ${d.nm} nm, ${kindOf(d.nm)}`,
+  caption: has => has('build') ? 'It shines, in exactly your colour.' : has('layers') ? 'The crystal has its border. Now it needs current.' : has('crystal') ? 'The crystal is grown. It does not shine yet.' : has('colour') ? 'The case is empty. The crystal is still missing.' : 'An empty case for a light.',
+  // The LED, and how far it is.
+  draw(g, d, t, has) {
+    const col = colorOf(d.nm || 470), c = g.c, on = has('build') ? 0.85 + 0.15 * Math.sin(t * 2) : 0; g.clear();
+    if (on) { const gl = c.createRadialGradient(240, 88, 8, 240, 88, 230); gl.addColorStop(0, col + 'd0'); gl.addColorStop(0.35, col + '55'); gl.addColorStop(1, col + '00'); c.fillStyle = gl; c.fillRect(0, 0, 480, 200); }
+    if (has('build')) for (const x of [222, 262]) g.line(x, 140, x, 172, { line: 'soft', lw: 5 });
+    const dome = []; for (let i = 0; i <= 24; i++) { const a = Math.PI + i / 24 * Math.PI; dome.push([240 + Math.cos(a) * 52, 66 + Math.sin(a) * 50]); } dome.push([292, 128], [302, 128], [302, 140], [178, 140], [178, 128], [188, 128]);
+    g.path(dome, { fill: on ? col : has('colour') ? col : 'code', line: null, close: true, a: on ? 0.55 : has('colour') ? 0.14 : 0.6 }); g.path(dome, { line: on ? '#ffffff' : 'soft', lw: 2.5, close: true, a: on ? 0.8 : 1 });
+    if (has('crystal')) { g.box(212, 86, 56, 30, { fill: on ? '#ffffff' : col, r: 4, a: on ? 0.95 : 1 }); if (has('layers')) { g.box(212, 86, 56, 12, { fill: '#e2894c', r: 3, a: on ? 0.35 : 0.95 }); g.box(212, 104, 56, 12, { fill: '#5b9bff', r: 3, a: on ? 0.35 : 0.95 }); } } else g.path([[212, 86], [268, 86], [268, 116], [212, 116]], { line: 'soft', lw: 2, dash: [4, 5], close: true });
+    for (let n = 380; n < 700; n += 4) { c.fillStyle = colorOf(n); c.globalAlpha = 0.9; c.fillRect(80 + (n - 380), 184, 4.6, 7); } c.globalAlpha = 1; if (d.nm) { const x = clamp(80 + d.nm - 380, 80, 400); g.path([[x, 182], [x - 6, 173], [x + 6, 173]], { fill: 'ink', line: null, close: true }); }
+  },
+};

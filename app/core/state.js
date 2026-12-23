@@ -1,6 +1,7 @@
 // The saved state: its shape, its conversion from older versions, and what counts as learned.
 import { newCard } from './review.js';
 import { blankRating, blend, DEEP } from './rating.js';
+import { mergeShop } from './shops.js';
 export const STAGES = [
   { id: 'guess', name: 'Guess', about: 'Commit to an answer first' },
   { id: 'discover', name: 'Discover', about: 'See it move, and answer as you go' },
@@ -10,7 +11,7 @@ export const STAGES = [
   { id: 'invent', name: 'Invent', about: 'Break a rule and see what follows' },
 ];
 export const NEEDED = ['guess', 'discover', 'play', 'dig', 'teach'];
-export const blank = () => ({ version: 2, lessons: {}, cards: {}, ideas: [], questions: [], lab: { solved: {}, circuits: {}, sims: {} }, drills: {}, units: {}, log: {}, stars: {}, settings: {}, rating: blankRating(), asked: {}, climb: { best: 0, runs: 0 } });
+export const blank = () => ({ version: 2, lessons: {}, cards: {}, ideas: [], questions: [], lab: { solved: {}, circuits: {}, sims: {} }, drills: {}, units: {}, log: {}, stars: {}, settings: {}, rating: blankRating(), asked: {}, climb: { best: 0, runs: 0 }, shops: {} });
 export const isState = x => !!x && typeof x === 'object' && (x.version === 1 || x.version === 2) && !!x.lessons && typeof x.lessons === 'object' && !!x.cards && Array.isArray(x.ideas) && Array.isArray(x.questions);
 export const key = b => `${b.kind}-${b.id}${b.levels ? '-' + b.levels[0] : ''}`;
 
@@ -57,6 +58,7 @@ export function merge(a, b, lessons, cardsOf, today) {
   out.cards = each(out.cards, other.cards, more(c => c.seen || 0)); out.drills = each(out.drills, other.drills, more(count)); out.asked = each(out.asked, other.asked, more(q => q[0] + q[2] / 1e6));
   out.ideas = list(out.ideas, other.ideas); out.questions = list(out.questions, other.questions); out.stars = each(a.stars, other.stars, Math.max);
   out.units = each(a.units, other.units, (x, y) => ({ best: Math.max(x.best || 0, y.best || 0), passed: !!(x.passed || y.passed), at: early(x.at, y.at) }));
+  out.shops = each(a.shops, other.shops, mergeShop);
   out.log = each(a.log, other.log, (x, y) => each(x, y, Math.max)); out.climb = { best: Math.max(a.climb.best, other.climb.best), runs: Math.max(a.climb.runs, other.climb.runs) };
   out.lab = { solved: { ...other.lab.solved, ...a.lab.solved }, circuits: { ...other.lab.circuits, ...a.lab.circuits }, sims: { ...other.lab.sims, ...a.lab.sims } };
   out.settings = { ...other.settings, ...a.settings }; const own = [...new Set([...(a.settings.problems || []), ...(other.settings.problems || [])])]; if (own.length) out.settings.problems = own;

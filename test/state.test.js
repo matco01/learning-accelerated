@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lessons, cardsOf } from '../app/content/index.js';
-import { drills, drillFor } from '../app/core/drills.js';
+import { drillsOf } from '../app/core/bank.js';
 import { rng } from '../app/core/ai.js';
 import { gradeCard } from '../app/core/review.js';
 import * as S from '../app/core/state.js';
 test('fresh problems: every lesson has some, and each has exactly one right answer among different options', () => {
   for (const l of lessons) {
-    assert.ok(drills[l.id], l.id + ' has no problems'); const seen = new Set();
+    assert.ok(drillsOf(l).length, l.id + ' has no problems'); const seen = new Set();
     for (let seed = 1; seed <= 400; seed++) {
-      const d = drillFor(l.id, rng(seed)), at = `${l.id} seed ${seed}: ${d.q}`;
+      const r = rng(seed), all = drillsOf(l), d = all[Math.floor(r() * all.length)](r), at = `${l.id} seed ${seed}: ${d.q}`;
       assert.ok(d.q && d.y && d.o.length >= 2 && d.o.length <= 4, at); assert.ok(Number.isInteger(d.a) && d.o[d.a] !== undefined, at);
       assert.equal(new Set(d.o.map(String)).size, d.o.length, at + ' | ' + d.o.join(' | ')); assert.doesNotMatch([d.q, d.y, d.pre || '', ...d.o].join(' '), /undefined|NaN|Infinity|\d\.\d{6,}/, at); seen.add(d.q + (d.pre || '') + d.o.join());
     }

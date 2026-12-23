@@ -13,7 +13,7 @@ export const nice = n => Math.round(n).toLocaleString('en');
 // win(text, clean, tip): clean means solved in the best way. When every level is solved the mission is done.
 export function levels(root, ctx, list, play) {
   const d = ctx.data; d.ok ||= {}; d.clean ||= {}; let at = list.findIndex((_, i) => !d.ok[i]), stop = () => {}; if (at < 0) at = 0;
-  const tabs = h('div', { class: 'ladder', role: 'group', 'aria-label': 'Levels' }), goal = h('p', { class: 'goal' }), box = h('div'), end = h('div'); root.append(tabs, goal, box, end);
+  const tabs = h('div', { class: 'ladder', role: 'group', 'aria-label': 'Levels', hidden: list.length < 2 }), goal = h('p', { class: 'goal' }), box = h('div'), end = h('div'); root.append(tabs, goal, box, end);
   const tab = () => fill(tabs, list.map((l, i) => h('button', { type: 'button', class: `rung ${d.ok[i] ? 'done' : ''}`, 'aria-pressed': String(i === at), disabled: i > 0 && !d.ok[i] && !d.ok[i - 1], onclick: () => open(i) }, h('i', {}, d.ok[i] ? icon('check') : i + 1), h('span', {}, l.name))));
   function open(i) {
     stop(); at = i; let over = false; const l = list[i]; tab(); goal.textContent = l.goal; fill(end); box.replaceChildren();

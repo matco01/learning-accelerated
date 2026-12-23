@@ -1,6 +1,6 @@
 # Learn Accelerated: product plan
 
-Status: version 4 is built: subjects with their own maps, and an app for Android. See `TASKS.md` for what comes next.
+Status: version 5 is built: the first two units of the larger curriculum, with worked examples, a circuit board and workshops. `CURRICULUM.md` lists all lessons to come, and `TASKS.md` says what is next.
 
 ## Goal
 
@@ -32,7 +32,7 @@ Every lesson is a question about something real, such as "How can a solid piece 
 |---|---|---|
 | Guess | Picks an answer and says how sure they are, before seeing anything | Trying first, even wrongly, makes the real answer stick better |
 | Discover | Watches a short moving scene, gets the idea in three short lines and a comparison, and answers a question about it. Missed tasks come back at the end. Then the guess is resolved | Recalling at once beats watching on. A picture and a voice together beat a page of text. A comparison ties the new thing to a known one |
-| Play | Predicts the result, then solves a game with the real mechanism | A wrong prediction shows a gap that reading hides |
+| Play | In newer lessons first works out a number: watches one example, does one step by step, then one alone. Then predicts the result and solves a game with the real mechanism | Help that shrinks from example to example beats starting with a blank page. A wrong prediction shows a gap that reading hides |
 | Dig | Taps down a chain of "why" until it ends in a law, a trade-off, a habit or something nobody knows | Goes from surface facts to causes, and shows where invention is possible |
 | Teach | Puts the causes in order, finds the mistake in somebody else's explanation, then explains it out loud without the technical words | Unclear explanations reveal unclear understanding |
 | Invent | Breaks an assumption, writes one sentence and picks the cheapest test. Can be skipped | Turns knowledge into ideas |
@@ -40,6 +40,16 @@ Every lesson is a question about something real, such as "How can a solid piece 
 At the end the user gets a **principle**: the idea of the lesson in one line that works in other fields too, such as "Let a small signal control a large flow without being part of it". Principles are the raw material for the Forge. Below it is the **sheet**: the whole lesson on one page, like a page in a notebook, with pictures, words, formulas, causes, typical mistakes and room for an own note. It can be covered for testing oneself, and printed.
 
 Whoever opens a finished stage again gets other questions.
+
+## The workshop
+
+Recognising a right answer is not the same as being able to do something. So a unit ends with a workshop: one real thing, built in 30 to 60 minutes from everything the unit taught.
+
+- The learner decides something at the start, and every number after that follows from it.
+- There is nothing to choose from. Numbers are typed, circuits built, crystals grown until they fit.
+- Three hints per step, from a nudge to the way itself. After that the app can do the step, but then it does not count as done alone.
+- A picture and a data sheet grow with every step. At the end stands an idea of the learner's own, which goes to the Forge.
+- Everything is saved at every step.
 
 ## The rating
 
@@ -66,7 +76,8 @@ It works like in chess. The user and every question have a number on the same sc
 |---|---|
 | Start | A short plan for today (recall first, then the next lesson, then one idea) and a card for every subject |
 | Maps | One for each subject: a tree like a circuit board, with a checkpoint after every unit. A tap on a lesson shows its stages and what it builds on. Current flows where something is learned |
-| Practice | Rated rounds from a pool of about 2,000 kinds of questions, many with new numbers every time. Old questions come back at growing intervals. Also one topic, one skill, weak spots, and the Climb: harder with every right answer, over after three mistakes |
+| Practice | Rated rounds from a pool of about 2,700 kinds of questions, many with new numbers every time. Old questions come back at growing intervals. Also one topic, one skill, weak spots, and the Climb: harder with every right answer, over after three mistakes |
+| Workshops | One bigger thing per unit, built step by step. On the map between the lessons and the checkpoint |
 | Checkpoints | Ten mixed questions per unit, eight to pass. Also the way to skip a unit |
 | Arcade | All games and code missions, up to three stars each: solving it, predicting right, the best solution |
 | Forge | Three cards (a principle the user knows, a real problem, a twist), one sentence, and a first test aimed at the biggest worry |

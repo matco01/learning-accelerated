@@ -3,6 +3,7 @@ import { h, s } from './ui.js';
 import { icon } from './icons.js';
 import { state } from './store.js';
 import { tracks, trackById, unitsOf, lessonsOf, lessons, byId, needs, cardsOf } from './content/index.js';
+import { shops } from './content/workshops/index.js';
 import { STAGES, doneCount, nextStage, strength } from './core/state.js';
 import { plan, wirePath } from './core/tree.js';
 import { pips } from './lesson.js';
@@ -16,6 +17,8 @@ export function nextLesson(track) {
   if (last && (!track || last.track === track)) { const same = lessonsOf(last.track), i = same.indexOf(last), found = begun(last) ? last : [...same.slice(i), ...same.slice(0, i)].find(l => !isDone(l)); if (found) return found; }
   return list.find(begun) || list.find(l => !isDone(l));
 }
+// The workshop that waits: begun, or all lessons of its unit are learned.
+export const nextShop = () => shops.find(w => !state.shops[w.id]?.doneAt && (Object.keys(state.shops[w.id]?.steps || {}).length || w.uses.every(x => isDone(byId[x]))));
 export const stageHref = l => `#/lesson/${l.id}/${Math.max(0, nextStage(state, l.id)) + 1}`;
 
 // Links to all subjects, the open one marked. href(id) says where each one leads; all adds a link for everything.
@@ -26,8 +29,8 @@ export function subjectTabs(current, href, all = null) {
 
 // The map of a subject lying on its side, small. It lights up from the left with every lesson.
 export function miniMap(track) {
-  const p = plan(unitsOf(track), needs, { width: 78, row: 34, gate: 20, head: 12 }), next = nextLesson(track), on = id => isDone(byId[id]), lit = w => w.kind === 'trunk' ? !!state.units[w.unit]?.passed : w.kind === 'root' ? on(w.b) : on(w.a) && (!w.b || on(w.b));
-  const wires = p.wires.map(w => s('path', { d: wirePath(w.from.x, w.from.y, w.to.x, w.to.y, 5), class: lit(w) ? 'live' : '' }));
+  const p = plan(unitsOf(track), needs, { width: 78, row: 34, gate: 20, head: 12 }), next = nextLesson(track), on = id => isDone(byId[id]), lit = w => w.kind === 'trunk' || w.kind === 'exit' ? !!state.units[w.unit]?.passed : w.kind === 'root' ? on(w.b) : on(w.a) && (!w.b || on(w.b));
+  const wires = p.wires.map(w => s('path', { d: wirePath(w.from.x, w.from.y, w.to.x, w.to.y, 5, { far: 17 }), class: lit(w) ? 'live' : '' }));
   const parts = p.parts.map(q => s('rect', { x: q.x - 7, y: q.y - 7, width: 14, height: 14, rx: 4, class: on(q.id) ? 'live' : byId[q.id] === next ? 'next' : '' })), gates = p.gates.map(q => s('circle', { cx: q.x, cy: q.y, r: 4, class: state.units[q.id]?.passed ? 'live' : '' }));
   return s('svg', { class: 'minimap', viewBox: `0 0 ${p.height} ${p.width}`, preserveAspectRatio: 'xMinYMid meet', 'aria-hidden': 'true' }, s('g', { transform: `matrix(0 1 -1 0 ${p.height} 0)` }, wires, gates, parts));
 }

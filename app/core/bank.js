@@ -2,6 +2,8 @@
 // and picks the one that fits the learner best right now: not too easy, not asked lately, and mistakes come back.
 import { drills, LEVEL } from './drills.js';
 import { hard } from './hard.js';
+// Problems of a lesson: from the two files here, or from the file of the lesson itself.
+export const drillsOf = l => drills[l.id] || l.drills || [], hardOf = l => hard[l.id] || l.hard || [];
 const mixed = (r, list) => list.map(v => [r(), v]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 const some = (r, list, n) => mixed(r, list).slice(0, n);
 const cap = t => t[0].toUpperCase() + t.slice(1), dot = t => /[.!?]$/.test(t) ? t : t + '.';
@@ -40,8 +42,8 @@ export function templates(l, B, checks = [], names = {}, because = {}) {
   chain.slice(1).forEach((c, i) => add('before' + i, 'causes', 1000, 0.25, r => option(`**${c}.** What has to happen right before that?`, chain[i], some(r, chain.filter((_, k) => k !== i && k !== i + 1), 3), `First: ${chain[i].toLowerCase()}. Then: ${c.toLowerCase()}.`)));
   l.whys.forEach((w, i) => add('why' + i, 'causes', 940 + i * 90, 1 / 3, () => option(w.q, l.play.whys[i][0], l.play.whys[i].slice(1), null, { why: w.a })));
   checks.forEach((c, i) => add('task' + i, c.type === 'num' ? 'numbers' : c.type === 'pick' ? 'apply' : 'facts', c.type === 'pick' ? 980 : 1040, c.type === 'pick' ? 1 / c.o.length : 0.1, () => c));
-  [...(drills[l.id] || []), ...(hard[l.id] || [])].forEach((f, i) => {
-    if (f.list) f.list.forEach(([q, right, wrong, y], k) => add(`pick${i}.${k}`, 'apply', LEVEL[l.id]?.[i] || 1080, 1 / (wrong.length + 1), () => option(q, right, wrong.slice(0, 3), y)));
+  [...drillsOf(l), ...hardOf(l)].forEach((f, i) => {
+    if (f.list) f.list.forEach(([q, right, wrong, y], k) => add(`pick${i}.${k}`, 'apply', f.d || LEVEL[l.id]?.[i] || 1080, 1 / (wrong.length + 1), () => option(q, right, wrong.slice(0, 3), y)));
     else add('calc' + i, 'numbers', f.d || LEVEL[l.id]?.[i] || 1120, 0.25, r => { const p = f(r); return { type: 'option', ...p, fixed: true }; });
   });
   return out;

@@ -4,32 +4,33 @@ import fs from 'node:fs';
 import { lessons, tracks, units, LABELS, allCards } from '../app/content/index.js';
 import { missions } from '../app/core/missions.js';
 import { LEVELS } from '../app/core/logic.js';
+import { LEVELS as BOARD } from '../app/core/board.js';
+import { hasIcon } from '../app/icons.js';
 import { key, STAGES } from '../app/core/state.js';
 import checks from '../app/content/checks.js';
-import play from '../app/content/play.js';
 import { PROBLEMS, TWISTS, RISKS } from '../app/content/forge.js';
 import { photos, videos } from '../app/content/media.js';
 const read = p => fs.readFileSync(new URL('../app/' + p, import.meta.url), 'utf8');
 const distinct = (list, at) => assert.equal(new Set(list).size, list.length, at + ': two options are the same');
 test('every lesson is complete and points to things that exist', () => {
-  const simSource = ['hardware', 'software', 'ai', 'gatelab', 'foundations', 'games'].map(f => read(`sims/${f}.js`)).join('\n'), icons = read('icons.js'), ids = new Set();
+  const simSource = ['hardware', 'software', 'ai', 'gatelab', 'foundations', 'games', 'board', 'physics'].map(f => read(`sims/${f}.js`)).join('\n'), ids = new Set();
   for (const l of lessons) {
     assert.ok(!ids.has(l.id), 'duplicate ' + l.id); ids.add(l.id);
     assert.ok(tracks.some(t => t.id === l.track) && LABELS[l.end], l.id);
     for (const k of ['short', 'title', 'hook', 'answer', 'endNote']) assert.ok(l[k]?.length > 3, `${l.id}.${k}`);
     assert.ok(l.whys.length >= 5 && l.study.length >= 3 && l.cards.length >= 4 && l.challenges.length === 2 && l.builds.length && l.explain.points.length >= 4 && l.trap.wrong && l.trap.right, l.id);
     for (const j of l.explain.jargon) assert.equal(j, j.toLowerCase(), l.id);
-    for (const b of l.builds) { assert.ok(b.title && b.goal, l.id); if (b.kind === 'code') assert.ok(missions[b.id], b.id); else assert.match(simSource, new RegExp(`export (function|const) ${b.id}\\b`)); for (const v of b.levels || []) assert.ok(LEVELS.some(x => x.id === v), v); }
-    assert.ok(l.builds.some(b => b.kind === 'sim'), l.id + ' has no game'); assert.match(icons, new RegExp(`[ {']${l.id}'?: 'M`), l.id + ' has no icon');
-    const text = JSON.stringify(l); assert.equal((text.match(/\*\*/g) || []).length % 2, 0, 'unbalanced ** in ' + l.id); assert.equal(text.split('[[').length, text.split(']]').length, 'unbalanced [[ in ' + l.id);
+    for (const b of l.builds) { assert.ok(b.title && b.goal, l.id); if (b.kind === 'code') assert.ok(missions[b.id], b.id); else assert.ok(new RegExp(`export (function|const) ${b.id}\\b`).test(simSource), `${l.id}: there is no game ${b.id}`); for (const v of b.levels || []) assert.ok(b.id === 'board' ? BOARD[v] : LEVELS.some(x => x.id === v), v); }
+    assert.ok(l.builds.some(b => b.kind === 'sim'), l.id + ' has no game'); assert.ok(hasIcon(l.id), l.id + ' has no icon');
+    const text = ['short', 'title', 'hook', 'answer', 'whys', 'endNote', 'study', 'trap', 'explain', 'challenges', 'cards'].map(k => JSON.stringify(l[k])).join('\n'); assert.equal((text.match(/\*\*/g) || []).length % 2, 0, 'unbalanced ** in ' + l.id); assert.equal(text.split('[[').length, text.split(']]').length, 'unbalanced [[ in ' + l.id);
   }
-  for (const s of STAGES) assert.match(icons, new RegExp(` ${s.id}: 'M`), s.id);
+  for (const s of STAGES) assert.ok(hasIcon(s.id), s.id);
   assert.equal(Object.keys(allCards).length, lessons.reduce((n, l) => n + l.cards.length, 0));
   assert.deepEqual(units.flatMap(u => u.ids), lessons.map(l => l.id), 'the units and the order of the lessons do not agree');
 });
 test('the short, playable form of every lesson is complete', () => {
   for (const l of lessons) {
-    const p = play[l.id], at = l.id; assert.ok(p, at);
+    const p = l.play, at = l.id; assert.ok(p, at);
     assert.ok(p.guess.o.length >= 3 && p.guess.o[p.guess.a] && (p.guess.near === undefined || p.guess.o[p.guess.near] && p.guess.near !== p.guess.a), at + ' guess'); distinct(p.guess.o, at + ' guess');
     assert.equal(p.at.length, l.study.length, at + ': each task needs its place in the film'); assert.ok(p.at.every(x => Number.isInteger(x) && x >= 0), at + ': at');
     assert.equal(p.whys.length, l.whys.length, at + ' whys'); p.whys.forEach((o, i) => { assert.equal(o.length, 3, `${at} why ${i}`); distinct(o, `${at} why ${i}`); });
