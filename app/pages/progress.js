@@ -1,43 +1,98 @@
-// Progress: only things that say something about real knowledge.
+// The rating: one number, where it comes from, and what brings it up. Four short pages.
 import { h, fill } from '../ui.js';
 import { icon } from '../icons.js';
-import { state, today } from '../store.js';
-import { units, tracks, lessons, lessonsOf, byId, cardsOf, allCards } from '../content/index.js';
-import { strength } from '../core/state.js';
-import { pips, ideaCard } from '../lesson.js';
-import { SKILLS, GRASP, TITLES, titleOf, weakSpots, since, blankRating } from '../core/rating.js';
+import { state, today, key } from '../store.js';
+import { tracks, unitsOf, lessons, lessonsOf, byId } from '../content/index.js';
+import { poolOf } from '../content/bank.js';
+import { research } from '../content/studies.js';
+import { SKILLS, KINDS, TITLES, titleOf, bySkill, proven, lasts, since, started, todayOf } from '../core/rating.js';
+import { dueDay, learning, profile } from '../core/coach.js';
 import { lineChart } from '../chart.js';
-import { rated, bar, nextLine, signed } from '../rank.js';
-const tile = (v, t) => h('div', { class: 'tile' }, h('b', {}, v), h('span', {}, t));
-function calendar() { // How many questions return on each of the next 14 days.
-  const t = today(), n = Array(14).fill(0); for (const [id, c] of Object.entries(state.cards)) if (allCards[id]) { const d = Math.max(0, c.due - t); if (d < 14) n[d]++; } const max = Math.max(1, ...n), name = i => i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : new Date(Date.now() + i * 864e5).toLocaleDateString('en', { weekday: 'short', day: 'numeric' }), tip = h('p', { class: 'charttip', 'aria-hidden': 'true' }, 'Point at a day or tap it.');
-  return h('figure', { class: 'chart' }, h('figcaption', {}, 'Questions that come back in the next two weeks'), h('div', { class: 'columns' }, n.map((v, i) => h('div', { class: 'slot', tabindex: 0, role: 'img', 'aria-label': `${name(i)}: ${v}`, onpointerenter: () => { tip.textContent = `${name(i)}: ${v} ${v === 1 ? 'question' : 'questions'}`; }, onfocus: () => { tip.textContent = `${name(i)}: ${v} ${v === 1 ? 'question' : 'questions'}`; } }, v && v === max ? h('b', {}, v) : null, h('i', { style: `height:${v / max * 100}%` }), h('span', {}, i === 0 ? 'Today' : i === 7 ? '1 week' : i === 13 ? '2 weeks' : '')))), tip);
-}
+import { rating, num, signed, bar, dial, lights, nextLine, topicOf, off } from '../rank.js';
+import { moves, moveRow, isDone, known, partTabs } from '../subjects.js';
 const dateOf = d => new Date(d * 864e5).toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-// How good you are: the number, its history, and what is behind it.
-function rating() {
-  const R = state.rating, t = titleOf(R), w = weakSpots(state, today()), known = lessons.some(l => state.lessons[l.id]?.done?.discover);
-  if (!R.n) return h('section', { class: 'rating' }, h('div', { class: 'banner' }, h('div', {}, h('h2', {}, 'How well do you grasp things?'), h('p', {}, 'One number shows it, like the rating in chess. You start at 800. A right answer to a hard question gives many points, a right answer to an easy one gives few, and wrong answers cost points.')), h('a', { class: 'btn primary main', href: known ? '#/practice/go' : '#/' }, known ? 'First round' : 'Choose a lesson')));
-  const week = since(R, today() - 6), days = R.days.length >= 4, place = h('div'), views = { answers: () => lineChart([blankRating().r, ...R.line].slice(R.n > R.line.length ? 1 : 0).map((v, i) => { const back = R.line.length - i - (R.n > R.line.length ? 1 : 0); return [back === 0 ? 'now' : `${back} ${back === 1 ? 'answer' : 'answers'} ago`, v]; }), { name: 'Rating after each answer' }), days: () => lineChart(R.days.slice(-90).map(([d, v]) => [d === today() ? 'today' : dateOf(d), v]), { name: 'Rating at the end of each day' }) };
-  const pick = v => { fill(place, views[v]()); tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }, tabs = h('div', { class: 'choices', hidden: !days }, [['days', 'By day'], ['answers', 'By answer']].map(([v, n]) => h('button', { type: 'button', class: 'choice', 'data-v': v, onclick: () => pick(v) }, n))); pick(days ? 'days' : 'answers');
-  const say = [w.best && `Your strength is "${SKILLS[w.best.id].name.toLowerCase()}".`, w.skill && `What holds you back most: ${SKILLS[w.skill.id].weak}.`, w.topic && `The topic to work on is ${byId[w.topic.id].short}.`, w.grasp && `About your learning: ${GRASP[w.grasp.id].weak}.`, w.rusty.length && `Not tested for a month: ${w.rusty.slice(0, 3).map(id => byId[id].short).join(', ')}.`].filter(Boolean).join(' ');
-  return h('section', { class: 'rating' }, h('div', { class: 'ratehead' }, h('div', { class: 'ranktop' }, h('b', { class: 'ranknum' }, rated(R)), h('div', {}, h('strong', {}, t.name), h('span', {}, nextLine(t)))), bar(t.part), h('dl', {}, [['In 7 days', signed(week)], ['Best', R.peak], ['Answers', R.n.toLocaleString('en')], ['Topics', `${t.topics} of ${lessons.length}`]].map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b))))),
-    h('figure', { class: 'chart' }, h('div', { class: 'charthead' }, h('figcaption', {}, 'Your rating'), tabs), place, h('details', {}, h('summary', {}, 'As a table'), h('table', { class: 'truth' }, h('thead', {}, h('tr', {}, ['Day', 'Rating', 'Answers'].map(x => h('th', {}, x)))), h('tbody', {}, [...R.days].reverse().slice(0, 30).map(([d, v, n]) => h('tr', {}, h('td', {}, d === today() ? 'Today' : dateOf(d)), h('td', {}, v), h('td', {}, n))))))),
-    h('div', { class: 'skillbox' }, h('h2', {}, 'How well you grasp things'), h('p', { class: 'soft' }, 'Knowing much and learning well are different things. These three say how you learn, on the same scale as your rating.'),
-      h('ul', { class: 'graspgrid' }, Object.entries(GRASP).map(([id, k]) => { const x = R.grasp?.[id]; return h('li', { class: w.grasp?.id === id ? 'low' : w.grasp?.best === id ? 'top' : '' }, h('b', { class: 'graspnum' }, x?.n ? rated(x) : 'none yet'), h('strong', {}, k.name), h('span', {}, k.about), bar(x ? (x.r - 400) / 1600 : 0)); }))),
-    tracks.some(t => R.subjects?.[t.id]?.n) ? h('div', { class: 'skillbox' }, h('h2', {}, 'By subject'), h('ul', { class: 'skills bysubject' }, tracks.map(t => { const x = R.subjects?.[t.id], list = lessonsOf(t.id), n = list.filter(l => state.lessons[l.id]?.doneAt).length; return h('li', { class: t.id }, h('span', { class: 'skillname' }, h('b', {}, t.name), `${n} of ${list.length} topics learned`), h('span', { class: 'skillbar' }, bar(x ? (x.r - 400) / 1600 : 0), h('span', {}, rated(x))), h('a', { class: 'btn small', href: '#/map/' + t.id }, 'Map')); }))) : null,
-    h('div', { class: 'skillbox' }, h('h2', {}, 'What you are good at'), say ? h('p', {}, say) : h('p', { class: 'soft' }, 'After a few rounds you will see here what is strong and what is weak.'),
-      h('ul', { class: 'skills' }, Object.entries(SKILLS).map(([id, k]) => { const x = R.skills[id], low = w.skill?.id === id; return h('li', { class: low ? 'low' : '' }, h('span', { class: 'skillname' }, h('b', {}, k.name), k.about), h('span', { class: 'skillbar' }, bar(x ? (x.r - 400) / 1600 : 0), h('span', {}, rated(x))), h('a', { class: 'btn small' + (low ? ' primary' : ''), href: '#/practice/' + id }, 'Train this')); }))),
-    h('details', { class: 'howrating' }, h('summary', {}, 'How the rating works'), h('p', {}, 'The number says how well you grasp what you learn, not how much you have seen. Every question has a difficulty on the same scale as you. If you and the question are equal, you should get it right about half of the time, plus the times you guess. Better than expected and you gain points, worse and you lose some. A question mark means fewer than ten answers, or none for a month, so the number is still rough.'), h('p', {}, 'Titles also need breadth. Knowing one topic perfectly does not make an engineer.'), h('p', { class: 'titles' }, TITLES.map(([p, n, k], i) => h('span', { class: i === t.level ? 'on' : i < t.level ? 'past' : '' }, h('b', {}, n), i ? `${p}, ${k} ${k === 1 ? 'topic' : 'topics'}` : 'everybody starts here'))), h('p', { class: 'soft' }, 'The difficulties were set by hand when the questions were written. They are estimates, so read your rating as a trend and not as an exam.')));
+
+// The number and its history.
+function hero() {
+  const R = state.rating, day = today(), now = rating(), t = titleOf(now), week = since(R, day), learned = lessons.filter(isDone).length, knows = Object.values(R.topics).reduce((a, T) => a + todayOf(T, day), 0);
+  const history = R.days.slice(-90).map(([d, v]) => d === day ? ['today', now] : [dateOf(d), v]); if (R.days.length && R.days.at(-1)[0] !== day) history.push(['today', now]);
+  const byAnswer = () => { const all = R.n > R.line.length ? R.line : [0, ...R.line]; return all.map((v, i) => { const back = all.length - 1 - i; return [back ? `${back} ${back === 1 ? 'answer' : 'answers'} ago` : 'now', v]; }); };
+  const place = h('div'), views = { days: () => lineChart(history, { name: 'Rating at the end of each day' }), answers: () => lineChart(byAnswer(), { name: 'Rating after each answer' }) }, many = history.length >= 4;
+  const tabs = h('div', { class: 'choices', hidden: !many }, [['days', 'By day'], ['answers', 'By answer']].map(([v, n]) => h('button', { type: 'button', class: 'choice', 'data-v': v, onclick: () => pick(v) }, n))), pick = v => { fill(place, views[v]()); tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }; pick(many ? 'days' : 'answers');
+  const fact = (name, v, about, cls = '') => h('div', { class: cls }, h('dt', {}, name), h('dd', {}, h('b', {}, v), h('span', {}, about))), parts = [week.won && `won ${week.won}`, week.lost && `lost ${-week.lost}`, week.faded && `faded ${-week.faded}`].filter(Boolean).join(', ');
+  return h('section', { class: 'ratehead dark' },
+    h('div', { class: 'ratetop' }, h('p', { class: 'ratebig' }, h('b', { class: 'ranknum' }, num(now))), h('div', { class: 'ratename' }, h('strong', {}, t.name), h('span', {}, nextLine(t)), bar(t.part))),
+    h('dl', { class: 'ratefacts' }, fact('Last 7 days', signed(week.change), parts || 'no answers yet', week.change < 0 ? 'down' : week.change ? 'up' : ''), fact('You know today', num(knows), knows - now > 2 ? `${num(knows - now)} would fade in a month` : 'nearly all of it lasts'),
+      fact('Topics learned', num(learned), `of ${lessons.length}`)),
+    h('figure', { class: 'ratechart' }, h('div', { class: 'charthead' }, h('figcaption', {}, 'Your rating so far'), tabs), place,
+      h('details', {}, h('summary', {}, 'As a table'), h('table', { class: 'truth' }, h('thead', {}, h('tr', {}, ['Day', 'Rating', 'Answers', 'Won', 'Lost'].map(x => h('th', {}, x)))), h('tbody', {}, [...R.days].reverse().slice(0, 30).map(([d, v, n, won, lost]) => h('tr', {}, h('td', {}, d === day ? 'Today' : dateOf(d)), h('td', {}, num(v)), h('td', {}, n), h('td', {}, won ? signed(won) : 0), h('td', {}, lost ? signed(lost) : 0))))))));
 }
-export function progress() {
-  const st = lessons.map(l => [l, strength(state, l, cardsOf(l))]), learned = st.filter(x => x[1].learned), got = Object.values(state.stars).reduce((a, b) => a + b, 0), days = Array.from({ length: 14 }, (_, i) => !!state.log[today() - 13 + i]);
-  const g = Object.values(state.lessons).filter(r => r.grade && r.confidence), val = { wrong: 0, partly: 0.5, right: 1 }, cal = [[25, 'Just guessing'], [50, 'Half sure'], [75, 'Fairly sure'], [95, 'Certain']].map(([c, t]) => { const x = g.filter(r => r.confidence === c); return { c, t, n: x.length, hit: x.length ? x.reduce((a, r) => a + val[r.grade], 0) / x.length * 100 : null }; }), avg = f => g.length ? g.reduce((a, r) => a + f(r), 0) / g.length : 0, gap = avg(r => r.confidence) - avg(r => val[r.grade] * 100);
-  return h('div', { class: 'page' }, h('h1', {}, 'Progress'), rating(),
-    h('div', { class: 'tiles' }, tile(`${learned.length} of ${lessons.length}`, 'lessons learned'), tile(st.filter(x => x[1].lasting).length, 'still known after weeks'), tile(got, 'stars'), tile(state.ideas.filter(x => x.status !== 'new').length, 'ideas tested')),
-    h('section', {}, h('h2', {}, 'The last two weeks'), h('div', { class: 'daydots', role: 'img', 'aria-label': `You learned on ${days.filter(Boolean).length} of the last 14 days` }, days.map((d, i) => h('i', { class: `${d ? 'on' : ''} ${i === 13 ? 'today' : ''}` }))), h('p', { class: 'soft' }, `${days.filter(Boolean).length} of 14 days. Short and often beats long and rare, because every night in between helps you to remember.`)),
-    Object.keys(state.cards).length ? h('section', {}, h('h2', {}, 'Your memory'), calendar()) : null,
-    h('section', {}, h('h2', {}, 'Your knowledge, unit by unit'), h('p', { class: 'soft' }, 'The number is your rating in this topic. The three lights mean learned, practised with fresh problems, and still known after weeks.'), h('div', { class: 'floors' }, [...units].reverse().map(u => h('div', { class: 'floorrow ' + u.track }, h('b', {}, u.name, state.units[u.id]?.passed ? icon('check') : null), h('div', {}, u.ids.map(id => h('a', { href: '#/practice/' + id }, h('span', {}, byId[id].short, state.rating.topics[id] ? h('b', {}, rated(state.rating.topics[id])) : null), pips(st.find(x => x[0].id === id)[1])))))))),
-    learned.length ? h('section', {}, h('h2', {}, 'Principles you collected'), h('div', { class: 'principles' }, learned.map(([l]) => ideaCard(l)))) : null,
-    h('section', {}, h('h2', {}, 'How well you know what you know'), g.length ? [h('table', { class: 'truth cal' }, h('thead', {}, h('tr', {}, ['You felt', 'Guesses', 'Actually right'].map(t => h('th', {}, t)))), h('tbody', {}, cal.map(x => h('tr', {}, h('td', {}, x.t), h('td', {}, x.n), h('td', {}, x.hit === null ? 'none yet' : Math.round(x.hit) + '%'))))), h('p', {}, g.length < 5 ? 'After five guesses you will see whether you tend to be too sure or not sure enough.' : gap > 12 ? 'You tend to be more certain than you are right. Look for what could prove you wrong.' : gap < -12 ? 'You know more than you think. Trust your guesses a little more.' : 'Your confidence matches your knowledge well. That is rare.')] : h('p', { class: 'soft' }, 'Your opening guesses and how sure you were are compared here.')));
+// Every topic by every kind of thinking. The darker a cell, the more is proven. A tap trains exactly that. A unit nobody has started yet is one line.
+function matrix(track) {
+  const day = today(), units = unitsOf(track), on = u => u.ids.some(id => started(topicOf(id))), some = units.some(on);
+  const cell = (l, k) => { const T = topicOf(l.id), n = T?.k[k]?.[2] || 0, p = started(T) ? Math.round(proven(T, k) * lasts(T, day) * 100) : 0, game = l.builds[0], href = k === 'build' ? (game ? '#/arcade/' + key(game) : '#/arcade') : T?.n ? `#/practice/${l.id}/${k}` : `#/lesson/${l.id}/1`, say = `${l.short}, ${SKILLS[k].name}: ${n ? `${p} of 100` : 'not shown yet'}`; return h('a', { class: 'cellbox' + (n ? '' : ' none'), href, style: `--v:${p}%`, 'aria-label': say, title: say }, n ? p : ''); };
+  return h('div', { class: `matrix ${track}` }, some ? h('div', { class: 'matrow mathead', 'aria-hidden': 'true' }, h('span'), KINDS.map(k => h('span', {}, SKILLS[k].short)), h('span', {}, 'Points')) : null,
+    units.map(u => !on(u) ? h('a', { class: 'matunit off', href: `#/map/${track}/${u.ids[0]}` }, h('b', {}, u.name), h('span', {}, `${u.ids.length} topics, ${num(u.ids.length * 100)} points to win`)) : [h('div', { class: 'matunit' }, h('b', {}, u.name), h('span', {}, `${num(rating(u.ids))} of ${num(u.ids.length * 100)}`)), u.ids.map(id => { const l = byId[id]; return h('div', { class: 'matrow' + (started(topicOf(id)) ? '' : ' untouched') }, h('a', { class: 'matname', href: `#/map/${track}/${id}` }, h('b', {}, l.short), lights(id)), KINDS.map(k => cell(l, k)), dial(id, { size: 40 })); })]),
+    some ? h('p', { class: 'soft matlegend' }, h('i', { 'aria-hidden': 'true' }), 'from 0 to 100. An empty field was not shown yet. The pale part of a circle is known today, but would fade within a month. The three lights say how long a topic stays: days, weeks, months.') : null);
+}
+function topics() {
+  const first = tracks.find(t => t.id === byId[state.settings.at]?.track) || tracks[0], place = h('div');
+  const tabs = h('div', { class: 'ratetabs', role: 'group', 'aria-label': 'Subjects' }, tracks.map(t => { const list = lessonsOf(t.id), ids = list.map(l => l.id), x = rating(ids); return h('button', { type: 'button', class: t.id, 'data-t': t.id, onclick: () => pick(t.id) }, h('b', {}, t.name), h('strong', {}, num(x)), bar(x / list.length / 100), h('span', {}, `of ${num(list.length * 100)}, ${list.filter(isDone).length} of ${list.length} learned`)); }));
+  const pick = id => { tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === id))); fill(place, matrix(id)); }; pick(first.id);
+  return h('section', {}, h('h2', {}, 'Where your points come from'), tabs, place);
+}
+function kinds() {
+  const day = today(), all = KINDS.map(k => { const [a, n] = bySkill(state.rating, k, day), p = n ? Math.round(a / n * 100) : 0; return { k, p, open: SKILLS[k].max * (100 - p) }; }), { low, top } = profile(state), sure = state.rating.n >= 60;
+  // There is always one kind to work on: the one that is clearly weak, or else the one with the most points left.
+  const aim = low?.k || (sure ? [...all].sort((a, b) => b.open - a.open)[0].k : null), say = [top && `Your strength is "${SKILLS[top.k].name}".`, low ? `What holds you back: ${SKILLS[low.k].weak}.` : sure && `No kind is clearly weak. The most points are waiting in "${SKILLS[aim].name}".`].filter(Boolean).join(' ');
+  return h('section', { class: 'skillbox' }, h('h2', {}, 'Six kinds of thinking'), h('p', { class: 'soft' }, say || 'After some more answers you will see here what is strong and what is weak.'),
+    h('ul', { class: 'skills' }, all.map(x => h('li', { class: x.k === aim ? 'low' : null }, h('span', { class: 'skillname' }, h('b', {}, SKILLS[x.k].name), SKILLS[x.k].about), h('span', { class: 'skillbar' }, bar(x.p / 100), h('span', {}, x.p)), h('a', { class: 'btn small' + (x.k === aim ? ' primary' : ''), href: x.k === 'build' ? '#/arcade' : '#/practice/' + x.k }, 'Train')))));
+}
+// How somebody learns, apart from what they know. These numbers are shares, not points.
+function habits() {
+  const hard = lessons.filter(l => topicOf(l.id)?.n).flatMap(l => poolOf(l).filter(t => t.d >= 1150 && state.asked[t.id]).map(t => state.asked[t.id])), list = learning(state, hard);
+  if (list.every(x => x.value === null)) return h('section', { class: 'skillbox' }, h('h2', {}, 'How you learn'), h('p', { class: 'soft' }, 'After your first lessons you will see here how fast you catch on, how deep you go, what stays, and whether you know what you know.'));
+  return h('section', { class: 'skillbox' }, h('h2', {}, 'How you learn'), h('p', { class: 'soft' }, 'Knowing much and learning well are different things. This is about the second.'),
+    h('ul', { class: 'graspgrid' }, list.map(x => h('li', {}, h('b', { class: 'graspnum' }, x.value === null ? '–' : `${x.value}%`), h('strong', {}, x.name), h('span', {}, x.value === null ? `Shows after ${x.wait} more ${x.of}` : x.say), bar((x.value || 0) / 100)))));
+}
+function due() { // Which topics come back for recall on each of the next 14 days.
+  const t = today(), days = Array.from({ length: 14 }, () => []); for (const l of known()) { const d = dueDay(topicOf(l.id)); if (d !== null && d - t < 14) days[Math.max(0, d - t)].push(l.short); }
+  const max = Math.max(1, ...days.map(d => d.length)), name = i => i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : new Date(Date.now() + i * 864e5).toLocaleDateString('en', { weekday: 'short', day: 'numeric' }), tip = h('p', { class: 'charttip', 'aria-hidden': 'true' }, 'Point at a day or tap it.'), text = i => `${name(i)}: ${days[i].length ? days[i].join(', ') : 'nothing'}`;
+  return h('figure', { class: 'chart' }, h('figcaption', {}, 'Topics that want to be recalled in the next two weeks'), h('div', { class: 'columns' }, days.map((d, i) => h('div', { class: 'slot', tabindex: 0, role: 'img', 'aria-label': text(i), onpointerenter: () => { tip.textContent = text(i); }, onfocus: () => { tip.textContent = text(i); } }, d.length && d.length === max ? h('b', {}, d.length) : null, h('i', { style: `height:${d.length / max * 100}%` }), h('span', {}, i === 0 ? 'Today' : i === 7 ? '1 week' : i === 13 ? '2 weeks' : '')))), tip);
+}
+function memory() {
+  const learned = lessons.filter(isDone), days = Array.from({ length: 14 }, (_, i) => !!state.log[today() - 13 + i]), on = days.filter(Boolean).length;
+  return [h('section', {}, h('h2', {}, 'What comes back when'), due()), habits(),
+    h('section', {}, h('h2', {}, 'The last two weeks'), h('div', { class: 'daydots', role: 'img', 'aria-label': `You learned on ${on} of the last 14 days` }, days.map((d, i) => h('i', { class: `${d ? 'on' : ''} ${i === 13 ? 'today' : ''}` }))), h('p', { class: 'soft' }, `${on} of 14 days. Short and often beats long and rare, because every night in between helps you to remember.`)),
+    learned.length ? h('section', {}, h('h2', {}, `Principles you collected: ${learned.length}`), h('p', { class: 'soft' }, 'Each of them works in many other places too. That makes them useful for inventing.'), h('ul', { class: 'principlelist' }, learned.map(l => h('li', { class: l.track }, icon(l.id), h('span', {}, h('b', {}, l.play.idea.name), l.play.idea.rule))))) : null];
+}
+// Before every answer the app says to itself how likely it is right. If the number is true, both sides agree.
+const CHECKED = [['easy', 'Easy for you'], ['mid', 'In between'], ['hard', 'Hard for you'], ['away', 'After days away']], ENOUGH = 10;
+function truth() {
+  const list = CHECKED.map(([k, name]) => [name, ...(state.rating.check?.[k] || [0, 0, 0])]), ready = list.some(x => x[1] >= ENOUGH);
+  return h('section', { class: 'skillbox' }, h('h2', {}, 'How true is your number?'), h('p', { class: 'soft' }, 'The app tests itself. Before each answer without help it writes down how likely you are right. When both columns are close, your number is true.'),
+    ready ? h('table', { class: 'checked' }, h('thead', {}, h('tr', {}, ['Questions', 'Expected', 'You had right', 'Answers'].map(x => h('th', { scope: 'col' }, x)))), h('tbody', {}, list.map(([name, n, p, right]) => h('tr', {}, h('th', { scope: 'row' }, name), n < ENOUGH ? h('td', { colspan: 2, class: 'soft' }, `shows after ${ENOUGH - n} more`) : [h('td', {}, `${Math.round(p / n * 100)}%`), h('td', {}, h('b', {}, `${Math.round(right / n * 100)}%`))], h('td', {}, n))))) : h('p', {}, `It shows after ${ENOUGH - Math.max(...list.map(x => x[1]))} more answers in "Prove" or in practice.`));
+}
+function how() {
+  const li = (name, text) => h('li', {}, h('b', {}, name + ' '), text), at = titleOf(rating()).level, m = off();
+  return [h('section', { class: 'howrating' }, h('h2', {}, 'How the rating works'), h('ul', {},
+    li('One number.', 'Every topic is worth 100 points, and your rating is the sum of all of them. 60 points mean: of 100 questions about it, from easy to hard, you will still know about 60 in a month, even if you do not look at it again.'),
+    li('Why in a month?', 'Right after a lesson everybody knows a lot, and a week later much of it is gone. What stays is what you really have. So a recall brings points too, minute for minute about as many as a new lesson.'),
+    li('Everything counts.', 'Questions, films, games, calculations, why-chains, workshops. A hard question brings more than an easy one, and an answer without help more than one right after the explanation.'),
+    li('Only what you show.', 'A new topic starts at 0. Six kinds of thinking belong to each one, so ten easy facts do not make a high number.'),
+    li('How exact is it?', m ? `Yours is most likely between ${num(Math.max(0, rating() - m))} and ${num(rating() + m)}. The more you answer, the closer it gets.` : 'The more you answer, the closer it gets.'),
+    li('Where it is rough.', 'We set the difficulty of our own questions by hand when we wrote them. After few answers the number is careful, so it is more often too low than too high.'))),
+    truth(),
+    h('section', {}, h('h2', {}, 'Titles'), h('ol', { class: 'titles' }, TITLES.map(([p, n], i) => h('li', { class: i === at ? 'on' : i < at ? 'past' : '' }, h('b', {}, n), i ? `from ${num(p)}` : 'everybody starts here')))),
+    h('section', {}, h('h2', {}, 'What research says'), h('p', { class: 'soft' }, 'The app is built on studies about how people learn. These are the most important ones.'), h('ul', { class: 'studylist' }, research.map(x => h('li', {}, h('p', {}, h('b', {}, x.find)), h('p', {}, x.so), h('a', { href: x.url, target: '_blank', rel: 'noopener noreferrer' }, x.by)))))];
+}
+function overview() {
+  const best = moves().filter(m => m.gain).slice(0, 3);
+  return [hero(),
+    best.length ? h('section', {}, h('h2', {}, 'What brings you forward most'), h('ol', { class: 'moves' }, best.map((m, i) => moveRow(m, i ? '' : 'first')))) : null, kinds()];
+}
+const TABS = [['#/progress', 'Overview'], ['#/progress/topics', 'Topics'], ['#/progress/memory', 'Memory'], ['#/progress/how', 'How it works']];
+export function progress(tab) {
+  if (!state.rating.n) return h('div', { class: 'page ratepage' }, h('h1', {}, 'Rating'), h('div', { class: 'banner' }, h('div', {}, h('h2', {}, 'Your rating starts at 0'), h('p', {}, 'It counts what you can show: every question, game and calculation in a lesson moves it. Each topic is worth 100 points.')), h('a', { class: 'btn primary main', href: '#/' }, 'Choose a lesson')), how());
+  const part = { topics, memory, how }[tab]; return h('div', { class: 'page ratepage' }, h('div', { class: 'pagehead' }, h('h1', {}, 'Rating'), h('a', { class: 'btn small', href: '#/compare' }, icon('people'), 'Compare')), partTabs(TABS, part ? '#/progress/' + tab : '#/progress', 'Parts of the rating'), (part || overview)());
 }

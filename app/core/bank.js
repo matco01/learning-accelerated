@@ -1,5 +1,6 @@
 // The question maker. From the facts in app/content/bank-*.js it builds many kinds of questions for a lesson,
 // and picks the one that fits the learner best right now: not too easy, not asked lately, and mistakes come back.
+import { ability, proven, stay, SKILLS } from './rating.js';
 import { drills, LEVEL } from './drills.js';
 import { hard } from './hard.js';
 // Problems of a lesson: from the two files here, or from the file of the lesson itself.
@@ -12,10 +13,10 @@ const cap = t => t[0].toUpperCase() + t.slice(1), dot = t => /[.!?]$/.test(t) ? 
 const stems = t => new Set((t.toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !/^(that|this|with|from|than|they|each|only|more|have|into|when|what|does|every|most)$/.test(w)).map(w => w.slice(0, 5)));
 export function near(fact, steps) { const f = stems(fact); let best = null, top = 1; for (const s of steps) for (const line of s.l) { const n = [...stems(line)].filter(w => f.has(w)).length; if (n > top) { top = n; best = line; } } return best; }
 
-// Every template: { id, lesson, skill, d, guess, make(r) }. make returns a card: options, order, match, sort or a slider.
+// Every template: { id, lesson, skill, d, guess, w, make(r) }. make returns a card: options, order, match, sort or a slider.
 const option = (q, right, wrong, y, extra = {}) => ({ type: 'option', q, o: [right, ...wrong], a: 0, y, ...extra });
 export function templates(l, B, checks = [], names = {}, because = {}) {
-  const b = B[l.id], out = [], add = (id, skill, d, guess, make, weight = 1) => out.push({ id: `${l.id}/${id}`, lesson: l.id, skill, d, guess, weight, make });
+  const b = B[l.id], out = [], add = (id, skill, d, guess, make, w = 1) => out.push({ id: `${l.id}/${id}`, lesson: l.id, skill, d, guess, w, make });
   if (b) {
     b.terms.forEach(([t, def], i) => {
       const others = b.terms.filter((_, k) => k !== i);
@@ -24,11 +25,11 @@ export function templates(l, B, checks = [], names = {}, because = {}) {
     });
     add('match', 'facts', 860, 0.05, r => ({ type: 'match', q: 'What belongs together?', pairs: some(r, b.terms, 3).map(([t, d]) => [cap(t), cap(d)]), y: 'All of them are on the sheet of this lesson.' }));
     b.facts.forEach((f, i) => {
-      add('true' + i, 'errors', 820, 0.5, () => ({ type: 'truth', q: dot(f), a: 0, y: because[f] || near(f, b.steps) }), 0.5);
+      add('true' + i, 'errors', 820, 0.5, () => ({ type: 'truth', q: dot(f), a: 0, y: because[f] || near(f, b.steps) }), 0.7);
       add('only' + i, 'errors', 1000, 0.25, r => { const w = some(r, b.lies, 3); return option('Only one of these is true. Which one?', f, w.map(x => x[0]), w.map(x => dot(x[1])).join(' ')); });
     });
     b.lies.forEach(([f, right], i) => {
-      add('false' + i, 'errors', 900, 0.5, () => ({ type: 'truth', q: dot(f), a: 1, y: dot(right) }), 0.5);
+      add('false' + i, 'errors', 900, 0.5, () => ({ type: 'truth', q: dot(f), a: 1, y: dot(right) }), 0.7);
       add('lie' + i, 'errors', 1060, 0.25, r => option('One of these is wrong. Which one?', f, some(r, b.facts, 3), dot(right)));
     });
     b.cases.forEach(([q, right, wrong, y, d], i) => add('case' + i, 'apply', d || 1200, 0.25, () => option(q, right, wrong, y)));
@@ -50,13 +51,18 @@ export function templates(l, B, checks = [], names = {}, because = {}) {
 }
 
 // What to ask next. asked[id] = [times, right, day of the last time, last answer right?].
+// Best is a question that the learner knows with a chance of about two in three: hard enough to teach something, easy enough to go on.
+// Among those come first the ones where most can be won: what fades, and the kind of thinking that is still missing in a topic.
+export const TARGET = 90;
 export function choose(list, s, day, { now = [], last = null, r = Math.random, aim = null } = {}) {
-  const asked = s.asked || {}, R = s.rating;
+  const asked = s.asked || {}, R = s.rating, seen = {}, streak = Math.min(8, Math.max(0, (R.run || 0) - 2)) * 25;
+  const look = t => seen[t.lesson + t.skill] ||= (() => { const T = R.topics[t.lesson], x = ability(R, t.lesson, t.skill, day), left = T?.n ? stay(T, day) : 1; return { me: x.m - TARGET - (1 - left) * 200 + streak, need: 1.6 * (SKILLS[t.skill].max / 20) * (1 - (T?.n ? proven(T, t.skill) : 0)) + 4 * (1 - left) }; })();
   const cost = t => {
-    const all = R?.r ?? 800, own = R?.topics[t.lesson], w = Math.min(10, own?.n || 0) / 10, me = aim ?? (own ? own.r * w + all * (1 - w) : all) + Math.min(9, Math.max(0, (R?.run || 0) - 1)) * 50, a = asked[t.id], calc = /\/(calc|match|sort)/.test(t.id), gap = a ? day - a[2] : null;
-    let c = Math.abs(t.d - (me - 40)) / 100 + r() * 1.8;
+    const { me, need } = look(t), a = asked[t.id], calc = /\/(calc|match|sort)/.test(t.id), gap = a ? day - a[2] : null;
+    // What was wrong on an earlier day comes back, also when it is easier or harder than what would fit now. But right after a mistake comes something that fits.
+    const missed = a && !a[3] && gap >= 1 && aim === null && (!last || asked[last.id]?.[3] !== 0); let c = Math.abs(t.d - (aim ?? me)) / (missed ? 250 : 100) + r() * 1.8 - need;
     if (now.includes(t.id)) c += calc ? 5 : 60;
-    if (a) c += (a[3] ? (gap < 1 ? 7 : gap < 4 ? 3.5 : gap < 14 ? 1.5 : 0) : gap < 1 ? 2.5 : -2) * (calc ? 0.4 : 1); else c -= 0.8;
+    if (a) c += (a[3] ? (gap < 1 ? 7 : gap < 4 ? 3.5 : gap < 14 ? 1.5 : 0) : gap < 1 ? 2.5 : missed ? -3 : -2) * (calc && !missed ? 0.4 : 1); else c -= 0.8;
     if (last && t.skill === last.skill) c += 1.1; if (last && t.lesson === last.lesson) c += 0.4;
     return c;
   };

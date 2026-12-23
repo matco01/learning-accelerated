@@ -7,7 +7,7 @@ import { STAGES } from './core/state.js';
 import { quiet, redraw, regrow } from './film.js';
 import { isDark, setTheme, paintBar } from './theme.js';
 import * as app from './install.js';
-import { chip } from './rank.js';
+import { chip, sideRank } from './rank.js';
 import { lessonPage } from './lesson.js';
 import { home, due } from './pages/home.js';
 import { map } from './pages/map.js';
@@ -17,12 +17,13 @@ import { arcade } from './pages/arcade.js';
 import { forge } from './pages/forge.js';
 import { notes } from './pages/notes.js';
 import { progress } from './pages/progress.js';
+import { compare } from './pages/compare.js';
 import { settings } from './pages/settings.js';
-const at = id => document.getElementById(id), main = at('main'), nav = at('nav'), statusBox = at('status'), rank = at('rank');
+const at = id => document.getElementById(id), main = at('main'), nav = at('nav'), statusBox = at('status'), rank = at('rank'), side = at('siderank');
 let cleanups = []; const onLeave = f => cleanups.push(f);
-// The last two are only in the sidebar of a wide screen. On a phone they are at the top.
-const NAV = [['', 'home', 'Learn'], ['practice', 'review', 'Practice'], ['arcade', 'play', 'Arcade'], ['forge', 'invent', 'Forge'], ['notes', 'book', 'Library'], ['progress', 'progress', 'Progress', 1], ['settings', 'gear', 'Settings', 1]];
-function drawNav(page) { const n = due().length, on = page === 'map' ? '' : page; fill(nav, NAV.map(([p, i, t, wide]) => h('a', { href: '#/' + p, class: wide ? 'wideonly' : null, 'aria-current': on === p ? 'page' : null }, h('span', { class: 'navicon' }, icon(i), p === 'practice' && n ? h('b', { class: 'dotnum', 'aria-label': `${n} to recall` }, n) : null), h('span', {}, t)))); }
+// The last one is only in the sidebar of a wide screen. On a phone it is at the top.
+const NAV = [['', 'home', 'Learn'], ['practice', 'review', 'Practice'], ['progress', 'progress', 'Rating'], ['arcade', 'play', 'Arcade'], ['forge', 'invent', 'Forge'], ['notes', 'book', 'Library'], ['settings', 'gear', 'Settings', 1]];
+function drawNav(page) { const n = due().length, on = page === 'map' ? '' : page === 'compare' ? 'progress' : page; fill(nav, NAV.map(([p, i, t, wide]) => h('a', { href: '#/' + p, class: wide ? 'wideonly' : null, 'aria-current': on === p ? 'page' : null }, h('span', { class: 'navicon' }, icon(i), p === 'practice' && n ? h('b', { class: 'dotnum', 'aria-label': `${n} to recall` }, n) : null), h('span', {}, t)))); }
 // Old addresses from version 1 still lead somewhere sensible.
 const OLD = { review: 'practice', lab: 'arcade', ideas: 'forge' };
 function route() {
@@ -32,8 +33,8 @@ function route() {
   else if (page === 'checkpoint' && unitById[a]) el = checkpoint(a, onLeave);
   else if (page === 'workshop' && shopById[a]) el = workshop(a, onLeave);
   else if (page === 'map' && trackById[a]) el = map(a, b, onLeave);
-  else el = ({ practice: () => practice(a, onLeave), arcade: () => arcade(a, onLeave), forge, notes: () => notes(a, b), progress, settings: () => settings(onLeave) }[page] || (() => { page = ''; return home(onLeave); }))();
-  const player = el.classList.contains('player'); document.body.classList.toggle('focus', player); if (!player) fill(rank, chip()); window.scrollTo(0, 0); fill(main, el); drawNav(page);
+  else el = ({ practice: () => practice(a, b, onLeave), arcade: () => arcade(a, onLeave), forge, notes: () => notes(a, b), progress: () => progress(a), compare: () => compare(a), settings: () => settings(onLeave) }[page] || (() => { page = ''; return home(onLeave); }))();
+  const player = el.classList.contains('player'); document.body.classList.toggle('focus', player); if (!player) { fill(rank, chip()); fill(side, sideRank()); } window.scrollTo(0, 0); fill(main, el); drawNav(page);
   document.title = `${page === 'lesson' && byId[a] ? byId[a].short + ' | ' : page === 'workshop' && shopById[a] ? shopById[a].name + ' | ' : page === 'map' && trackById[a] ? trackById[a].name + ' | ' : ''}Learn Accelerated`;
 }
 onStatus((kind, text) => { statusBox.textContent = text; statusBox.className = kind; });

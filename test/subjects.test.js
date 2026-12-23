@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import { tracks, units, lessons, needs, byId, unitsOf, lessonsOf, cardsOf } from '../app/content/index.js';
+import { tracks, units, lessons, needs, byId, unitsOf, lessonsOf } from '../app/content/index.js';
 import { plan, rowsOf, allNeeds, direct, wirePath, bend, crossing } from '../app/core/tree.js';
 import * as S from '../app/core/state.js';
 import { shopById } from '../app/content/workshops/index.js';
@@ -40,42 +40,26 @@ test('the map has every lesson once, in reach, above what it needs, and without 
   assert.deepEqual(rowsOf(['a', 'b', 'c', 'd'], { b: ['a'], c: ['a'], d: ['b', 'c'] }), [['a'], ['b', 'c'], ['d']]); assert.deepEqual(direct('c', { b: ['a'], c: ['a', 'b'] }), ['b']);
 });
 
-test('every subject has its own rating, and only answers from it change it', () => {
-  const s = S.blank(); for (let i = 0; i < 12; i++) R.rate(s, q('gates', { subject: 'hardware' }), true, day); const h = s.rating.subjects.hardware; assert.ok(h.r > 800 && h.n === 12); assert.equal(s.rating.subjects.ai, undefined);
-  // A new subject starts a little below what the learner has shown so far.
-  const from = s.rating.r - 80, was = h.r; R.rate(s, q('attention', { subject: 'ai' }), false, day); assert.equal(s.rating.subjects.hardware.r, was); assert.ok(s.rating.subjects.ai.r < Math.max(800, from) && s.rating.subjects.ai.n === 1);
-});
-test('grasping: quick is about new topics, deep about the harder skills, lasting about coming back', () => {
-  const run = (list, s = S.blank()) => { for (const [x, good, d] of list) R.rate(s, x, good, d); return s.rating.grasp; }, many = (x, good, d, n) => Array.from({ length: n }, () => [x, good, d]);
-  const fresh = run(many(q('gates'), true, day, 6)); assert.ok(fresh.quick.r > 800); assert.equal(fresh.deep, undefined); assert.equal(fresh.lasting, undefined);
-  const s = S.blank(); run(many(q('gates'), true, day, 30), s); const n = s.rating.grasp.quick.n; assert.ok(n <= 10, 'a topic that is not new any more still counts as new');
-  let top = s.rating.r; run(many(q('gates', { skill: 'causes' }), false, day, 3), s); assert.ok(s.rating.grasp.deep.r < top); assert.equal(s.rating.grasp.lasting, undefined);
-  top = s.rating.r; run(many(q('gates'), false, day + 9, 5), s); assert.ok(s.rating.grasp.lasting?.r < top, 'forgetting after nine days is not noticed'); assert.equal(s.rating.grasp.quick.n, n);
-});
-test('a save from version 0.3 gets the new ratings from what it already knows', () => {
-  const s = S.blank(); for (let i = 0; i < 20; i++) R.rate(s, q('gates', { subject: 'hardware', skill: i % 2 ? 'causes' : 'facts' }), true, day); const old = structuredClone(s); delete old.rating.subjects; delete old.rating.grasp;
-  const n = S.upgrade(old, lessons); assert.ok(n.rating.subjects.hardware.r > 800); assert.equal(n.rating.subjects.ai, undefined); assert.ok(n.rating.grasp.deep.r > 800); assert.equal(n.rating.r, s.rating.r); assert.deepEqual(n.rating.topics, old.rating.topics); assert.deepEqual(S.upgrade(n, lessons), n);
-});
-
 // Two devices that were used apart from each other for a while.
-const learn = (ids, start, note) => { const s = S.blank(); ids.forEach((id, i) => { const l = byId[id]; for (const x of S.NEEDED) S.finishStage(s, l, x, start + i, cardsOf(l), new Date((start + i) * 864e5)); for (let k = 0; k < 6; k++) R.rate(s, q(id, { subject: l.track }), k !== 2, start + i); s.stars[S.key(l.builds[0])] = 1 + i % 3; S.addLog(s, start + i, 'answers', 6); if (note) S.record(s, id).note = note; }); return s; };
+const learn = (ids, start, note) => { const s = S.blank(); ids.forEach((id, i) => { const l = byId[id]; for (const x of S.NEEDED) S.finishStage(s, l, x, start + i, new Date((start + i) * 864e5)); for (let k = 0; k < 6; k++) R.rate(s, { lesson: id, skill: R.KINDS[k], d: 1000, guess: 0.25, w: 1 }, k !== 2, start + i); s.cards[`${id}:0`] = { step: 1, due: start + i, seen: 1 }; s.stars[S.key(l.builds[0])] = 1 + i % 3; S.addLog(s, start + i, 'answers', 6); if (note) S.record(s, id).note = note; }); return s; };
 test('two devices: nothing learned on either one is lost, in both directions, and doing it twice changes nothing', () => {
   const a = learn(['atoms', 'electricity', 'silicon'], day, 'from the PC'), b = learn(['atoms', 'bits', 'patterns', 'attention', 'gates'], day + 1, 'from the phone');
   b.ideas.push({ id: 'i1', at: '2026-01-02', idea: 'x', result: 'long result' }); a.ideas.push({ id: 'i1', at: '2026-01-02', idea: 'x', result: '' }, { id: 'i2', at: '2026-01-01', idea: 'y' }); a.lab.solved.not = 1; b.lab.solved.and = 2;
-  S.finishStage(a, byId.memory, 'guess', day, []); for (const x of ['discover', 'play', 'dig', 'teach']) S.finishStage(b, byId.memory, x, day, []);
+  const card = (name, d, r) => ({ id: name + 1, name, day: d, r, later: [90, 80, 70, 60], subjects: {}, topics: {} }); a.friends = [card('Ann', 5, 50), card('Bo', 3, 30)]; b.friends = [card('Ann', 9, 90)]; a.me = { id: 'bbb', name: 'Kim' }; b.me = { id: 'aaa' };
+  S.finishStage(a, byId.memory, 'guess', day); for (const x of ['discover', 'play', 'dig', 'teach', 'prove']) S.finishStage(b, byId.memory, x, day);
   const [ca, cb] = [structuredClone(a), structuredClone(b)];
   for (const [x, y] of [[a, b], [b, a]]) {
-    const m = S.merge(x, y, lessons, cardsOf, day + 9); assert.deepEqual([a, b], [ca, cb], 'the two saves themselves must not change');
+    const m = S.merge(x, y, lessons, day + 9); assert.deepEqual([a, b], [ca, cb], 'the two saves themselves must not change');
     for (const s of [a, b]) {
       for (const [id, r] of Object.entries(s.lessons)) { for (const [k, v] of Object.entries(r.done)) if (v) assert.ok(m.lessons[id].done[k], `${id} ${k} is lost`); if (r.doneAt) assert.ok(m.lessons[id].doneAt <= r.doneAt); if (r.note) assert.ok(m.lessons[id].note.includes(r.note)); }
       for (const id of Object.keys(s.cards)) assert.ok(m.cards[id]); for (const [k, v] of Object.entries(s.stars)) assert.ok(m.stars[k] >= v); for (const [k, v] of Object.entries(s.rating.topics)) assert.ok(m.rating.topics[k].n >= v.n); for (const k of Object.keys(s.log)) assert.ok(m.log[k]);
-      for (const k of Object.keys(s.lab.solved)) assert.ok(m.lab.solved[k]); assert.ok(m.rating.n >= s.rating.n && m.rating.peak >= s.rating.peak); assert.ok(Object.keys(s.rating.subjects).every(k => m.rating.subjects[k]));
+      for (const k of Object.keys(s.lab.solved)) assert.ok(m.lab.solved[k]); assert.ok(m.rating.n >= s.rating.n && m.rating.peak >= s.rating.peak); assert.ok(R.total(m.rating, day + 9) >= R.total(s.rating, day + 9), 'the rating is lower than on one of the devices');
     }
-    assert.ok(m.lessons.memory.doneAt, 'a lesson that was half done on each device is not complete'); assert.ok(cardsOf(byId.memory).every(c => m.cards[c.id]));
+    assert.ok(m.lessons.memory.doneAt, 'a lesson that was half done on each device is not complete'); assert.deepEqual(m.friends.map(f => [f.name, f.r]).sort(), [['Ann', 90], ['Bo', 30]]); assert.deepEqual(m.me, { id: 'aaa', name: 'Kim' }, 'both devices must be the same person for others');
     assert.equal(m.ideas.length, 2); assert.equal(m.ideas.find(i => i.id === 'i1').result, 'long result'); assert.ok(S.isState(m)); assert.deepEqual(S.upgrade(m, lessons), m);
-    assert.deepEqual(S.merge(m, y, lessons, cardsOf, day + 9), m, 'a second time changes something'); assert.deepEqual(S.merge(m, x, lessons, cardsOf, day + 9), m); assert.deepEqual(S.merge(m, m, lessons, cardsOf, day + 9), m);
+    assert.deepEqual(S.merge(m, y, lessons, day + 9), m, 'a second time changes something'); assert.deepEqual(S.merge(m, x, lessons, day + 9), m); assert.deepEqual(S.merge(m, m, lessons, day + 9), m);
   }
-  assert.deepEqual(S.merge(a, S.blank(), lessons, cardsOf, day), a); assert.deepEqual(S.merge(S.blank(), a, lessons, cardsOf, day), a);
+  assert.deepEqual(S.merge(a, S.blank(), lessons, day), a); assert.deepEqual(S.merge(S.blank(), a, lessons, day), a);
 });
 
 test('the phone build holds every file with the right fingerprint, and a change makes a new version', () => {

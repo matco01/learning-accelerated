@@ -11,17 +11,17 @@ export function deck({ cards, start = 0, onmove = () => {}, onfinish = () => {} 
   const clean = () => { leave.forEach(f => f()); leave = []; };
   const next = () => { sfx('tap'); at++; if (at >= list.length) { clean(); onfinish(); } else show(); };
   const api = {
-    next, get index() { return at; }, get total() { return list.length; }, onleave: f => leave.push(f), add: (...c) => { list.push(...c); progress(); },
-    wait: (label = 'Continue') => fill(acts, main(label, next, false)),
+    next, get index() { return at; }, get total() { return list.length; }, onleave: f => leave.push(f), add: (...c) => { list.push(...c); progress(); }, then: (...c) => { list.splice(at + 1, 0, ...c); progress(); },
+    wait: (label = 'Continue', extra = null) => fill(acts, extra, main(label, next, false)),
     ok: (label = 'Continue', extra) => { fill(acts, extra, main(label, next)); },
     cta: (label, f, on = true, extra = null, cls = 'primary') => { fill(acts, extra, main(label, f, on, cls)); },
     actions: (...b) => { action = null; fill(acts, b); },
     hush: () => { fill(note); foot.className = 'deckfoot'; },
-    // Right or wrong, one short reason, and the full text for those who want it.
-    result(good, title, text, more, label, { points = null, link = null } = {}) {
-      sfx(good ? 'good' : 'bad'); foot.className = 'deckfoot ' + (good ? 'good' : 'bad');
+    // Right or wrong, one short reason, and the full text for those who want it. open: the learner said "I don't know", which is not a mistake.
+    result(good, title, text, more, label, { points = null, link = null, open: honest = false } = {}) {
+      sfx(good ? 'good' : honest ? 'flip' : 'bad'); foot.className = 'deckfoot ' + (good ? 'good' : honest ? 'honest' : 'bad');
       const open = more ? h('button', { type: 'button', class: 'link', onclick: e => { const t = h('div', { class: 'moretext' }, more()); e.currentTarget.replaceWith(t); } }, 'Tell me more') : null;
-      fill(note, h('span', { class: 'mark' }, icon(good ? 'check' : 'close')), h('div', {}, h('strong', {}, title), points, text ? h('p', {}, inline(text)) : null, open, link)); api.ok(label);
+      fill(note, h('span', { class: 'mark' }, icon(good ? 'check' : honest ? 'discover' : 'close')), h('div', {}, h('strong', {}, title), points, text ? h('p', {}, inline(text)) : null, open, link)); api.ok(label);
     },
   };
   const progress = () => { const p = Math.round(at / list.length * 100); bar.style.width = p + '%'; bar.parentNode.setAttribute('aria-valuenow', p); };

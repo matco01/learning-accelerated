@@ -1,67 +1,137 @@
-// A rating like in chess. Every question has a difficulty on the same scale as the learner.
-// A right answer to a hard question gives a lot, a right answer to an easy one almost nothing, and wrong answers cost.
-export const START = 800, SKILLS = {
-  facts: { name: 'Know it', about: 'Terms and facts, right when you need them', weak: 'the words and facts are not solid yet' },
-  causes: { name: 'Say why', about: 'What leads to what', weak: 'you know what happens, but not always why' },
-  numbers: { name: 'Work it out', about: 'Calculate and estimate', weak: 'the calculations still go wrong' },
-  apply: { name: 'Use it', about: 'Recognise the idea in a new situation', weak: 'it gets hard when the situation is new' },
-  errors: { name: 'Spot mistakes', about: 'Find what is wrong with a claim', weak: 'false claims still sound right to you' },
-};
-// A title needs points and breadth: from, name, and how many topics have to be rated. Knowing one topic well is not enough.
-export const TITLES = [[0, 'Newcomer', 0], [900, 'Explorer', 1], [1050, 'Tinkerer', 3], [1200, 'Builder', 6], [1350, 'Engineer', 11], [1500, 'Specialist', 15], [1600, 'Expert', 19], [1700, 'Master', 24], [1800, 'Inventor', 28]];
-// How well new things are grasped, seen from three sides. Each is a rating on the same scale, made only from the answers that say something about it.
-export const GRASP = {
-  quick: { name: 'How fast you catch on', about: 'Your first ten answers in every new topic', weak: 'new topics need a second pass before they click' },
-  deep: { name: 'How deep it goes', about: 'Saying why, using it somewhere new, spotting mistakes', weak: 'you know the facts better than the reasons behind them' },
-  lasting: { name: 'How long it stays', about: 'Answers after three days or more without the topic', weak: 'things fade after a few days, so recall a little every day' },
-};
-export const DEEP = ['causes', 'apply', 'errors'], NEW = 10, AWAY = 3;
-export const TOPIC_NEEDS = 5;
-export const breadth = R => Object.values(R?.topics || {}).filter(x => x.n >= TOPIC_NEEDS).length;
-export function titleOf(R) {
-  const r = Math.round(R?.r ?? START), topics = breadth(R); let i = 0; while (TITLES[i + 1] && r >= TITLES[i + 1][0] && topics >= TITLES[i + 1][2]) i++;
-  const next = TITLES[i + 1]; return { name: TITLES[i][1], level: i, r, topics, next: next && { name: next[1], at: next[0], topics: next[2] }, part: next ? Math.max(0, Math.min(1, (r - (TITLES[i][0] || 500)) / (next[0] - (TITLES[i][0] || 500)))) : 1 };
-}
-export const blankRating = () => ({ r: START, n: 0, peak: START, topics: {}, skills: {}, subjects: {}, grasp: {}, line: [], days: [] });
+// The rating: how much you will still know in a month, as far as the app can prove it.
+// Every topic is worth up to 100 points, and the rating is the sum of all topics. 60 points in a topic mean:
+// of 100 questions about it, from easy to hard and of all six kinds, you would know at least 60 in a month, even without practice.
+// Why in a month and not now: right after a lesson everybody knows a lot, and much of it is gone soon. Only what stays can be compared.
+//
+// Four things are behind that number, for every topic:
+// 1. An ability on the scale of the questions, like in chess. A hard question answered right says more than an easy one.
+// 2. How sure the app is of it. Only what is proven counts, so a new topic starts at 0 and climbs with every answer.
+// 3. Memory. What is not recalled fades along the forgetting curve, and fades more slowly after every recall.
+// 4. Where it comes from. What somebody knew before the lesson has lasted for a while already. What was learned today still has to.
+const SCALE = 400, Q = Math.LN10 / SCALE, L = x => 1 / (1 + 10 ** (-x / SCALE)), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
-// How likely a right answer is. guess is the chance of being right without knowing anything.
-export const expected = (r, d, guess = 0) => guess + (1 - guess) / (1 + 10 ** ((d - r) / 400));
-// New or rusty ratings move in large steps, settled ones in small steps.
-export const SETTLED = 10, RUSTY = 30;
-export const rusty = (x, day) => !!x && x.n > 0 && day - x.day > RUSTY;
-export const settled = (x, day) => !!x && x.n >= SETTLED && !rusty(x, day);
-const step = (x, day) => x.n < SETTLED ? 56 : rusty(x, day) ? 48 : x.n < 40 ? 32 : 20;
-// off remembers whether results keep being better or worse than expected. Then the rating is wrong and has to move faster.
-const move = (x, d, guess, score, weight, day) => {
-  const miss = score - expected(x.r, d, guess); x.off = (x.off || 0) * 0.85 + miss * 0.15;
-  x.r = Math.max(100, Math.min(3000, x.r + step(x, day) * (x.n < 4 ? 1 : 1 + Math.min(1.5, Math.max(0, Math.abs(x.off) - 0.08) * 12)) * weight * miss)); x.n++; x.day = day;
+// The six kinds of thinking. max: how many of the 100 points of a topic it can bring. ladder: difficulties from easy to hard that it is measured against.
+export const SKILLS = {
+  facts: { name: 'Know it', short: 'Know', about: 'Terms and facts, right when you need them', weak: 'the words and facts are not solid yet', max: 18, ladder: [760, 820, 900, 1000, 1100] },
+  causes: { name: 'Say why', short: 'Why', about: 'What leads to what', weak: 'you know what happens, but not always why', max: 20, ladder: [900, 960, 1030, 1130, 1250] },
+  numbers: { name: 'Work it out', short: 'Number', about: 'Calculate and estimate', weak: 'the calculations still go wrong', max: 14, ladder: [950, 1080, 1200, 1350, 1500] },
+  apply: { name: 'Use it', short: 'Use', about: 'Recognise the idea in a new situation', weak: 'it gets hard when the situation is new', max: 20, ladder: [980, 1080, 1200, 1280, 1400] },
+  errors: { name: 'Spot mistakes', short: 'Error', about: 'Find what is wrong with a claim', weak: 'false claims still sound right to you', max: 14, ladder: [820, 900, 980, 1060, 1180] },
+  build: { name: 'Build it', short: 'Build', about: 'Make it work with your own hands', weak: 'you have not built much of it yet', max: 14, ladder: [900, 1000, 1100, 1200, 1320] },
 };
+export const KINDS = Object.keys(SKILLS), FULL = 100;
+// What each number of points in a topic is called.
+export const LEVELS = [[0, 'not started'], [1, 'just begun'], [25, 'getting there'], [50, 'solid'], [70, 'strong'], [85, 'mastered']];
+export const levelOf = p => LEVELS.findLast(x => p >= x[0])[1];
+// The titles of the whole rating. A good lesson brings about 35 points on its first day, and recalls on later days bring it to 60 and more.
+export const TITLES = [[0, 'Newcomer'], [15, 'Explorer'], [100, 'Apprentice'], [250, 'Tinkerer'], [500, 'Maker'], [850, 'Builder'], [1300, 'Engineer'], [1900, 'Specialist'], [2600, 'Expert'], [4500, 'Master'], [8000, 'Inventor']];
+export function titleOf(r) { let i = 0; while (TITLES[i + 1] && r >= TITLES[i + 1][0]) i++; const next = TITLES[i + 1]; return { name: TITLES[i][1], level: i, r, next: next && { name: next[1], at: next[0] }, part: next ? (r - TITLES[i][0]) / (next[0] - TITLES[i][0]) : 1 }; }
 
-// q: { lesson, subject, skill, d, guess, weight }. Returns what changed, in whole points.
-export function rate(s, q, good, day) {
-  const R = s.rating ||= blankRating(), score = good ? 1 : 0, w = q.weight ?? 1, before = Math.round(R.r);
-  const topic = R.topics[q.lesson] ||= { r: Math.max(START, R.r - 80), n: 0 }, skill = R.skills[q.skill] ||= { r: R.r, n: 0 };
-  // Coming back after some days shows what stayed. That counts for the whole day.
-  if (topic.n && day - topic.day >= AWAY) topic.back = day;
-  const also = []; if (q.subject) also.push((R.subjects ||= {})[q.subject] ||= { r: Math.max(START, R.r - 80), n: 0 });
-  const side = k => also.push((R.grasp ||= {})[k] ||= { r: R.r, n: 0 }); if (topic.n < NEW) side('quick'); if (DEEP.includes(q.skill)) side('deep'); if (topic.back === day) side('lasting');
-  also.forEach(x => move(x, q.d, q.guess, score, w, day));
-  move(topic, q.d, q.guess, score, w, day); move(skill, q.d, q.guess, score, w, day); move(R, q.d, q.guess, score, w, day);
-  R.run = good ? (R.run || 0) + 1 : 0; const after = Math.round(R.r); R.peak = Math.max(R.peak, after); R.line = [...R.line, after].slice(-150);
-  const last = R.days[R.days.length - 1]; if (last?.[0] === day) { last[1] = after; last[2]++; } else R.days.push([day, after, 1]);
-  return { before, after, change: after - before, topic: Math.round(topic.r) };
-}
-export const topicRating = (s, id) => { const t = s.rating?.topics[id]; return t ? Math.round(t.r) : null; };
-// The average of several ratings, by how many answers are behind each. For saves from before subjects and grasp were rated.
-export function blend(list) { const all = list.filter(x => x?.n), n = all.reduce((a, x) => a + x.n, 0); return n ? { r: all.reduce((a, x) => a + x.r * x.n, 0) / n, n, day: Math.max(...all.map(x => x.day || 0)) } : null; }
-// Points won or lost since a day.
-export function since(R, day) { const old = [...R.days].reverse().find(d => d[0] < day); return Math.round(R.r) - (old ? old[1] : START); }
+// What is assumed about somebody who never answered a question about a topic: roughly a beginner (m), and very unsure (v: the square of the error).
+// Each kind of thinking may differ from the topic as a whole (c). In T.k: [difference, square of its error, answers, how much of it was shown]. LOW is how sure the app can get at most, because people keep changing.
+export const NEW = { m: 500, v: 600 ** 2, c: 200 ** 2 }; const LOW = { v: 60 ** 2, c: 80 ** 2 }, SURE = 0.2, USUAL = 850;
+// Even who knows an answer taps the wrong one now and then.
+export const SLIP = 0.03;
+export const blankRating = () => ({ v: 4, n: 0, peak: 0, topics: {}, first: [0, 0], back: [0, 0], line: [], days: [], check: {} });
+export const blankTopic = day => ({ m: NEW.m, v: NEW.v, n: 0, day, a: 1, s: 1, k: {} });
+// A topic counts as started after the first answer.
+export const started = T => !!T && T.n > 0;
 
-// One honest sentence of advice: the weakest kind of thinking and the weakest topic, once there is enough to go by.
-export function weakSpots(s, day) {
-  const R = s.rating || blankRating(), list = (o, min) => Object.entries(o).filter(([, x]) => x.n >= min).map(([id, x]) => ({ id, r: Math.round(x.r), n: x.n })).sort((a, b) => a.r - b.r);
-  const skills = list(R.skills, 5), topics = list(R.topics, 4), rust = Object.entries(R.topics).filter(([, x]) => rusty(x, day)).map(([id]) => id);
-  return { skill: skills.length > 1 && skills[0].r < skills[skills.length - 1].r - 25 ? skills[0] : null, best: skills.length > 1 ? skills[skills.length - 1] : null, grasp: graspOf(R), topic: topics.length > 1 ? topics[0] : null, rusty: rust };
+// Memory. T.s is the number of days until a tenth of a topic is gone. The curve is the one of FSRS, the scheduler of many flash card programs:
+// it falls fast at first and then ever more slowly. A third stays in any case.
+const CURVE = 19 / 81, LEAST = 0.33, kept = (days, s) => (1 + CURVE * Math.max(0, days) / s) ** -0.5, left = (T, days) => Math.max(LEAST, T.a * kept(days, T.s));
+// How much of a topic is there today, and how much will be there in a month: a share between a third and 1.
+export const MONTH = 30, stay = (T, day) => left(T, day - T.day), lasts = (T, day) => left(T, day - T.day + MONTH);
+// A recall makes memory last longer, and it does so more the closer it was to being forgotten.
+export const longer = (s, left) => 1 + 20 * s ** -0.14 * (Math.exp(1.05 * (1 - left)) - 1);
+// New knowledge lasts for one to three and a half days, the better it is, the longer. Knowledge from before the lesson has survived for a while already, so it lasts for weeks.
+const FIRST = 1, FRESH = 2.5, OLD = [10, 25], MOST = 365; export const fresh = T => T.cold ? OLD[0] + OLD[1] * solid(T) / FULL : FIRST + FRESH * solid(T) / FULL;
+
+const cell = (T, k) => { const c = T.k[k]; return { m: T.m + (c?.[0] || 0), v: T.v + (c?.[1] ?? NEW.c), n: c?.[2] || 0 }; };
+const over = (k, low) => SKILLS[k].ladder.reduce((a, d) => a + L(low - d), 0) / SKILLS[k].ladder.length;
+const NONE = Object.fromEntries(KINDS.map(k => [k, over(k, NEW.m - SURE * Math.sqrt(NEW.v + NEW.c))]));
+// What counts is not the best guess but a little less, the less the more unsure it is.
+const lowOf = (T, k) => { const c = cell(T, k); return c.m - SURE * Math.sqrt(c.v); };
+// How much of one kind of thinking is proven in a topic, from 0 to 1, without looking at the calendar.
+// Who is good at one kind is probably good at the others too. But until it was shown, with about two right answers, that counts only half.
+const UNSEEN = 0.5, shown = c => UNSEEN + (1 - UNSEEN) * (1 - Math.exp(-(c?.[3] || 0) / 1.1)), part = (T, k, x) => clamp((over(k, x) - NONE[k]) / (1 - NONE[k]), 0, 1);
+export const proven = (T, k) => part(T, k, lowOf(T, k)) * shown(T.k[k]);
+export const solid = T => started(T) ? KINDS.reduce((a, k) => a + SKILLS[k].max * proven(T, k), 0) : 0;
+// The points of a topic: what will be left in a month. Next to it what is there today, and what it would be if nothing had faded.
+export const pointsOf = (T, day) => started(T) ? Math.round(solid(T) * lasts(T, day)) : 0;
+export const todayOf = (T, day) => started(T) ? Math.round(solid(T) * stay(T, day)) : 0;
+export const fullOf = T => Math.round(solid(T));
+// The same points split into the six kinds of thinking, as whole numbers that add up exactly.
+export function partsOf(T, day) {
+  const on = started(T), left = on ? lasts(T, day) : 0, all = KINDS.map(k => { const x = on ? SKILLS[k].max * proven(T, k) * left : 0; return { k, p: Math.floor(x), rest: x % 1 }; }); let miss = pointsOf(T, day) - all.reduce((a, x) => a + x.p, 0);
+  for (const x of [...all].sort((a, b) => b.rest - a.rest)) if (miss > 0) { x.p++; miss--; } return Object.fromEntries(all.map(x => [x.k, x.p]));
 }
-// The three sides of grasping, the weakest one marked, once two of them have enough answers.
-export function graspOf(R) { const list = Object.keys(GRASP).map(id => ({ id, x: R.grasp?.[id] })).filter(g => g.x?.n >= 5).sort((a, b) => a.x.r - b.x.r); return list.length > 1 && list[0].x.r < list[list.length - 1].x.r - 25 ? { id: list[0].id, best: list[list.length - 1].id } : null; }
+export const total = (R, day, ids = Object.keys(R.topics)) => ids.reduce((a, id) => a + pointsOf(R.topics[id], day), 0);
+// Points won in one kind of thinking, over several topics: [won, possible]. Only topics that were started count.
+export function bySkill(R, k, day, ids = Object.keys(R.topics)) { const on = ids.filter(id => started(R.topics[id])); return [on.reduce((a, id) => a + SKILLS[k].max * proven(R.topics[id], k) * lasts(R.topics[id], day), 0), on.length * SKILLS[k].max]; }
+
+// How far off the points may be, up or down. In two of three cases the true number is within this margin. It comes from what the app does not know yet:
+// how good somebody is in the topic as a whole, how much each kind of thinking differs from that, how long the topic will stay (GUESS),
+// and that some people forget faster than others (PERSON). The last one is the same for all topics of a person, so it does not average out.
+const GUESS = 0.4, PERSON = 0.25, fades = (T, day) => { const x = CURVE * (day - T.day + MONTH) / T.s; return started(T) ? solid(T) * T.a * 0.5 * x * (1 + x) ** -1.5 : 0; };
+export function marginOf(T, day) {
+  if (!started(T)) return 0; const l = lasts(T, day); let all = 0, own = 0;
+  for (const k of KINDS) { const low = lowOf(T, k), slope = (part(T, k, low + 25) - part(T, k, low - 25)) / 50 * shown(T.k[k]) * SKILLS[k].max * l; all += slope; own += slope ** 2 * (T.k[k]?.[1] ?? NEW.c); }
+  return Math.sqrt(all ** 2 * T.v + own + (fades(T, day) * GUESS) ** 2);
+}
+export const margin = (R, day, ids = Object.keys(R.topics)) => Math.round(Math.hypot(ids.reduce((a, id) => a + fades(R.topics[id], day), 0) * PERSON, ...ids.map(id => marginOf(R.topics[id], day))));
+
+// How likely the learner knows the answer today, and how likely the answer is right. Kinds of thinking without answers borrow from the other topics.
+const habit = (R, k) => { let n = 0, sum = 0; for (const T of Object.values(R.topics)) { const c = T.k[k]; if (c?.[2]) { n += c[2]; sum += c[2] * c[0]; } } return sum / (n + 8); };
+const usual = R => { const all = Object.values(R.topics).filter(T => T.n >= 5); return all.length ? (all.reduce((a, T) => a + T.m, 0) + USUAL * 2) / (all.length + 2) : USUAL; };
+export function ability(R, id, k, day) { const T = R.topics[id], own = T?.k[k]?.[2], on = started(T); return { m: on ? T.m + (own ? T.k[k][0] : habit(R, k)) : usual(R) + habit(R, k), left: on ? stay(T, day) : 1 }; }
+export const knows = (R, q, day) => { const x = ability(R, q.lesson, q.skill, day); return x.left * L(x.m - q.d); };
+export const expected = (m, d, guess = 0, left = 1) => guess + (1 - guess - SLIP) * left * L(m - d);
+// People get better by answering questions that are explained afterwards, most by those they did not know. Studies found more than this, but for single skills and not for whole topics.
+const GROWTH = 5;
+// What one answer says about an ability m with the error V: how far to move, and how much surer it makes. Large steps while the app is unsure, small ones later.
+export function evidence(m, V, q, score, left = 1) {
+  const g = q.guess || 0, w = q.w ?? 1, l = L(m - q.d), p = clamp(expected(m, q.d, g, left), 0.01, 0.99), slope = (1 - g - SLIP) * left * l * (1 - l) * Q, info = w * slope ** 2 / (p * (1 - p));
+  return { p, info, more: GROWTH * w * (1 - l), step: clamp(V / (1 + V * info) * w * slope * (score - p) / (p * (1 - p)), -220, 220) };
+}
+
+// Takes one answer into account. q: { lesson, skill, d: difficulty, guess: chance of being right without knowing, w: how much it says, cold: answered before the lesson }.
+// score is 1 for right and 0 for wrong, or something between for a task with several steps.
+export function learn(T, q, score, day) {
+  const w = q.w ?? 1, cold = !!q.cold; if (T.at === undefined) T.at = day;
+  // Every day starts a new account of the memory: [days it lasted, share left, how well it was recalled, points known then, slips]. So does a lesson about something that was partly known before.
+  if (!T.open || day > T.day || T.cold && !cold) { const on = solid(T) > 0; T.a = on ? stay(T, day) : 1; T.open = [T.s, T.a, 0, solid(T), 0]; T.cold = cold && (T.cold || !on); if (!T.cold) delete T.cold; if (day > T.day || !T.n) T.day = day; }
+  const c = T.k[q.skill] ||= [0, NEW.c, 0, 0], low = KINDS.map(k => lowOf(T, k)), V = T.v + c[1], { p, info, step, more } = evidence(T.m + c[0], V, q, score, T.a), good = score >= p;
+  T.m += step * T.v / V + more; c[0] += step * c[1] / V; T.v = Math.max(LOW.v, T.v - T.v ** 2 * info / (1 + V * info)); c[1] = Math.max(LOW.c, c[1] - c[1] ** 2 * info / (1 + V * info)); T.n++; c[2]++; if (good) c[3] += Math.min(1.2, w) * score;
+  // Being surer raises what counts as proven. After a wrong answer that must not outweigh the loss, so it is taken back.
+  if (!good) { const up = Math.max(...KINDS.map((k, i) => lowOf(T, k) - low[i])); if (up > 0) T.m -= up; }
+  // Memory: every right answer brings back half of what had faded, and makes it last longer. A wrong one makes it last less.
+  const m = Math.min(1, w), o = T.open; if (score >= 0.5) { T.a += (1 - T.a) * 0.5 * m * score; o[2] = Math.min(1, o[2] + 0.5 * m); } else o[4] += m;
+  // What was known before today lasts as long as this recall says. What came on top of it today is new.
+  const now = solid(T), old = Math.min(o[3], now), grown = o[0] * longer(o[0], o[1]) ** o[2] * 0.8 ** o[4]; T.s = clamp(now ? (old * grown + (now - old) * fresh(T)) / now : fresh(T), FIRST, MOST);
+  return T;
+}
+// Most of a topic was learned on its last day. Then the first recall should come on the very next one.
+export const justLearned = T => !T.cold && (T.open?.[3] ?? 0) < solid(T) / 2;
+// Writes down what an answer changed: the number of answers, the line, and the day: [day, points in the evening, answers, won, lost].
+function book(R, day, before, good) {
+  const after = total(R, day); R.n++; R.run = good ? (R.run || 0) + 1 : 0; R.peak = Math.max(R.peak, after); R.line = [...R.line, after].slice(-150);
+  let d = R.days.at(-1); if (d?.[0] !== day) R.days.push(d = [day, after, 0, 0, 0]); d[1] = after; d[2]++; d[after < before ? 4 : 3] += after - before; return after;
+}
+// An answer changes the rating. Returns what changed, in whole points, and exactly for the topic.
+export function rate(s, q, score, day) {
+  const R = s.rating, T = R.topics[q.lesson] ||= blankTopic(day), on = started(T), before = total(R, day), was = on ? solid(T) * lasts(T, day) : 0, had = pointsOf(T, day), gap = T.n ? day - T.day : 0, away = gap >= AWAY || T.away === day, good = score >= 0.5;
+  if (T.at === undefined || T.at === day && T.n < NEWEST) { R.first[0]++; if (good) R.first[1]++; } if (away) { T.away = day; R.back[0]++; if (good) R.back[1]++; }
+  // The number checks itself: what was expected, and what happened. Only questions without help say something about that.
+  if (q.check) { const x = ability(R, q.lesson, q.skill, day), p = expected(x.m, q.d, q.check === 'open' ? 0 : q.guess, x.left); for (const k of [p > 0.8 ? 'easy' : p > 0.55 ? 'mid' : 'hard', ...(gap >= AWAY ? ['away'] : [])]) { const c = (R.check ||= {})[k] ||= [0, 0, 0]; c[0]++; c[1] = Number((c[1] + p).toFixed(3)); c[2] += score; } }
+  learn(T, q, score, day); const after = book(R, day, before, good);
+  return { good, before, after, change: after - before, exact: solid(T) * lasts(T, day) - was, topic: { id: q.lesson, before: had, after: pointsOf(T, day) }, skill: q.skill };
+}
+// The first answers in a new topic say how fast somebody catches on. Answers after some days without the topic say how long it stays.
+export const NEWEST = 12, AWAY = 3;
+
+// What the last days brought: won by right answers, lost by wrong ones, and faded in between.
+export function since(R, day, days = 7) {
+  const now = total(R, day), from = [...R.days].reverse().find(d => d[0] <= day - days), then = from ? from[1] : 0, own = R.days.filter(d => d[0] > day - days), won = own.reduce((a, d) => a + d[3], 0), lost = own.reduce((a, d) => a + d[4], 0), change = now - then;
+  return { change, won, lost, faded: Math.min(0, change - won - lost), answers: own.reduce((a, d) => a + d[2], 0) };
+}

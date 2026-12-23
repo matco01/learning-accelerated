@@ -155,7 +155,6 @@ export const drills = {
     r => { const w = pick(r, [5, 10, 20, 40]), k = w * 24 * 365 / 1000; return make(r, `A device draws ${w} W all year round. How many kWh is that?`, Math.round(k), [Math.round(k / 24), Math.round(k * 10), Math.round(w * 365 / 100)], `${w} W × 8,760 h = ${Math.round(k)} kWh.`, { unit: 'kWh' }); },
   ],
 };
-export const drillFor = (id, r = Math.random) => pick(r, drills[id])(r);
 export { rng };
 // How hard each of the problems above is, on the rating scale. An estimate by the author, not measured.
 export const LEVEL = { atoms: [880, 900], electricity: [980, 1240, 1180], silicon: [1280, 1040], transistor: [1260, 1300], bits: [940, 1060, 900, 1160], gates: [1140, 980, 1100], adder: [1080, 1240, 1200], memory: [1140, 1080, 1000], cpu: [1220, 1360, 1080], hierarchy: [1320, 1060, 1120], limits: [1260, 1440, 1160], program: [960, 1040, 980], code: [940, 1120, 1160], variables: [1140, 960, 1180], algorithms: [1120, 1100, 1080], os: [1100, 1220, 1080], networks: [1140, 1220, 1020], databases: [1120, 980, 1180], security: [1300, 1080, 1100], patterns: [900, 1040, 1080], model: [1160, 960], learning: [1140, 1000, 1080], 'networks-deep': [1200, 1160, 1060], embeddings: [1140, 1040, 1120], attention: [980, 1100, 1060], generation: [960, 1000, 1080], assistant: [1140], running: [1080, 1120, 1240] };

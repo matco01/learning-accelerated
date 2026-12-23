@@ -3,7 +3,8 @@ import { dayNumber } from './core/review.js';
 import { blank, upgrade, merge, isState, record, finishStage, key, addLog, addDrill } from './core/state.js';
 import { rate } from './core/rating.js';
 import { remember } from './core/bank.js';
-import { cardsOf, lessons, byId } from './content/index.js';
+import { lessons } from './content/index.js';
+import { poolOf } from './content/bank.js';
 import { storage, HOSTED } from './storage.js';
 export let state = blank();
 let rev = 0, timer = null, saving = false, dirty = false, blocked = false;
@@ -13,7 +14,7 @@ const status = (kind, text) => listeners.forEach(f => f(kind, text));
 export { isState, key };
 export async function load() {
   const d = await storage.read(); rev = d.rev;
-  if (d.state) { if (!isState(d.state)) throw new Error('Your saved progress has an unknown format.'); state = upgrade(d.state, lessons); }
+  if (d.state) { if (!isState(d.state)) throw new Error('Your saved progress has an unknown format.'); state = upgrade(d.state, lessons, poolOf); if (d.state.version !== state.version) save(); }
 }
 export function save() { if (blocked) return; dirty = true; clearTimeout(timer); timer = setTimeout(push, 400); }
 export async function push() {
@@ -28,19 +29,27 @@ export async function push() {
 window.addEventListener('beforeunload', e => { if (dirty || saving) { push(); if (!HOSTED) e.preventDefault(); } });
 // A phone may close an app in the background without a word, so everything is saved when it goes there.
 document.addEventListener('visibilitychange', () => { if (document.hidden) push(); });
-export function replaceState(next) { state = upgrade(next, lessons); save(); }
-export function mergeState(other) { state = merge(state, upgrade(other, lessons), lessons, cardsOf, today()); save(); }
+export function replaceState(next) { state = upgrade(next, lessons, poolOf); save(); }
+export function mergeState(other) { state = merge(state, upgrade(other, lessons, poolOf), lessons, today()); save(); }
 export const today = () => dayNumber();
 export const rec = id => record(state, id);
 // Returns true when this was the last missing stage, so the lesson is now learned.
-export function complete(l, stage) { if (!rec(l.id).done[stage]) log('stages'); state.settings.at = l.id; const first = finishStage(state, l, stage, today(), cardsOf(l)); save(); return first; }
+export function complete(l, stage) { if (!rec(l.id).done[stage]) log('stages'); state.settings.at = l.id; const first = finishStage(state, l, stage, today()); save(); return first; }
 export const log = (what, n) => { addLog(state, today(), what, n); save(); };
-// Every checked answer to a question from the pool goes through here. Returns the change of the rating,
-// or null when the same question was already answered today: its answer is still fresh, so it says nothing.
-export function answer(t, good, { guess = t.guess, weight = t.weight } = {}) {
-  const day = today(), old = state.asked[t.id], again = old?.[2] === day && !/\/(calc|match|sort|only)/.test(t.id);
-  const moved = again ? null : rate(state, { ...t, subject: byId[t.lesson].track, guess, weight }, good, day);
-  remember(state, t.id, good, day); addDrill(state, t.lesson, good); log('drills'); return moved;
+// Somebody has begun to learn a topic here. What is answered before that was known already.
+export const studied = id => { const r = state.lessons[id]; return !!r?.done?.discover || r?.pos?.discover !== undefined; };
+// The answer to a question that was asked before may be remembered, instead of the topic. So it says less, and only after two months about as much as a new one. FRESH questions have other numbers each time.
+const FRESH = /\/(calc|match|sort|only|work|help)/, REMEMBERED = 0.5, FORGET = 21;
+export const worth = (id, day = today()) => { const old = state.asked[id]; return old && !FRESH.test(id) ? 1 - REMEMBERED * 0.5 ** ((day - old[2]) / FORGET) : 1; };
+// Everything the app can check goes through here: questions, predictions, games, calculations. good: true, false or a share between 0 and 1.
+// w: how much it says about the learner. Returns the change of the rating, or null when the same thing was already answered today:
+// its answer is still fresh, so it says nothing. again: it is a second try, which counts a little. check: a question without any help, so the rating checks itself with it.
+export function answer(t, good, { guess = t.guess, w = t.w ?? 1, again = false, check = false } = {}) {
+  const day = today(), score = Number(good), old = state.asked[t.id], known = !again && old?.[2] === day && !FRESH.test(t.id);
+  const moved = known ? null : rate(state, { lesson: t.lesson, skill: t.skill, d: t.d, guess, w: again ? w : w * worth(t.id, day), cold: !studied(t.lesson), check }, score, day);
+  remember(state, t.id, score >= 0.5, day); addDrill(state, t.lesson, score >= 0.5); log('drills'); return moved;
 }
+// Who the learner is for others: a name of their choice, and a random number that says which cards belong to the same person.
+export function me() { if (!state.me.id) { state.me.id = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); save(); } return state.me; }
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 export function addQuestion(text, from) { if (!text.trim()) return false; state.questions.unshift({ id: uid(), text: text.trim(), from, at: new Date().toISOString(), answer: '' }); save(); return true; }

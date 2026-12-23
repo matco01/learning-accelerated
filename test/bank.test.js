@@ -6,6 +6,7 @@ import { bank, poolOf, pics, because } from '../app/content/bank.js';
 import { choose, remember, near, hardOf } from '../app/core/bank.js';
 import { rng } from '../app/core/drills.js';
 import * as R from '../app/core/rating.js';
+import { learner } from '../tools/learners.mjs';
 
 test('every lesson has a complete sheet: an explanation for each section, words, facts, mistakes and cases', () => {
   for (const l of lessons) {
@@ -31,7 +32,7 @@ test('every kind of question can be made, again and again, with different answer
   const r = rng(1);
   for (const l of lessons) {
     const pool = poolOf(l); assert.ok(pool.length >= 60, `${l.id}: only ${pool.length} kinds of questions`); assert.equal(new Set(pool.map(t => t.id)).size, pool.length, l.id + ': the same id twice');
-    for (const s of Object.keys(R.SKILLS)) assert.ok(pool.filter(t => t.skill === s).length >= 3, `${l.id}: hardly anything for "${s}"`);
+    for (const s of R.KINDS) if (s !== 'build') assert.ok(pool.filter(t => t.skill === s).length >= 3, `${l.id}: hardly anything for "${s}"`);
     for (const t of pool) for (let k = 0; k < 8; k++) {
       const c = t.make(r), at = `${t.id}: ${c.q}`; assert.ok(c.q && t.d >= 700 && t.d <= 1800 && t.guess >= 0 && t.guess <= 0.5, at);
       if (c.type === 'option') { assert.ok(c.o.length >= 2 && c.o[c.a] !== undefined && new Set(c.o).size === c.o.length, `${at} | ${c.o.join(' | ')}`); assert.ok(c.y || c.why, at + ' has no explanation'); }
@@ -43,35 +44,16 @@ test('every kind of question can be made, again and again, with different answer
 });
 
 const day = 20000, blank = () => ({ rating: R.blankRating(), asked: {} });
-// A learner with a known ability answers questions chosen by the app. Returns what the app thinks of them.
-function simulate(ability, n, seed, pool, s = blank()) { const r = rng(seed); let last = null, now = []; for (let i = 0; i < n; i++) { if (i % 10 === 0) now = []; const d = day + Math.floor(i / 20), t = choose(pool, s, d, { now, last, r }), good = r() < R.expected(typeof ability === 'function' ? ability(t) : ability, t.d, t.guess); R.rate(s, t, good, d); remember(s, t.id, good, d); now.push(t.id); last = t; } return s; }
-const some = lessons.slice(0, 6).flatMap(poolOf), mean = a => a.reduce((x, y) => x + y, 0) / a.length;
-test('the rating finds out how good somebody is, whatever that is', () => {
-  for (const ability of [800, 1100, 1400]) { const got = mean([1, 2, 3, 4, 5, 6, 7, 8].map(seed => simulate(ability, 120, seed * 77, some).rating.r)); assert.ok(Math.abs(got - ability) < 80, `somebody at ${ability} is rated ${Math.round(got)}`); }
-});
-test('right answers raise it, wrong ones lower it, and hard questions count for more', () => {
-  const q = (d, extra = {}) => ({ lesson: 'atoms', skill: 'facts', d, guess: 0.25, weight: 1, ...extra }), change = (d, good, extra) => R.rate(blank(), q(d, extra), good, day).change;
-  for (const d of [700, 900, 1200, 1600]) { assert.ok(change(d, true) >= 0 && change(d, false) < 0, 'difficulty ' + d); }
-  assert.ok(change(1200, true) > change(800, true) * 1.5); assert.ok(change(800, false) < change(1200, false)); assert.ok(Math.abs(change(900, true, { weight: 0.5 })) < change(900, true)); assert.ok(change(900, true, { guess: 0.5 }) < change(900, true));
-  const s = blank(); for (let i = 0; i < 200; i++) R.rate(s, q(900), true, day); const top = s.rating.r; assert.ok(top < 1900, 'easy questions alone must not lead to the top: ' + top); assert.equal(s.rating.line.length, 150); assert.equal(s.rating.days.length, 1); assert.equal(s.rating.n, 200);
-});
-test('it knows which skill and which topic are weak, and says nothing without enough answers', () => {
-  assert.deepEqual(R.weakSpots(blank(), day), { skill: null, best: null, topic: null, grasp: null, rusty: [] });
-  let skill = 0, topic = 0; for (let seed = 1; seed <= 6; seed++) { const s = simulate(t => 1250 - (t.skill === 'causes' ? 350 : 0) - (t.lesson === 'silicon' ? 350 : 0), 260, seed * 31, some), w = R.weakSpots(s, day + 13); if (w.skill?.id === 'causes') skill++; if (w.topic?.id === 'silicon') topic++; } assert.ok(skill >= 4 && topic >= 4, `found the weak skill in ${skill} and the weak topic in ${topic} of 6 runs`);
-  const s = simulate(1000, 60, 3, some); assert.ok(R.weakSpots(s, day + 90).rusty.length >= 3); assert.ok(!R.settled(s.rating, day + 90) && R.settled(s.rating, day + 3));
-});
-test('titles need points and breadth', () => {
-  const at = (r, topics) => R.titleOf({ ...R.blankRating(), r, n: 99, topics: Object.fromEntries(lessons.slice(0, topics).map(l => [l.id, { r, n: 9 }])) });
-  assert.equal(at(800, 1).name, 'Newcomer'); assert.equal(at(1300, 1).name, 'Explorer'); assert.equal(at(1300, 6).name, 'Builder'); assert.equal(at(2200, 28).name, 'Inventor'); assert.equal(at(2200, 28).next, undefined);
-  assert.ok(R.TITLES.at(-1)[2] <= lessons.length); for (let i = 1; i < R.TITLES.length; i++) assert.ok(R.TITLES[i][0] > R.TITLES[i - 1][0] && R.TITLES[i][2] >= R.TITLES[i - 1][2]);
-  for (const r of [500, 800, 1049, 1500, 2300]) { const t = at(r, 28); assert.ok(t.part >= 0 && t.part <= 1); }
-});
 test('coming back brings other questions, and mistakes return', () => {
   for (const l of [lessons[0], lessons[9], lessons[20]]) {
     const pool = poolOf(l), s = blank(), r = rng(4), rounds = []; let last = null;
     for (let k = 0; k < 3; k++) { const now = []; for (let i = 0; i < 10; i++) { const t = choose(pool, s, day + k, { now, last, r }); R.rate(s, t, true, day + k); remember(s, t.id, true, day + k); now.push(t.id); last = t; } rounds.push(now.filter(id => !/\/(calc|match|sort)/.test(id))); }
     for (const now of rounds) assert.equal(new Set(now).size, now.length, l.id + ': the same question twice in one round'); const again = rounds[1].filter(id => rounds[0].includes(id)).length; assert.ok(again <= 1, `${l.id}: ${again} questions of yesterday came back although they were right`);
     { const s1 = blank(), now = [], few = pool.filter(t => t.skill === 'causes'); for (let i = 0; i < few.length; i++) { const t = choose(few, s1, day, { now, r }); remember(s1, t.id, false, day); now.push(t.id); } const fixed = now.filter(id => !/\/(calc|match|sort)/.test(id)); assert.equal(new Set(fixed).size, fixed.length, l.id + ': a question answered wrongly came back in the same round, with its answer still in view'); }
-    const s2 = blank(), missed = pool.find(t => t.id.endsWith('/case0')); remember(s2, missed.id, false, day); s2.rating.r = missed.d; s2.rating.n = 50; let back = 0; for (let seed = 1; seed <= 20; seed++) { const now = []; for (let i = 0; i < 10; i++) now.push(choose(pool, s2, day + 1, { now, r: rng(seed * 50 + i) }).id); if (now.includes(missed.id)) back++; } assert.ok(back >= 15, `${l.id}: a mistake came back in only ${back} of 20 rounds`);
+    const s2 = blank(), missed = pool.find(t => t.id.endsWith('/case0')); R.rate(s2, missed, 0, day); remember(s2, missed.id, false, day); let back = 0; for (let seed = 1; seed <= 20; seed++) { const now = []; for (let i = 0; i < 10; i++) now.push(choose(pool, s2, day + 1, { now, r: rng(seed * 50 + i) }).id); if (now.includes(missed.id)) back++; } assert.ok(back >= 15, `${l.id}: a mistake came back in only ${back} of 20 rounds`);
   }
+});
+test('questions fit the learner: about two of three are known, and a mistake is followed by something easier', () => {
+  for (const talent of [900, 1100, 1300]) { let right = 0, n = 0; for (let seed = 1; seed <= 10; seed++) { const w = learner(talent, seed * 9), id = lessons[seed].id; w.lesson(id, day); const before = w.s.rating.back.slice(); w.round([id], 10, day + 4); n += w.s.rating.back[0] - before[0]; right += w.s.rating.back[1] - before[1]; } const p = right / n; assert.ok(p > 0.5 && p < 0.9, `somebody at ${talent} gets ${Math.round(p * 100)}% right`); }
+  const l = lessons[0], pool = poolOf(l), w = learner(1100, 5); w.lesson(l.id, day); for (const t of pool.slice(0, 40)) remember(w.s, t.id, false, day); const last = pool[60]; remember(w.s, last.id, false, day + 1); const me = R.ability(w.s.rating, l.id, 'facts', day + 1).m, far = []; for (let i = 0; i < 20; i++) far.push(choose(pool, w.s, day + 1, { now: [last.id], last, r: rng(i) }).d - me); assert.ok(far.reduce((a, b) => a + b, 0) / 20 < 60, 'after a mistake the next question is hard again');
 });

@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lessons, cardsOf } from '../app/content/index.js';
+import { lessons } from '../app/content/index.js';
+import { poolOf } from '../app/content/bank.js';
 import { drillsOf } from '../app/core/bank.js';
 import { rng } from '../app/core/ai.js';
-import { gradeCard } from '../app/core/review.js';
+import * as R from '../app/core/rating.js';
 import * as S from '../app/core/state.js';
 test('fresh problems: every lesson has some, and each has exactly one right answer among different options', () => {
   for (const l of lessons) {
@@ -18,18 +19,30 @@ test('fresh problems: every lesson has some, and each has exactly one right answ
 });
 test('a save from version 1 is converted, and nothing is lost', () => {
   const l = lessons.find(x => x.id === 'electricity'), k = S.key(l.builds[0]), old = { version: 1, lessons: { electricity: { guess: 'x', grade: 'partly', confidence: 50, studied: true, whys: l.whys.map(() => ({ text: 'a', seen: true })), endGuess: 'law', builds: { [k]: { done: true, predict: 'p', data: { a: 1 } } }, explain: 'mine', explainDone: true, challenged: true, doneAt: '2026-01-01' }, transistor: { guess: 'y' } }, cards: { 'electricity:0': { step: 2, due: 5 } }, ideas: [{ id: 'i', idea: 'z' }], questions: [{ id: 'q', text: 'why' }], lab: { solved: { not: 1 }, circuits: { not: { gates: [] } }, sims: {} } };
-  const copy = structuredClone(old), n = S.upgrade(old, lessons); assert.deepEqual(old, copy, 'the old save was changed'); assert.equal(n.version, 2); assert.ok(S.isState(n) && S.isState(old));
+  const copy = structuredClone(old), n = S.upgrade(old, lessons, poolOf); assert.deepEqual(old, copy, 'the old save was changed'); assert.equal(n.version, 4); assert.ok(n.rating.topics.electricity.n > 3, 'what was done in the old lessons does not count'); assert.ok(S.isState(n) && S.isState(old));
   assert.deepEqual(n.lessons.electricity.done, { guess: true, discover: true, play: true, dig: true, teach: true, invent: true }); assert.equal(n.stars[k], 1); assert.deepEqual(n.lessons.transistor.done, { guess: false, discover: false, play: false, dig: false, teach: false, invent: false });
   assert.equal(n.lessons.electricity.explain, 'mine'); assert.equal(n.lessons.electricity.doneAt, '2026-01-01'); assert.deepEqual([n.cards, n.ideas, n.questions, n.lab.solved], [old.cards, old.ideas, old.questions, old.lab.solved]);
   assert.deepEqual(S.upgrade(n, lessons), n, 'converting twice must change nothing'); assert.ok(!S.isState({}) && !S.isState(null) && !S.isState({ version: 9, lessons: {}, cards: {}, ideas: [], questions: [] }));
 });
-test('a lesson is learned when the five needed stages are done, and only then its questions start', () => {
-  const s = S.blank(), l = lessons[0], cards = cardsOf(l); assert.equal(S.nextStage(s, l.id), 0); let last;
-  for (const x of S.NEEDED) { assert.equal(Object.keys(s.cards).length, 0); last = S.finishStage(s, l, x, 100, cards); } assert.ok(last); assert.equal(Object.keys(s.cards).length, cards.length); assert.equal(S.nextStage(s, l.id), 5); assert.ok(!S.finishStage(s, l, 'invent', 101, cards)); assert.equal(S.doneCount(s, l.id), 6);
-  assert.deepEqual(S.strength(s, l, cards), { learned: true, practised: false, lasting: false }); for (const r of [false, true, true, true, true]) S.addDrill(s, l.id, r); assert.ok(S.strength(s, l, cards).practised); S.addDrill(s, l.id, false); assert.ok(S.strength(s, l, cards).practised); S.addDrill(s, l.id, false); assert.ok(!S.strength(s, l, cards).practised);
-  let day = 100; for (let i = 0; i < 6; i++) { for (const c of cards) s.cards[c.id] = gradeCard(s.cards[c.id], 'good', day); day = s.cards[cards[0].id].due; } assert.ok(S.strength(s, l, cards).lasting);
+test('a lesson is learned when the needed stages are done, or when somebody proves enough without them', () => {
+  const s = S.blank(), l = lessons[0]; assert.equal(S.nextStage(s, l.id), 0); let last; for (const x of S.NEEDED) { assert.ok(!s.lessons[l.id]?.doneAt); last = S.finishStage(s, l, x, 100); } assert.ok(last && s.lessons[l.id].doneAt); assert.equal(S.STAGES[S.nextStage(s, l.id)].id, 'invent'); assert.ok(!S.finishStage(s, l, 'invent', 101), 'learned twice'); assert.equal(S.doneCount(s, l.id), 7);
+  const quick = right => { const s = S.blank(); for (let i = 0; i < 2; i++) for (const k of R.KINDS) if (k !== 'build') R.rate(s, { lesson: l.id, skill: k, d: 1250, guess: 0.25 }, right, 100); return [S.finishStage(s, l, 'prove', 100), R.todayOf(s.rating.topics[l.id], 100)]; };
+  const [yes, p] = quick(1), [no, q] = quick(0); assert.ok(yes && p >= S.PROVEN, `ten hard questions right bring ${p}`); assert.ok(!no && q < S.PROVEN); for (let i = 0; i < 5; i++) S.addDrill(s, l.id, i % 2); assert.deepEqual(s.drills[l.id], { n: 5, right: 2, last: [0, 1, 0, 1, 0] });
 });
-test('a save from before the rating opens with everything it had, and gets an empty rating', () => {
-  const s = S.blank(); s.lessons.atoms = { done: { guess: true }, note: 'mine' }; s.stars.a = 2; for (const k of ['rating', 'asked', 'climb']) delete s[k]; const copy = structuredClone(s), n = S.upgrade(s, lessons);
-  assert.deepEqual(s, copy); assert.deepEqual(n.lessons, copy.lessons); assert.deepEqual(n.stars, copy.stars); assert.equal(n.version, 2); assert.equal(n.rating.r, 800); assert.equal(n.rating.n, 0); assert.deepEqual(n.asked, {}); assert.equal(n.climb.best, 0); assert.deepEqual(S.upgrade(n, lessons), n);
+// A save as version 0.5 wrote it: a rating of the old kind, one lesson learned, one with mistakes.
+const version2 = () => {
+  const l = lessons[0], m = lessons[1], k = l.builds.map(S.key), s = S.blank(); s.version = 2; delete s.friends; delete s.me; s.rating = { r: 757.4, n: 4, peak: 800, line: [800, 780, 757], days: [[20000, 757, 4]], topics: { [m.id]: { r: 700, n: 4 } }, skills: { facts: { r: 700, n: 4 } }, subjects: { hardware: { r: 700, n: 4 } }, grasp: {} };
+  s.lessons[l.id] = { done: { guess: true, discover: true, play: true, dig: true, teach: true }, grade: 'right', pick: l.play.guess.a, confidence: 75, builds: Object.fromEntries(k.map(x => [x, { done: true, started: true, pick: l.play.predict[x]?.a ?? 0, data: {} }])), whys: l.whys.map((_, i) => ({ seen: true, text: l.play.whys[i][0] })), endGuess: l.end, miss: [], doneAt: new Date(20000 * 864e5 + 4e7).toISOString() };
+  s.lessons[m.id] = { done: { guess: true, discover: true }, grade: 'wrong', pick: 2, confidence: 50, builds: {}, whys: [] }; for (let i = 0; i < 4; i++) s.asked[`${m.id}/task${i}`] = [1, 0, 20000, 0]; s.log[20000] = { stages: 7 }; s.cards[l.id + ':0'] = { step: 2, due: 20010, seen: 3 }; return s;
+};
+test('a save from version 2: everything done in the lessons counts now, and the old rating is kept', () => {
+  const old = version2(), copy = structuredClone(old), n = S.upgrade(old, lessons, poolOf), T = n.rating.topics; assert.deepEqual(old, copy, 'the old save was changed'); assert.equal(n.version, 4); assert.ok(S.isState(n)); assert.deepEqual(S.upgrade(n, lessons, poolOf), n, 'converting twice must change nothing');
+  assert.deepEqual([n.lessons, n.asked, n.cards, n.log, n.stars], [old.lessons, old.asked, old.cards, old.log, old.stars]); assert.deepEqual([n.friends, n.me], [[], {}]); assert.deepEqual(n.rating.before, { r: 757, n: 4, peak: 800, days: [[20000, 757, 4]] });
+  assert.ok(R.todayOf(T[lessons[0].id], 20000) >= 35, `a whole lesson without a mistake counts ${R.todayOf(T[lessons[0].id], 20000)}`); assert.ok(R.pointsOf(T[lessons[1].id], 20000) <= 3); assert.equal(R.total(n.rating, 20000), R.pointsOf(T[lessons[0].id], 20000) + R.pointsOf(T[lessons[1].id], 20000));
+  // Version 3 is version 4 with points for the same day instead of a month later. Everything stays, and the line of the past is put on the new scale.
+  const v3 = structuredClone(n); v3.version = 3; delete v3.me; delete v3.rating.check; v3.rating.v = 3; for (const t of Object.values(v3.rating.topics)) t.open = [3, 1, 0]; const day3 = Object.values(T).reduce((a, t) => a + R.todayOf(t, 20000), 0); v3.rating.days = [[19999, 30, 5, 30, 0], [20000, day3, 9, day3 - 28, -2]]; v3.rating.line = [10, day3]; v3.rating.peak = day3; v3.friends = [{ name: 'Ann', day: 20000, r: 70, topics: {} }];
+  const copy3 = structuredClone(v3), w = S.upgrade(v3, lessons, poolOf), now = R.total(w.rating, 20000); assert.deepEqual(v3, copy3, 'the save of version 3 was changed'); assert.equal(w.version, 4); assert.deepEqual([w.lessons, w.asked, w.cards, w.log], [v3.lessons, v3.asked, v3.cards, v3.log]); assert.ok(now < day3 && now > day3 * 0.4); assert.equal(w.rating.days.at(-1)[1], now); assert.equal(w.rating.line.at(-1), now); assert.equal(w.rating.peak, now); assert.deepEqual(w.friends, [], 'a card from before cannot be compared'); for (const [id, t] of Object.entries(w.rating.topics)) assert.deepEqual([t.m, t.v, t.n, t.s, t.a, t.k], [v3.rating.topics[id].m, v3.rating.topics[id].v, v3.rating.topics[id].n, v3.rating.topics[id].s, v3.rating.topics[id].a, v3.rating.topics[id].k]); assert.deepEqual(S.upgrade(w, lessons, poolOf), w);
+  // One day long there were duels, a level test and questions from studies. They go, and everything that was learned stays.
+  const extra = structuredClone(w); Object.assign(extra, { duels: [], world: { x: [1, 20000] } }); extra.rating.level = []; extra.rating.topics.guessed = { ...R.blankTopic(20000), g: 1 }; assert.deepEqual(S.upgrade(extra, lessons, poolOf), w);
+  const none = S.upgrade({ version: 2, lessons: {}, cards: {}, ideas: [], questions: [] }, lessons, poolOf); assert.equal(none.rating.n, 0); assert.equal(none.rating.before, undefined); assert.deepEqual(none, S.blank());
 });

@@ -49,7 +49,6 @@ export const unitsOf = track => units.filter(u => u.track === track);
 export const lessonsOf = track => lessons.filter(l => l.track === track);
 export const unitById = Object.fromEntries(units.map(u => [u.id, u]));
 export const cardsOf = l => l.cards.map((c, i) => ({ ...c, id: `${l.id}:${i}`, lesson: l }));
-export const allCards = Object.fromEntries(lessons.flatMap(cardsOf).map(c => [c.id, c]));
 export const LABELS = {
   law: { name: 'Law of nature', about: 'Physics, chemistry or maths. You can only work around it.' },
   tradeoff: { name: 'Trade-off', about: 'It beat the alternatives under certain conditions. If they change, it is open again.' },

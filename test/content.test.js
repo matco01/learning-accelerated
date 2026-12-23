@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { lessons, tracks, units, LABELS, allCards } from '../app/content/index.js';
+import { lessons, tracks, units, LABELS, cardsOf } from '../app/content/index.js';
 import { missions } from '../app/core/missions.js';
 import { LEVELS } from '../app/core/logic.js';
 import { LEVELS as BOARD } from '../app/core/board.js';
@@ -25,7 +25,7 @@ test('every lesson is complete and points to things that exist', () => {
     const text = ['short', 'title', 'hook', 'answer', 'whys', 'endNote', 'study', 'trap', 'explain', 'challenges', 'cards'].map(k => JSON.stringify(l[k])).join('\n'); assert.equal((text.match(/\*\*/g) || []).length % 2, 0, 'unbalanced ** in ' + l.id); assert.equal(text.split('[[').length, text.split(']]').length, 'unbalanced [[ in ' + l.id);
   }
   for (const s of STAGES) assert.ok(hasIcon(s.id), s.id);
-  assert.equal(Object.keys(allCards).length, lessons.reduce((n, l) => n + l.cards.length, 0));
+  assert.equal(new Set(lessons.flatMap(cardsOf).map(c => c.id)).size, lessons.reduce((n, l) => n + l.cards.length, 0));
   assert.deepEqual(units.flatMap(u => u.ids), lessons.map(l => l.id), 'the units and the order of the lessons do not agree');
 });
 test('the short, playable form of every lesson is complete', () => {

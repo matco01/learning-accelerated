@@ -16,6 +16,7 @@ One Claude Code session works at a time. When one account runs out of usage, the
 - `npm test`: logic, lessons, maps, saved state and the phone build, about 1 second
 - `npm run build`: makes the phone version in `dist/`, which is not in git
 - `node tools/icons.mjs`: draws the phone icons again after a change of `app/icon.svg`
+- `node tools/learners.mjs`: simulated learners, about 2 seconds. Compares what they really know with their rating. Run it before and after every change of `rating.js`, `coach.js` or `choose` in `bank.js`
 - `npm run test:browser`: the whole app in hidden Edge windows with throwaway data, about 40 seconds. Options, set as environment variables:
   - `PART=pages`, `games`, `lessons`, `practice`, `shops`, `flow`, `phone` or `films` runs one part. Parts can run at the same time, but too many at once make a game time out: repeat a failure alone before you believe it. `ONLY=robot` runs one game, `ONLY=coils,filters` everything about these lessons in one browser: film, sheet, both ways through the lesson, games.
   - `SHOTS=<existing folder>` saves pictures and one sheet per film. Look at them after changing a film, a game or the style: the test finds overlapping and cut-off text, but not a drawing that is wrong.
@@ -37,25 +38,31 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `app/content/play.js` | What makes a lesson playable: guess, wrong answers, cause chain, principle, predictions. The top of the file explains each field |
 | `app/content/checks.js` | Tasks by lesson id, one per study section in the same order: `pick, num, order, match, sort` |
 | `app/content/bank-hardware.js`, `bank-software.js`, `bank-ai.js` | The facts of every lesson, once: short explanations, words, formulas, facts, mistakes, cases. The explanation cards, the sheet and the question pool are all built from them. The top of `bank-hardware.js` explains each field |
+| `app/content/schools.js` | Courses of universities, lecture by lecture, and which lessons each lecture starts from. Shown at the end of the Library |
+| `app/content/studies.js` | What research says about learning, as shown under Rating, "How it works". `docs/PLAN.md` has more |
 | `app/content/bank.js`, `because.js` | Joins them, says which film scene belongs to which section, and why a fact is true when no line of the sheet says it |
 | `app/content/films-*.js` | Films by lesson id. A scene is `{ say, draw(g, p, t) }`, plus `ask, options, right, why` for a question |
 | `app/content/forge.js` | Problems, twists, and worries with their tests |
 | `app/content/media.js`, `app/media/` | Photos with caption, question, author and licence, and YouTube videos |
-| `app/core/` | Logic without interface. `state.js`: saved state, what counts as learned, and `merge` for the progress of two devices. `tree.js`: where everything goes on a map. `drills.js` and `hard.js`: fresh problems with a difficulty. `bank.js`: makes about 74 kinds of questions per lesson and picks the next one. `rating.js`: the rating, the ratings per subject and of grasping, titles and weak spots. `games.js`: game rules and levels. Also reviews, gates, tiny computer, AI maths, code missions |
+| `app/core/` | Logic without interface. `state.js`: saved state, what counts as learned, and `merge` for the progress of two devices. `tree.js`: where everything goes on a map. `drills.js` and `hard.js`: fresh problems with a difficulty. `bank.js`: makes about 74 kinds of questions per lesson and picks the next one. `games.js`: game rules and levels. Also gates, tiny computer, AI maths, code missions |
+| `app/core/rating.js` | The rating: 100 points per topic for what will be left in a month, six kinds of thinking, forgetting, the margin, titles. The top of the file explains how it works |
+| `app/core/coach.js` | What to do next: which topics to recall when, gaps, open mistakes, strengths and weaknesses, and how many points something brings |
+| `app/core/moments.js` | What counts in a lesson besides the questions from the pool: guesses, film questions, games, calculations, with the difficulty of each |
+| `app/core/compare.js` | Cards for other people who have the app: write, read, let their numbers fade, and rank them |
 | `app/core/circuit.js`, `app/core/board.js` | The circuit simulator, and the circuit board on top of it: parts, and every level with its checks and one solution |
 | `app/core/physics.js`, `app/core/shops.js` | Rules of the games about crystals, motors and voltage; progress in the workshops |
 | `app/symbols.js` | Circuit symbols and moving current, for films and the board |
 | `app/keypad.js`, `app/work.js` | Typing numbers with a finger; worked examples: watch one, do one step by step, do one alone |
 | `app/ideaform.js` | One sentence, the worry about it, and its test: for the Invent stage and the workshops |
 | `app/sims/` | Games. Each is `name(root, ctx)`, calls `ctx.done(best, tip)` when solved (`best` is false when a better solution exists), and may return a cleanup function. `kit.js` has levels and shared parts, `index.js` registers them |
-| `app/lesson.js` | The six stages and the end of a lesson |
+| `app/lesson.js` | The seven stages and the end of a lesson |
 | `app/sheet.js` | The one-page sheet, on its own page, at the end of a lesson and on top of a question |
-| `app/rank.js`, `app/chart.js` | Shows the rating, and its line over time |
+| `app/rank.js`, `app/chart.js` | Shows the rating: number, points of an answer, dial of a topic (full colour: left in a month, pale: there today), three lights, six bars, the strip on the start page. And its line over time |
 | `app/deck.js`, `app/cards.js` | One card at a time with the bar at the bottom, and the kinds of cards. `ask` shows a rated question from the pool |
 | `app/mission.js`, `app/code.js` | Prediction, game and stars; the code editor |
 | `app/film.js`, `app/draw.js` | Film player, drawing tools (`pen`), shared drawings |
-| `app/pages/` | Start page (`home.js`), the map of a subject (`map.js`), a workshop (`workshop.js`), practice with the climb and checkpoints, arcade, forge, library (`notes.js`), progress, settings |
-| `app/subjects.js` | What the start page and the maps share: what comes next, subject cards and tabs, the panel of a lesson |
+| `app/pages/` | Start page (`home.js`), the map of a subject (`map.js`), a workshop (`workshop.js`), practice with the climb and checkpoints, arcade, forge, library (`notes.js`), the rating (`progress.js`), comparing (`compare.js`), university courses (`schools.js`), settings |
+| `app/subjects.js` | What the start page, the maps and the rating share: `moves`, the list of what is worth doing now, subject cards and tabs, the panel of a lesson |
 | `app/main.js`, `app/store.js` | Addresses and navigation; progress in memory and saving |
 | `app/storage.js` | Where progress is kept: through `server.js` on the PC, in the browser's storage in the published app. `HOSTED` says which one it is |
 | `app/install.js`, `app/theme.js` | Installing and updating the phone app; light and dark |
@@ -76,6 +83,8 @@ There are no packages to install. Keep it that way unless there is a strong reas
 - Everything on the sheet can be asked, and everything asked is on the sheet. So a new fact goes into the bank file of its track and nowhere else. `test/bank.test.js` checks that every lesson has enough of everything.
 - Every lesson has fresh problems and harder ones (`drills` and `hard` in its file, older lessons in `drills.js` and `hard.js`), with exactly one right answer and a difficulty between 700 and 1800.
 - A printed sheet fits on one A4 page. A test checks it.
+- Everything the app can check goes through `answer` in `store.js` and moves the rating. A new kind of card needs a kind of thinking, a difficulty, the chance of guessing it, and how much it says about the learner. If it is not a question from the pool, that goes into `moments.js`.
+- A new lesson goes into the lectures in `schools.js` that it prepares for. A test names lessons without a lecture.
 - Never change a lesson `id` or the order of its `cards` or `study` sections: saved progress refers to them. Add new ones at the end, and a task in `checks.js` for every new section.
 - On a lesson screen: one thing to do and a few sentences at most. Longer text belongs in the Library.
 - No text without something to do. Every section has a task, every photo has a question, every film stops at least once.
@@ -102,9 +111,14 @@ The map, start page, tabs, rating, practice and library follow by themselves. Th
 
 - Never commit `data/` or `private/`.
 - Progress on the PC and on the phone are separate. They are put together with a file in the settings. `merge` must lose nothing and change nothing the second time: a new field in the saved state needs a line there, and in its test.
-- If the format of the saved state changes, raise `version` (now 2) and convert old saves in `app/core/state.js`. Never drop progress. A new field that may be missing in old saves only needs a default in `blank()`.
+- If the format of the saved state changes, raise `version` (now 4) and convert old saves in `app/core/state.js`. Never drop progress. A new field that may be missing in old saves only needs a default in `blank()`.
 - `asked` in the saved state refers to question ids such as `atoms/case2`, made from the position in the bank file. So add new facts at the end of a list.
+- A card holds three letters for each lesson id. If its format changes, use a new mark instead of `LA4`, so that older ones are recognised. `LA1` to `LA3` were earlier formats.
+- `me` in the saved state is who somebody is for others: a random `id` and a name. Two devices of one person keep the same `id` after `merge`.
+- The rating is stored as ability, uncertainty and memory per topic, not as points. So a better formula also corrects the points of the past. If that changes the number a learner knows, tell them once on the start page, like `rating.was` does.
 
 ## Working with the user
+
+The app has one purpose: people really learn, one number shows how much, and they compare that number with others who have the app. Do not add features beyond what the user asked for. If something else seems useful, name it in a sentence and wait for the answer.
 
 The user directs the project and is learning along the way. They have built software with AI but written little code by hand. Explain choices in plain words, including why.

@@ -3,7 +3,9 @@ import { h, fill, inline, btn, shuffle } from './ui.js';
 import { icon } from './icons.js';
 import { sfx, sparks } from './fx.js';
 import { options } from './cards.js';
-import { state, save, rec, key } from './store.js';
+import { state, save, rec, key, answer } from './store.js';
+import { predicted, solved, best } from './core/moments.js';
+import { moved, points, together } from './rank.js';
 import { sims } from './sims/index.js';
 import { codeMission } from './code.js';
 export const stars = (n, max = 3) => h('span', { class: 'stars', role: 'img', 'aria-label': `${n} of ${max} stars` }, Array.from({ length: max }, (_, i) => icon('star', i < n ? 'lit' : '')));
@@ -20,10 +22,12 @@ export const missionCard = (l, b, { again = false, onwin = () => {} } = {}) => a
     fill(root, h('div', { class: 'missionhead' }, h('h1', {}, b.title), stars(state.stars[k] || 0)), h('p', { class: 'goal' }, inline(b.goal)), place, won);
     // bonus is false when the game was solved, but not in the best way.
     const done = (bonus = true, tip = 'There is an even better solution.') => {
-      if (over) return; over = true; const pred = !p || p.a === null || d.pick === undefined || d.pick === p.a, n = 1 + (pred ? 1 : 0) + (bonus ? 1 : 0), before = state.stars[k] || 0; state.stars[k] = Math.max(before, n); d.done = true; save(); onwin(n);
+      if (over) return; over = true; const said1 = p && p.a !== null && d.pick !== undefined, pred = !said1 || d.pick === p.a, n = 1 + (pred ? 1 : 0) + (bonus ? 1 : 0), before = state.stars[k] || 0, code = b.kind === 'code', guess = said1 && predicted(l, k, p.o.length); state.stars[k] = Math.max(before, n); d.done = true;
+      // The prediction counts once. Solving the game shows that you can build it, and the best solution shows more.
+      const m = together([guess && !state.asked[guess.id] && answer(guess, pred), answer(solved(l, k, code), true), bonus && !code && answer(best(l, k), true)]); moved(m); save(); onwin(n);
       setTimeout(() => { sfx('win'); sparks(place); }, 150); fill(root.querySelector('.missionhead'), h('h1', {}, b.title), stars(state.stars[k]));
       const said = p && d.pick !== undefined && p.a !== null ? (d.pick === p.a ? 'Your prediction was right.' : `You predicted "${p.o[d.pick]}". It was "${p.o[p.a]}". Remember this one.`) : '';
-      api.result(true, `Mission complete: ${n} of 3 stars`, `${said}${bonus ? '' : ' ' + tip}`.trim()); fill(won, h('div', { class: 'donebox' }, icon('check'), 'Mission complete. You can keep playing, or go on.')); root.querySelector('.donebox').scrollIntoView({ block: 'nearest' });
+      api.result(true, `Mission complete: ${n} of 3 stars`, `${said}${bonus ? '' : ' ' + tip}`.trim(), null, undefined, { points: points(m) }); fill(won, h('div', { class: 'donebox' }, icon('check'), 'Mission complete. You can keep playing, or go on.')); root.querySelector('.donebox').scrollIntoView({ block: 'nearest' });
     };
     if (b.kind === 'code') codeMission(place, b, d, done); else api.onleave(mountSim(place, b, d.data, done));
   };

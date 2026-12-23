@@ -1,21 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newCard, gradeCard, dueCards, dayNumber } from '../app/core/review.js';
+import { dayNumber } from '../app/core/review.js';
 import { LEVELS, checkLevel, cost } from '../app/core/logic.js';
 import { CPU_MISSIONS, checkCpu, compile, cacheRun, chipPower } from '../app/core/machine.js';
 import { Net, makePoints, bestPair, merge, trainNgram, nextChars, softmax, fit, MODELS } from '../app/core/ai.js';
 import { missions, runMission } from '../app/core/missions.js';
 
-test('reviews spread out after success and restart after forgetting', () => {
-  let c = newCard(100); assert.equal(c.due, 101);
-  c = gradeCard(c, 'good', 101); assert.equal(c.due, 104);
-  c = gradeCard(c, 'good', 104); assert.equal(c.due, 111);
-  assert.equal(gradeCard(c, 'hard', 111).due, 118);
-  c = gradeCard(c, 'forgot', 111); assert.equal(c.due, 111);
-  assert.deepEqual(dueCards({ a: c, b: newCard(111) }, 111), ['a']);
-  c = gradeCard(c, 'good', 111); assert.equal(c.due, 112);
-  for (let i = 0; i < 20; i++) c = gradeCard(c, 'good', c.due);
-  assert.ok(Number.isInteger(c.due)); assert.ok(Number.isInteger(gradeCard(c, 'hard', c.due).due));
+test('a new day starts at midnight by the clock of the device', () => {
+  assert.equal(dayNumber(new Date(2026, 0, 1, 0, 5)), dayNumber(new Date(2026, 0, 1, 23, 55)));
   assert.equal(dayNumber(new Date(2026, 0, 2, 0, 5)) - dayNumber(new Date(2026, 0, 1, 23, 55)), 1);
 });
 const g = (list, wires) => ({ gates: list.map((type, i) => ({ id: 'g' + (i + 1), type })), wires });

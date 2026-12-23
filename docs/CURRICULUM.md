@@ -1,6 +1,6 @@
 # Curriculum
 
-Status: the user agreed to the whole list on 2026-12-23. Built so far: units 1 and 2 of Hardware, **Matter** and **Circuits**, with their workshops. Everything else marked as new is not built yet.
+Status: the user agreed to the whole list on 2026-12-23. Built so far: units 1 and 2 of Hardware, **Matter** and **Circuits**, with their workshops. Everything else marked as new is not built yet. A comparison with 14 university courses brought five more proposals. They are at the end, and the user has not decided on them yet.
 
 ## Where we stood
 
@@ -14,7 +14,7 @@ The user's verdict: good, but like the knowledge from one short video. Fine for 
 - Whole areas are missing: circuits beyond one resistor, clocks and state machines, how caches work inside, data structures, testing, backpropagation step by step, pictures, learning by reward.
 - The learner recognises, orders and predicts, but rarely has to work something out over several steps or build something bigger.
 
-What is good and stays: the six stages, one idea at a time, games with the real mechanism, the sheet, the rating, and questions that come back. The problem is the amount and the last step, not the form.
+What is good and stays: the stages, one idea at a time, games with the real mechanism, the sheet, the rating, and questions that come back. The problem is the amount and the last step, not the form.
 
 ## What "deep" means here
 
@@ -373,24 +373,56 @@ Capstone: an assistant on your own machine that knows your documents, with a tes
 - **Loading by subject.** Today all lessons load at the start. With six times as many, a phone should load only the subject that is open.
 - **Maps in sections.** With 9 units, a map shows the current unit large and the finished ones folded.
 - **Workshops** as a new kind of page: several steps, saved in between, checked by the app. Built.
-- **Titles** count topics out of 28. They have to grow with the curriculum without taking a title away from anybody.
+- **Titles** that leave room: 164 lessons are worth 16,400 points. Built: the highest title stands at 8,000.
 - **Depth within a topic.** The question pool gets a harder level for people who come back after finishing a unit.
 
 ## Order of building
 
 One unit at a time, each one finished, tested and tried out by the user before the next. The verdict on one unit improves all that follow.
 
-1. Hardware 1 and 2, Matter and Circuits: 8 new lessons and 2 workshops. Built on 2026-12-23, waiting for the user's verdict.
+1. Hardware 1 and 2, Matter and Circuits: 8 new lessons and 2 workshops. Built on 2026-12-23. The user tried them and liked them.
 2. Then one unit from each subject in turn, or one subject to the end, as the user likes.
-3. Before each unit: check its existing lessons against sources.
+3. Before each unit: check its existing lessons against sources, and look into the lectures of the courses below that belong to it.
 
-## Compared with
+## Compared with the courses of universities
+
+In December 2026 the lists of lectures of 14 courses were read and compared with our lessons, one lecture after the other. All of them are free to read or watch. The result is in `app/content/schools.js`, with a link to every lecture, and the learner sees it under Compare, Universities.
+
+"Starts here" means that one of our 36 lessons explains the main idea of the lecture. The lecture itself then adds mathematics and exercises. So these numbers say where our lessons lead, not that they replace a course.
+
+| Course | Starts here | Missing, but on the list above | Missing, and not on the list |
+|---|---|---|---|
+| MIT 6.002, Circuits and Electronics | 17 of 24 | | Splitting a circuit into simple ones, small signals, op amps |
+| MIT 6.012, Microelectronic Devices and Circuits | 12 of 25 | Image sensors (as sensors) | Diffusion, bipolar transistors, amplifiers of several stages |
+| MIT 6.004, Computation Structures | 18 of 21 | State machines, measuring speed, connections | |
+| Berkeley CS61C, Great Ideas in Computer Architecture | 20 of 35 | Fractions, machine language, data path, pipelines, caches, many at once, virtual memory | |
+| From Nand to Tetris | 10 of 12 | A small language of your own | |
+| MIT 3.091, Introduction to Solid-State Chemistry | 7 of 34 | | Electron shells and the periodic table, crystals and their faults, diffusion, glass, plastics, acids |
+| Harvard CS50x, Introduction to Computer Science | 9 of 10 | A web server | |
+| MIT 6.006, Introduction to Algorithms | 5 of 19 | Trees and heaps, graphs, shortest ways, dynamic programming, what no computer can do | |
+| MIT 6.033, Computer System Engineering | 13 of 25 | Virtual machines, routes, transactions, copies and pieces, attacks | Queues inside the network, staying anonymous |
+| Karpathy, Neural Networks: Zero to Hero | 5 of 8 | Backpropagation, keeping signals alive | |
+| Stanford CS224N, Natural Language Processing | 9 of 15 | Measuring models, learning to think first, looking inside, safety, pictures and words | |
+| Stanford CS336, Language Modeling from Scratch | 7 of 17 | Training on many machines, bigger and better, where the text comes from, measuring | |
+| Stanford CS229, Machine Learning | 6 of 19 | Without neural networks, learning by trying | |
+| Stanford CS231n, Computer Vision | 4 of 17 | The unit on pictures and sound | 3D vision, video |
+
+142 of 281 lectures start here. What is missing in software and AI is nearly all on our list already, although the list was made before most of these courses were read. In hardware there are real gaps at the bottom.
+
+### Five proposals
+
+The user has not decided on them yet. With them it would be 169 lessons instead of 164.
+
+| Lesson | The question it answers | Unit | Why |
+|---|---|---|---|
+| Any circuit made simple | How do you calculate a circuit that you cannot look into? | Hardware 2 | MIT teaches this in the third lecture, before the first transistor. Sensors and amplifiers need it |
+| One part that adds, compares and amplifies | Why do so many measuring devices contain the same small triangle? | Hardware 2 | Op amps: three lectures at MIT, and the heart of most circuits with sensors. "Amplifiers" already explains the idea of correcting oneself behind it |
+| Why the elements repeat | Why do phosphorus and arsenic do the same job in silicon? | Hardware 1 | Electron shells and the periodic table: lectures 2 to 8 of the chemistry course. Doping makes sense only with them |
+| Crystals and their faults | Why would a perfect crystal be useless for a chip? | Hardware 1 | Crystals and defects: lectures 18 to 24. Doping is a fault that is made on purpose |
+| How atoms wander | How do foreign atoms get into solid silicon? | Hardware 8 | Diffusion comes up in two of the courses, and "Layer by layer" needs it |
+
+### Also used
 
 - Teach Yourself Computer Science, https://teachyourselfcs.com (hours, choice of topics)
-- MIT 6.004 Computation Structures, https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/ (hardware 3 to 7)
-- MIT 6.002 Circuits and Electronics, https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/ (hardware 2)
-- From Nand to Tetris, https://www.nand2tetris.org (building one computer through all levels)
-- Neural Networks: Zero to Hero, https://karpathy.ai/zero-to-hero.html (AI 1, 2 and 4)
-- Stanford CS336 Language Modeling from Scratch, https://cs336.stanford.edu (AI 4, 6 and 7)
 
-Only their lists of topics were compared. The units on real devices, building well, security, pictures, learning by trying and building with AI were chosen without such a comparison. Look for a good course for each of them before writing it.
+The units on real devices, building well, security and building with AI were chosen without a course to compare with. Look for a good one before writing each of them.

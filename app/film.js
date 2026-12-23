@@ -91,7 +91,8 @@ export const quiet = () => synth?.cancel();
 export function setVoice(v) { voice = v; try { localStorage.setItem('narration', v ? 'on' : 'off'); } catch {} if (!v) quiet(); }
 
 // A silent moving picture of one scene, for headers and cards. It plays once and then keeps gently moving.
-export function preview(scene) { const { cv, g } = screen('Moving picture for this lesson'), T = seconds(scene); if (small()) g.grow = growth(scene, cv); const stop = loop(t => { g.clear(); scene.draw(g, clamp(t / T * 1.6), t, false); }); return { el: cv, stop }; }
+// It starts in the middle, because at the beginning of a scene there is little to see. from: where, as a share of the scene.
+export function preview(scene, from = 0.42) { const { cv, g } = screen('Moving picture for this lesson'), T = seconds(scene); if (small()) g.grow = growth(scene, cv); const stop = loop(t => { g.clear(); scene.draw(g, clamp(from + t / T * 1.2), from * T + t, false); }); return { el: cv, stop }; }
 
 // One finished picture of a scene, drawn once, in the light colours of the paper it is printed on.
 export function still(scene, cls = 'still') { const { cv, g } = screen('Sketch: ' + scene.say.split(/(?<=[.!?])\s/)[0]); cv.className = cls; cv.redraw = () => { g.grow = small() ? growth(scene, cv) : null; g.clear(); scene.draw(g, 1, seconds(scene), false); }; requestAnimationFrame(() => cv.isConnected && cv.redraw()); return cv; }

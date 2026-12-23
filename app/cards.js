@@ -16,14 +16,21 @@ const shake = b => { b.classList.remove('shake'); void b.offsetWidth; b.classLis
 export function options(list, right, chosen, { mix = false } = {}) {
   const order = mix ? shuffle(list.map((_, i) => i)) : list.map((_, i) => i), box = h('div', { class: 'opts', role: 'group', 'aria-label': 'Answers' });
   order.forEach((i, k) => box.append(h('button', { type: 'button', class: 'opt', 'data-key': String(k + 1), 'data-i': String(i), onclick: e => { [...box.children].forEach((b, j) => { b.disabled = true; if (order[j] === right) b.classList.add('right'); }); if (right !== null && i !== right) e.currentTarget.classList.add('wrong'); if (right === null) e.currentTarget.setAttribute('aria-pressed', 'true'); chosen(i); } }, h('kbd', { 'aria-hidden': 'true' }, String(k + 1)), h('span', {}, inline(list[i])))));
-  return box;
+  box.show = () => [...box.children].forEach((b, j) => { b.disabled = true; if (order[j] === right) b.classList.add('right'); });
+  box.want = right; return box; // want is for the tests
 }
-// onresult may return extras for the footer, such as the points won.
-export const optionCard = ({ eyebrow, q, o, a, y, more, pre, mix, title }, onresult = () => {}) => api => h('div', { class: 'qcard' }, head(eyebrow, q), pre ? h('pre', { class: 'codebox' }, pre) : null,
-  options(o, a, i => { const good = i === a, extra = onresult(good, i); api.result(good, title?.(good) || (good ? 'Right' : 'Not quite'), y, more, undefined, extra || {}); }, { mix }));
+// Saying "I don't know" costs less than a wrong answer. So nobody has to guess, and the app learns more.
+export const honest = (api, box, tell) => api.wait('Continue', btn("I don't know", () => { box.show(); tell(); }, 'quiet giveup'));
+// onresult may return extras for the footer, such as the points won. giveup: offers "I don't know".
+// onresult gets null instead of true or false then.
+export const optionCard = ({ eyebrow, q, o, a, y, more, pre, mix, giveup = false }, onresult = () => {}) => api => {
+  const box = options(o, a, i => { const good = i === a, extra = onresult(good, i); api.result(good, good ? 'Right' : 'Not quite', y, more, undefined, extra || {}); }, { mix });
+  if (giveup) honest(api, box, () => { const extra = onresult(null); api.result(false, 'Now you know', y || `It is: ${o[a]}`, more, undefined, { ...extra, open: true }); });
+  return h('div', { class: 'qcard' }, head(eyebrow, q), pre ? h('pre', { class: 'codebox' }, pre) : null, box);
+};
 
 const kinds = {
-  pick: (c, api, done) => options(c.o, c.a, i => done(i === c.a), { mix: true }),
+  pick(c, api, done) { const box = options(c.o, c.a, i => done(i === c.a), { mix: true }); if (c.giveup) honest(api, box, () => done(null, 'Now you know')); return box; },
   num(c, api, done) {
     const log = c.log, pos = v => log ? Math.log(v / c.min) / Math.log(c.max / c.min) : (v - c.min) / (c.max - c.min), val = p => { const v = log ? c.min * (c.max / c.min) ** p : c.min + p * (c.max - c.min); return log ? Number(v.toPrecision(2)) : Math.round(v); }, fmt = v => `${v.toLocaleString('en')} ${c.unit}`.trim();
     let p = 0.5; const now = h('output', { class: 'bignum' }, fmt(val(p))), mark = h('i', { class: 'truth-mark', hidden: true }, h('b', {}, fmt(c.a))), input = h('input', { type: 'range', min: 0, max: 1000, value: 500, 'aria-label': 'Your guess', oninput: e => { p = e.target.value / 1000; now.textContent = fmt(val(p)); input.style.setProperty('--v', p * 100 + '%'); } });
@@ -48,11 +55,12 @@ const kinds = {
   },
 };
 // more is the study section behind the task.
-export const taskCard = (c, { eyebrow, more } = {}, onresult = () => {}) => api => { const root = h('div', { class: 'qcard' }, head(eyebrow, c.q)); root.append(kinds[c.type](c, api, (good, title) => { const extra = onresult(good); api.result(good, title || (good ? 'Right' : 'Not quite'), c.y, more, undefined, extra || {}); })); return root; };
+export const taskCard = (c, { eyebrow, more } = {}, onresult = () => {}) => api => { const root = h('div', { class: 'qcard' }, head(eyebrow, c.q)); root.want = c; root.append(kinds[c.type](c, api, (good, title) => { const extra = onresult(good); api.result(!!good, title || (good ? 'Right' : 'Not quite'), c.y, more, undefined, { ...extra, open: good === null }); })); return root; };
 
 // A claim: true or false.
 export const truthCard = (c, { eyebrow, more } = {}, onresult = () => {}) => api => {
-  const box = h('div', { class: 'opts two verdicts' }); ['True', 'False'].forEach((t, i) => box.append(h('button', { type: 'button', class: 'opt', 'data-key': String(i + 1), 'data-i': String(i), onclick: e => { const good = i === c.a; [...box.children].forEach((b, k) => { b.disabled = true; if (k === c.a) b.classList.add('right'); }); if (!good) e.currentTarget.classList.add('wrong'); const extra = onresult(good); api.result(good, good ? 'Right' : c.a ? 'It is false' : 'It is true', c.y, more, undefined, extra || {}); } }, h('kbd', { 'aria-hidden': 'true' }, String(i + 1)), h('span', {}, t))));
+  const box = h('div', { class: 'opts two verdicts' }); ['True', 'False'].forEach((t, i) => box.append(h('button', { type: 'button', class: 'opt', 'data-key': String(i + 1), 'data-i': String(i), onclick: e => { const good = i === c.a; [...box.children].forEach((b, k) => { b.disabled = true; if (k === c.a) b.classList.add('right'); }); if (!good) e.currentTarget.classList.add('wrong'); const extra = onresult(good); api.result(good, good ? 'Right' : c.a ? 'It is false' : 'It is true', c.y, more, undefined, extra || {}); } }, h('kbd', { 'aria-hidden': 'true' }, String(i + 1)), h('span', {}, t)))); box.want = c.a;
+  if (c.giveup) { box.show = () => [...box.children].forEach((b, k) => { b.disabled = true; if (k === c.a) b.classList.add('right'); }); honest(api, box, () => { const extra = onresult(null); api.result(false, c.a ? 'It is false' : 'It is true', c.y, more, undefined, { ...extra, open: true }); }); }
   return h('div', { class: 'qcard' }, h('p', { class: 'eyebrow' }, eyebrow ? eyebrow + ': true or false?' : 'True or false?'), h('h1', { class: 'ask claim' }, inline(c.q)), box);
 };
 
@@ -64,17 +72,17 @@ export const explainCard = (l, j) => api => {
 };
 
 // A rated question from the pool. pick() is called when the card is shown, so that it can depend on the answers before.
-export const ask = (pick, { eyebrow, weight, after = () => {} } = {}) => api => {
-  const t = pick(), c = t.make(Math.random), l = byId[t.lesson], label = eyebrow ? eyebrow(t) : l.short, sec = l.study[/\/task(\d+)$/.exec(t.id)?.[1]], full = sec ? () => [h('h3', {}, sec.h), rich(sec.t)] : null;
-  const done = good => { const m = answer(t, good, { guess: c.type === 'option' ? 1 / c.o.length : t.guess, weight: weight ? weight * t.weight : t.weight }); moved(m); after(good, t, m, api); return { points: points(m), link: good ? null : h('button', { type: 'button', class: 'link', onclick: () => peek(l) }, 'Look at the sheet') }; };
-  if (c.type === 'truth') return truthCard(c, { eyebrow: label }, done)(api);
-  if (c.type !== 'option') return taskCard(c, { eyebrow: label, more: full }, done)(api);
-  const [y, more] = c.why ? brief(c.why) : [c.y]; return optionCard({ ...c, eyebrow: label, y, more, mix: !c.fixed }, done)(api);
+// w: how much the answer says about the learner. after(good, t, move, api) is called with the result.
+export const ask = (pick, { eyebrow, w = 1, after = () => {} } = {}) => api => {
+  const t = pick(), c = { ...t.make(Math.random), giveup: true }, l = byId[t.lesson], label = eyebrow ? eyebrow(t) : l.short, sec = l.study[/\/task(\d+)$/.exec(t.id)?.[1]], full = sec ? () => [h('h3', {}, sec.h), rich(sec.t)] : null;
+  // Without help and without a guess, an answer also checks the rating itself.
+  const done = good => { const m = answer(t, !!good, { guess: c.type === 'option' ? 1 / c.o.length : t.guess, w: w * t.w * (good === null ? 0.5 : 1), check: w === 1 && (good === null ? 'open' : true) }); moved(m); after(!!good, t, m, api); return { points: points(m), link: good ? null : h('button', { type: 'button', class: 'link', onclick: () => peek(l) }, 'Look at the sheet') }; };
+  const [y, more] = c.why ? brief(c.why) : [c.y]; return (c.type === 'truth' ? truthCard(c, { eyebrow: label }, done) : c.type !== 'option' ? taskCard(c, { eyebrow: label, more: full }, done) : optionCard({ ...c, eyebrow: label, y, more, mix: !c.fixed }, done))(api);
 };
 
 export const sceneCard = (scene, eyebrow, onresult = () => {}) => api => {
   const quiz = h('div'), p = scenePlayer(scene, { onend: () => ready() }); let open = false; api.onleave(p.stop);
-  const ready = () => { if (open) return; open = true; if (!scene.ask) return api.ok(); api.wait(); fill(quiz, h('h2', { class: 'ask small' }, scene.ask), options(scene.options, scene.right, i => { onresult(i === scene.right); api.result(i === scene.right, i === scene.right ? 'Right' : 'Not quite', scene.why, null, 'Show me'); })); quiz.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  const ready = () => { if (open) return; open = true; if (!scene.ask) return api.ok(); api.wait(); fill(quiz, h('h2', { class: 'ask small' }, scene.ask), options(scene.options, scene.right, i => { const extra = onresult(i === scene.right); api.result(i === scene.right, i === scene.right ? 'Right' : 'Not quite', scene.why, null, 'Show me', extra || {}); })); quiz.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   api.cta(scene.ask ? 'Skip to the question' : 'Skip', () => { p.skip(); scene.ask ? ready() : api.next(); }, true, null, 'quiet'); return h('div', { class: 'scenecard' }, h('h1', { class: 'sr' }, eyebrow || 'Watch'), p.el, quiz);
 };
 export const photoCard = p => api => { const out = h('div'); api.cta('Show the answer', () => { sfx('flip'); fill(out, h('p', { class: 'answerline' }, p.look[1])); api.ok(); }); return h('figure', { class: 'photocard' }, h('div', { class: 'photoframe' }, h('img', { src: 'media/' + p.file, alt: p.alt })), h('figcaption', {}, h('p', { class: 'soft' }, p.text), h('h1', { class: 'ask small' }, p.look[0]), out, h('a', { class: 'credit', href: p.page, target: '_blank', rel: 'noopener noreferrer' }, `Photo: ${p.by}, ${p.lic}`))); };

@@ -1,9 +1,11 @@
 // Settings: how the app looks and sounds, putting it on the phone, and moving progress between devices.
 import { h, fill, btn } from '../ui.js';
 import { icon } from '../icons.js';
-import { state, replaceState, mergeState, push, isState } from '../store.js';
+import { state, replaceState, mergeState, push, isState, today } from '../store.js';
 import { lessons } from '../content/index.js';
+import { poolOf } from '../content/bank.js';
 import { upgrade } from '../core/state.js';
+import { total } from '../core/rating.js';
 import { soundsOn, setSounds, canBuzz, buzzOn, setBuzz, sfx } from '../fx.js';
 import { voiceOn, setVoice } from '../film.js';
 import { themeNow, setTheme } from '../theme.js';
@@ -13,14 +15,14 @@ const device = () => HOSTED ? 'device' : 'PC';
 function toggle(name, about, on, set) { const b = h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-checked': String(on()), onclick: () => { set(!on()); b.setAttribute('aria-checked', String(on())); } }, h('span', {}, h('b', {}, name), about), h('i', { 'aria-hidden': 'true' })); return b; }
 
 // What a save holds, in a few words, so that nobody picks the wrong one.
-const describe = s => { const n = Object.values(s.lessons).filter(r => r.doneAt).length, last = Math.max(0, ...Object.keys(s.log || {}).map(Number)); return `${n} ${n === 1 ? 'lesson' : 'lessons'} learned, ${s.rating.n.toLocaleString('en')} ${s.rating.n === 1 ? 'answer' : 'answers'}, rating ${Math.round(s.rating.r)}${last ? `, last used ${new Date(last * 864e5).toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' })}` : ''}`; };
+const describe = s => { const n = Object.values(s.lessons).filter(r => r.doneAt).length, last = Math.max(0, ...Object.keys(s.log || {}).map(Number)); return `${n} ${n === 1 ? 'lesson' : 'lessons'} learned, ${s.rating.n.toLocaleString('en')} ${s.rating.n === 1 ? 'answer' : 'answers'}, rating ${total(s.rating, today()).toLocaleString('en')}${last ? `, last used ${new Date(last * 864e5).toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' })}` : ''}`; };
 
 function transfer() {
   const msg = h('div', { class: 'transfer', role: 'status' }), name = 'learn-accelerated-progress.txt', make = () => new File([JSON.stringify(state)], name, { type: 'text/plain' });
   const finish = async text => { await push(); again(); setTimeout(() => { const box = document.querySelector('.transfer'); if (box) box.textContent = text; }, 60); };
   const open = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return; let x;
-    try { x = JSON.parse(await f.text()); if (!isState(x)) throw 0; x = upgrade(x, lessons); } catch { msg.textContent = 'That file is not saved progress from this app.'; return; }
+    try { x = JSON.parse(await f.text()); if (!isState(x)) throw 0; x = upgrade(x, lessons, poolOf); } catch { msg.textContent = 'That file is not saved progress from this app.'; return; }
     fill(msg, h('dl', {}, h('dt', {}, 'In the file'), h('dd', {}, describe(x)), h('dt', {}, `On this ${device()}`), h('dd', {}, describe(state))), h('div', { class: 'surerow' }, btn('Put both together', () => { mergeState(x); sfx('good'); finish('Done. Both are now together here.'); }, 'primary'), btn('Replace my progress', () => { replaceState(x); finish('Done. You now have the progress from the file.'); }, 'quiet')), h('p', { class: 'soft' }, `Putting both together keeps everything you learned on either of them. Replacing throws away what is on this ${device()}.`));
   };
   const file = h('input', { type: 'file', accept: '.txt,.json,text/plain,application/json', class: 'sr', 'aria-label': 'Progress file', onchange: open });
