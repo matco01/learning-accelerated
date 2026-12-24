@@ -1,6 +1,6 @@
 # Learn Accelerated
 
-A learning app for future inventors, on the PC and as an installable app on Android. Subjects so far: hardware down to transistors, software, and how AI works. Many more are planned. Read `docs/VISION.md` first: what the app is for, and the three big changes that are being built. Read `docs/LEARNING.md` before changing how the app teaches. `docs/PLAN.md` describes the app as it is.
+A learning app for future inventors, on the PC and as an installable app on Android. Subjects so far: hardware down to transistors, software, and how AI works, each in several volumes (called levels in the code). Many more are planned. Read `docs/VISION.md` first: what the app is for, and the three big changes that are being built. Read `docs/LEARNING.md` before changing how the app teaches. `docs/PLAN.md` describes the app as it is.
 
 ## How we work
 
@@ -65,6 +65,10 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `app/core/minds.js`, `app/sims/minds.js` | The five games about language models: a forecast, blame that flows back, clock hands, a small transformer, and a letter model that really learns. The first file calculates, the second one draws |
 | `app/core/realgates.js`, `app/sims/realgates.js` | The five games of "Gates in depth" in Hardware 2: copies of a signal, gates from single transistors, driving a large load, the map of a table, and finding a flipped bit. The first file calculates, the second one draws |
 | `app/core/logic.js` | Gates and what they cost. `sure` says whether an output stays certain while an input changes, for "Not even a flicker" |
+| `app/core/steering.js`, `app/sims/steering.js` | The five games of "Steering code" in Software 2: a wish with several readings, tests that catch wrong programs, reading foreign code, halving, cutting into parts. The first file calculates, the second one draws |
+| `app/core/evidence.js`, `app/sims/evidence.js` | The five games of "Learning from data" in AI 2: the smallest squares, points and the wall, honest tests, knobs of a curve, trees that vote. The first file calculates, the second one draws |
+| `app/core/forest.js`, `app/core/clinic.js` | Real decision trees and forests; the invented patients and clinics of the open challenge "A second look" |
+| `app/content/lessons/cloud.js` | A field with two axes, points, lines and curves, for the films about data |
 | `app/core/physics.js`, `app/core/shops.js` | Rules of the games about crystals, motors and voltage; progress in the workshops |
 | `app/symbols.js`, `app/parts.js`, `app/core/rings.js` | Circuit symbols and moving current, for films and the board; the same parts as they really look; the colour rings of a resistor from its value |
 | `app/sims/views.js` | Drawings that several games share: a chip, memory, the cut through a transistor, a voltage converter, heat |
@@ -92,7 +96,7 @@ There are no packages to install. Keep it that way unless there is a strong reas
 - `docs/CURRICULUM.md` is the list of all lessons. It says what a unit consists of. Build one unit at a time, and let the user try it before the next one.
 - Before writing a unit, read the lectures **and the problem sets** of its course, and build the unit backwards from the problems a student has to solve. Write every problem and text new: material of MIT OpenCourseWare may not be used commercially.
 - **Every lesson starts from zero.** No word, sign or unit is used before it was explained, in this lesson or in one that it needs. That happens in `basics`: three to eight small steps, each with one idea, an example and a question that is easy, so that nobody is bored who knows it already. Read a new lesson once as somebody who knows nothing, card by card, before you call it done.
-- Code is read before it is written: go through it, predict, fill gaps, repair, then write. `screen.js` has the drawings for films about code.
+- **Software is about understanding, not typing** (user, 2026-12-24): somebody should understand code, judge it and tell a machine what to write. So code is read, predicted, completed and repaired. Writing it by hand is always an extra that can be left out, and no question or game may need it. About half of the subject is not code: people, data, running a service, security, teams, law. `screen.js` has the drawings for films about code.
 - A new lesson is one file in `app/content/lessons/`. Copy the structure of `coils.js`. It covers **one** idea in four ways: why, how much, where it breaks, and build. `test/content.test.js` checks that it is complete.
 - Every new lesson has an entry in `makers.js`. A story about real people needs a source that says it, and well-known stories are often wrong.
 - Every lesson has two worked examples or more (`work`). The question asks for the result of the last step, because with little help nothing else is typed, and every step is needed for it. Every new lesson also has a game on its own mechanism, and `more` with the sources of its facts.
@@ -116,7 +120,7 @@ There are no packages to install. Keep it that way unless there is a strong reas
 
 ## Levels of a subject
 
-A subject can have several levels, each with a map of its own, for example Hardware 1 and Hardware 2.
+A subject can have several levels, each with a map of its own, for example Hardware 1 and Hardware 2. `docs/CURRICULUM.md` calls them volumes, and its table says which units belong to which.
 
 - A unit with `level: 2` in `units` of `app/content/index.js` belongs to the second one. A unit without it belongs to the first. Lessons get their level from the unit.
 - The entry of the subject in `tracks` needs one item in `more` for each level above the first: `about` for the first lines, `ground` for the line below the first lesson.

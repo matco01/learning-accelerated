@@ -16,7 +16,7 @@ export function mountSim(root, build, data, done) {
 }
 export const missionCard = (l, b, { again = false, onwin = () => {} } = {}) => api => {
   const r = rec(l.id), k = key(b), d = (r.builds[k] ||= { data: {} }), p = l.play.predict[k], root = h('div', { class: 'mission is-' + b.kind });
-  d.data ||= {}; const skip = again ? null : btn('Skip for now', api.next, 'quiet');
+  d.data ||= {}; const skip = again ? null : btn(b.kind === 'code' ? 'Go on without it' : 'Skip for now', api.next, 'quiet');
   const play = () => {
     const place = h('div', { class: 'gameplace' }), won = h('div'); let over = false; if (d.done && !again) api.ok(); else api.actions(skip);
     fill(root, h('div', { class: 'missionhead' }, h('h1', {}, b.title), stars(state.stars[k] || 0)), h('p', { class: 'goal' }, inline(b.goal)), place, won);
@@ -33,7 +33,7 @@ export const missionCard = (l, b, { again = false, onwin = () => {} } = {}) => a
   };
   if (d.started || !p) play();
   else {
-    api.actions(skip); fill(root, h('div', { class: 'briefing' }, h('span', { class: 'badge' }, icon(b.kind === 'code' ? 'code' : 'play')), h('p', { class: 'eyebrow' }, b.kind === 'code' ? b.d ? 'Mission: write a line of code' : 'Expert mission: write real code' : 'Mission'), h('h1', { class: 'ask' }, b.title), h('p', { class: 'goal' }, inline(b.goal)),
+    api.actions(skip); fill(root, h('div', { class: 'briefing' }, h('span', { class: 'badge' }, icon(b.kind === 'code' ? 'code' : 'play')), h('p', { class: 'eyebrow' }, b.kind === 'code' ? b.d ? 'Extra, if you like: write it yourself' : 'Extra for experts: write real code' : 'Mission'), h('h1', { class: 'ask' }, b.title), h('p', { class: 'goal' }, inline(b.goal)), b.kind === 'code' && !again ? h('p', { class: 'soft' }, 'Nobody needs this to understand the lesson. Reading code is enough.') : null,
       h('div', { class: 'predict' }, h('h2', { class: 'ask small' }, inline(p.q || b.predict)), h('p', { class: 'soft' }, p.a === null ? 'Choose one. There is no wrong answer here.' : 'Predict first. You will find out by playing.'), h('div', { class: 'opts' }, shuffle(p.o.map((o, i) => [o, i])).map(([o, i], n) => h('button', { type: 'button', class: 'opt', 'data-key': String(n + 1), 'data-i': String(i), onclick: () => { d.pick = i; d.predict = o; d.started = true; save(); sfx('tap'); play(); } }, h('kbd', { 'aria-hidden': 'true' }, String(n + 1)), h('span', {}, o)))))));
   }
   return root;

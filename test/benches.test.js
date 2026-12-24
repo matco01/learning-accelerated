@@ -7,11 +7,13 @@ import { challenges, challengeById, challengesFor } from '../app/content/challen
 import { above } from '../app/content/challenges/sun.js';
 import { priceOf } from '../app/content/challenges/chip.js';
 import { beyond, slower, checksOf } from '../app/content/challenges/link.js';
+import { READ } from '../app/content/challenges/ship.js';
 import { circuit } from '../app/content/challenges/gates.js';
 import { room, walk } from '../app/core/sweep.js';
 import { cases, train, weights, INPUTS } from '../app/core/tiny.js';
 import { LISTS, invent } from '../app/core/naming.js';
 import { lessons } from '../app/content/index.js';
+import { data, line, real, own, learn, COLUMNS } from '../app/core/clinic.js';
 const people = ['a1', 'b2', 'c3', 'd4', 'e5', 'f6', 'g7', 'h8'], rounds = id => people.flatMap(p => [1, 2, 3].map(nr => D.numbers(challengeById[id], p, nr))), near = (a, b, tol, text) => assert.ok(Math.abs(a - b) <= tol * Math.abs(b), `${text}: ${a} and ${b}`);
 const passes = (c, v, d) => D.judge(c, v, c.measure(v, d), {}).ok;
 
@@ -46,6 +48,27 @@ test('across the chip: mistakes, time and energy of a design, counted in a secon
     near(m.E, (8 * n * (C * 8 + 90) * V * V / 4 * (1 + twice) + 64 * checks * V * V) / 64, 1e-6, `${code} ${gap}: energy`);
   }
   assert.deepEqual([8, 16, 32, 64].map(word => ['see', 'fix', 'both'].map(code => checksOf({ code, word }))), [[1, 4, 5], [1, 5, 6], [1, 6, 7], [1, 7, 8]]); near(slower(0.7), 1.4, 0.05, 'gates at 0.7 V'); near(slower(0.5), 2.5, 0.03, 'gates at 0.5 V');
+});
+test('a week of code: faults, hours, waiting and damage of a design, followed wish by wish', () => {
+  const c = challengeById.ship, r = rng(5), any = l => l[Math.floor(r() * l.length)], v = { n: 24, f: 10, C: 5000, e: 0.05, rel: 0.5, damage: 1e9, days: 9, wrong: 99, budget: 999 };
+  for (let i = 0; i < 40; i++) {
+    const d = { cuts: any([0, 1, 2, 3]), spec: any([0, 10, 20, 40]), batch: any([1, 2, 4, 12]), tests: any([0, 15, 30, 60]), read: any(Object.keys(READ)), readers: 1 + (r() < 0.5), share: any([2, 10, 50, 100]), undo: r() < 0.5 }, m = c.measure(v, d); if (d.read === 'none') d.readers = 1;
+    let hours = d.cuts * 3 + (d.undo ? 6 : 0), left = 0, wrong = 0, lines = d.batch * 150, more = 0.8; for (let k = 0; k < d.cuts; k++) more /= 2;
+    for (let w = 0; w < v.n; w++) { hours += (d.spec + d.tests) / 60; let miss = 0.4; for (let t = 0; t < d.spec; t += 10) miss /= 2; wrong += miss; hours += miss * 3; let f = 1.5 * (1 + more), rest = 0.85; for (let t = 0; t < d.tests; t += 15) rest /= 2; f *= rest + 0.15; let eye = { none: 0, fast: 0.35, calm: 0.5, slow: 0.65 }[d.read] * (lines > 300 ? Math.sqrt(300 / lines) : 1); for (let k = 0; k < d.readers; k++) { if (d.read !== 'none') hours += 150 / { fast: 1000, calm: 500, slow: 250 }[d.read]; f -= f * eye; eye /= 2; } left += f; hours += f * 2; if (w % d.batch === 0) hours += v.rel; }
+    const people = 5000 * d.share / 100; near(m.hours, hours, 1e-9, 'hours'); near(m.left, left, 1e-9, 'faults that get through'); near(m.wrong, wrong, 1e-9, 'misunderstood'); near(m.days * 8, 40 / 24 * d.batch + 1000 / people, 1e-9, 'waiting'); near(m.damage, left * (1000 + people * (d.undo ? 0.25 : 8)) * 0.05, 1e-9, 'damage');
+  }
+});
+test('a second look: the week is counted patient by patient, the line is really the best one, and the traps are traps', () => {
+  const c = challengeById.clinic, r = rng(9), any = l => l[Math.floor(r() * l.length)], seen = new Set();
+  for (const v of rounds('clinic')) {
+    if (seen.has(v.seed)) continue; seen.add(v.seed); const d = c.known(v), m = c.measure(v, d), list = real(v.share / 100, v.seed, d); let cost = 0, sick = 0; for (const [p, t] of list) { sick += t; cost += (d.pulse ? 1 : 0) + (d.temp ? 1 : 0) + (d.blood ? v.blood : 0) + (t ? p < d.wall / 100 ? v.M : 0 : p >= d.wall / 100 ? v.F : 0) * (t ? v.share / 100 / (list.filter(x => x[1]).length / list.length) : (1 - v.share / 100) / (list.filter(x => !x[1]).length / list.length)); } near(m.cost, cost / list.length * 500, 1e-9, 'cost of a week'); near(sick / list.length, v.share / 100, 0.15, 'sick people');
+    if (seen.size > 5) continue; for (const trap of ['drip', 'rolling']) { const x = c.measure(v, { ...d, [trap]: true }); assert.ok(x.said < x.cost * 0.75 && !x.honest, `${trap}: ${x.said} and ${x.cost}`); if (trap === 'drip') assert.ok(x.cost > 1.8 * m.cost, 'the drip does no harm'); }
+    for (let i = 0; i < 12; i++) { const o = { age: r() < 0.6, pulse: r() < 0.6, temp: true, blood: r() < 0.5, rolling: false, drip: false, kind: any(['line', 'trees', 'trees']), trees: any([1, 3, 10]), depth: any([2, 3, 5]), n: any([300, 600].filter(n => n <= v.most)), wall: any([2, 5, 7, 10, 15, 20]), split: 'clinic' }, y = c.measure(v, o); assert.ok(y.cost >= m.cost - 1e-6 || y.caught < v.need / 100 || !y.honest, 'cheaper than the best design we know: ' + c.describe(o)); }
+  }
+  // At the best line, what is left has nothing to do with any column, apart from the small price for large points.
+  const T = data(0.15, 1).table(600), f = line(T.X, T.y, [1, 3]), rest = T.X.map((x, i) => T.y[i] - f(x)); assert.ok(Math.abs(rest.reduce((a, b) => a + b, 0)) < 1e-3); for (const k of [1, 3]) { const pull = T.X.reduce((a, x, i) => a + rest[i] * x[k], 0), at = Math.log(f([0, 1, 0, 1]) / (1 - f([0, 1, 0, 1]))) - Math.log(f([0, k === 1 ? 0 : 1, 0, k === 3 ? 0 : 1]) / (1 - f([0, k === 1 ? 0 : 1, 0, k === 3 ? 0 : 1]))); near(pull, at, 1e-3, COLUMNS[k]); }
+  // Nobody is on both sides when a clinic is left out, and at the door there is no drip and no rolling device.
+  assert.ok(data(0.15, 1).fresh.X.every(x => x[4] === 0 && x[5] === 0)); assert.ok(T.X.length === 600 && T.c.every(x => x < 3)); assert.equal(learn(T, { kind: 'line' }), null); assert.ok(own(0.15, 1, { ...c.known(rounds('clinic')[0]), split: 'clinic' }).length > 1000);
 });
 test('no flicker: with gates of any speed the output really stands still, and the smallest circuit without this limit does twitch', () => {
   const c = challengeById.calm, r = rng(11), seen = new Set(), F = { NOT: a => 1 - a, NAND: (a, b) => 1 - a * b, NOR: (a, b) => (1 - a) * (1 - b), AND: (a, b) => a * b, OR: (a, b) => a || b, XOR: (a, b) => a ^ b, AOI: (a, b, x) => (1 - a * b) * (1 - x), OAI: (a, b, x) => 1 - (a || b) * x };

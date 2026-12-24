@@ -1,10 +1,34 @@
 # Curriculum
 
-Second version, December 2026. The first one had 164 lessons, was mostly written first and compared with university courses afterwards. This one goes the other way round: **take the courses, find their core ideas and typical problems, and build every unit so that the learner can solve these problems at the end.**
+Third version, 2026-12-24: every subject has volumes, and Software was planned again. The second one, a day earlier, was built from university courses. The first one had 164 lessons, was mostly written first and compared with university courses afterwards. Since then we go the other way round: **take the courses, find their core ideas and typical problems, and build every unit so that the learner can solve these problems at the end.**
 
-Built so far: 58 lessons and 2 workshops. **Bold** lessons exist already.
+Built so far: 68 lessons and 2 workshops. **Bold** lessons exist already.
 
-In the app a subject has **levels**, each with a map of its own. Hardware 1 has the 26 lessons that go once from the atom to the computer. Hardware 2 goes over the same machine again, deeper and with calculations, one unit of this list after the other. It starts with H8. Software and AI get a second level the same way.
+## The volumes
+
+Every subject has **volumes**, each with a map of its own. In the app and in the code they are called levels: Hardware 1, Hardware 2 and so on. Volume 1 goes once through the whole subject and explains how it works. Every later volume takes one part of it and goes as deep as the people who build it. Volume 1 comes first, after that the order is free, except where a lesson says that it needs another one.
+
+| | Volume | Units | Now |
+|---|---|---|---|
+| **Hardware 1** | From an atom to a computer | the first lessons of nearly all units, and all of H3 | done, 26 lessons |
+| **Hardware 2** | The digital machine, calculated | H8, H9, H10, H12 | first unit done |
+| **Hardware 3** | Fields, signals and power | H2, H4, H6, H7 | |
+| **Hardware 4** | Matter, and how a chip is made | H1, H5, H14 | |
+| **Hardware 5** | Fast machines and chips of your own | H11, H13, H15 | |
+| **Hardware 6** | Devices of your own | H16, H17, H18 | |
+| **Software 1** | From an instruction to the internet | the first lessons of nearly all units | done, 13 lessons |
+| **Software 2** | Making software today: with AI, for people | S1, S2, S3, S4 | first unit done |
+| **Software 3** | Software that runs: data, service, safety, web | S5, S6, S7, S8 | |
+| **Software 4** | The ideas underneath | S9, S10, S11 | |
+| **Software 5** | Under the hood | S12, S13, S14, S15 | |
+| **Software 6** | Large systems, and what they do to the world | S16 to S20 | |
+| **AI 1** | From a neuron to an assistant | the first lessons of nearly all units, and most of A4 | done, 14 lessons |
+| **AI 2** | Learning, calculated | A1, A2 | first unit done |
+| **AI 3** | Language machines | the rest of A4, A5, A6 | |
+| **AI 4** | Seeing, hearing, acting | A3, A7, A9 | |
+| **AI 5** | Building with AI, and understanding it | A8, A10, A11, A12 | |
+
+Maths has no volumes. It comes at the moment when something needs it.
 
 ## The size
 
@@ -12,9 +36,9 @@ In the app a subject has **levels**, each with a map of its own. Hardware 1 has 
 |---|---|---|---|
 | Maths, shared by all three | 5 | 48 | 0 |
 | Hardware | 18 | 164 | 31 |
-| Software | 13 | 154 | 13 |
-| AI | 12 | 109 | 14 |
-| **Together** | **48** | **475** | **58** |
+| Software | 20 | 191 | 18 |
+| AI | 12 | 109 | 19 |
+| **Together** | **55** | **512** | **68** |
 
 The time, without recall. A lesson takes about 18 minutes, a problem set 40, a first build 30 and an open challenge 45:
 
@@ -22,11 +46,11 @@ The time, without recall. A lesson takes about 18 minutes, a problem set 40, a f
 |---|---|---|---|
 | Maths | 14 h | 10 h | 24 h |
 | Hardware | 49 h | 34 h | 84 h |
-| Software | 46 h | 25 h | 71 h |
+| Software | 57 h | 38 h | 95 h |
 | AI | 33 h | 23 h | 56 h |
-| **Everything** | 142 h | 92 h | **about 230 h** |
+| **Everything** | 154 h | 105 h | **about 260 h** |
 
-So one subject is about 60 to 80 hours, or half an hour a day for four to six months. Recall comes on top, a few minutes a day. These minutes are estimates until real learners have been timed. A first version of this page said 430 hours. That was too much, because it gave every problem set and every challenge two hours. For comparison: one full course at MIT is meant to take [about 168 hours](https://registrar.mit.edu/faculty-curriculum-support/curriculum-schedule-planning/proposing-subject/calculating-instructional) (12 units of 14 hours). So this is not the same as having taken all these courses. It is their core: the ideas that everything else stands on, and the problems that show whether somebody has understood them. Whoever wants more in one field gets the **deep set** of a unit.
+So one subject is about 60 to 100 hours, or half an hour a day for four to seven months, and one volume 10 to 20 hours. Recall comes on top, a few minutes a day. These minutes are estimates until real learners have been timed. A first version of this page said 430 hours. That was too much, because it gave every problem set and every challenge two hours. For comparison: one full course at MIT is meant to take [about 168 hours](https://registrar.mit.edu/faculty-curriculum-support/curriculum-schedule-planning/proposing-subject/calculating-instructional) (12 units of 14 hours). So this is not the same as having taken all these courses. It is their core: the ideas that everything else stands on, and the problems that show whether somebody has understood them. Whoever wants more in one field gets the **deep set** of a unit.
 
 ## What every unit consists of
 
@@ -410,109 +434,217 @@ Capstone: a device of your own, with the problem, the numbers, the circuit, the 
 
 ## Software: from one instruction to systems that people rely on
 
-Goal: write, read and take apart programs, choose the right structure for a problem, and build a system that is quick, safe and loses nothing.
+Goal: understand what any piece of software does and why it fails, say exactly what a new one should do, judge what a person or an AI has built, and design systems that are useful, quick, safe and lose nothing.
 
-### S1. Programming
-From: MIT 6.100L (for people who have never programmed), lectures 1 to 11, Berkeley CS61A, lectures 1 to 25, Harvard CS50x, weeks 0 to 6.
-You can then: write a function that solves a puzzle by calling itself; say what a program prints without running it; find a bug in five steps.
-- **Programs**: What is a program, really?
-- **Lines of code**: How can x = x + 1 make sense?
-- **Decisions**: How does a machine without opinions decide something?
-- **Loops**: How do three lines do a million steps?
-- **Functions**: How do you teach a computer a new word?
-- **Lists**: How does a program handle a thousand things at once?
-- **Program memory**: Where do your variables actually live?
-- Who sees which name: Why can two variables have the same name?
-- Functions as values: What if a function can hand you another function?
-- Maps and sets: Which container fits which data?
-- Text: Why is an emoji longer than a letter?
-- Recursion: How can a function solve a problem by calling itself?
-- Many ways at once: How do you try all possibilities without getting lost?
-- Things that change: Why does a change here show up over there?
-- Objects: How do you put data and what it can do together?
-- One after the other: How do you walk through something endless?
-- When something goes wrong: What should a program do when the world is not as expected?
-- Finding bugs: How do you find a mistake without guessing?
+**Understanding, not typing.** The user decided this on 2026-12-24: "make software like ai era friendly we dont have to know exactly how to code but to understand it and there is also much more to software than just code". AI writes most lines today. What stays with people is to know what is wanted, to see whether it is right, and to decide. So for every lesson of this subject:
 
-First build: a small tool, written from an empty page. Challenge: a program that plays a dice game better than ours.
+- **Code is read, predicted, judged and repaired.** Writing it by hand is an extra for those who like it. It never stands between somebody and a point.
+- **Every idea starts from a system, not from a language:** a shop, a map, a game, a clinic. Code only shows how the idea works inside.
+- **The hard questions come from the work that is left:** what is missing in this wish, which test would find the mistake, where will it break with a million people, who is harmed by it.
+- **About half of the subject is not code at all:** people, data, running a service, security, teams, law and money.
 
-### S2. Data structures
+### S1. Steering code
+From: MIT 6.102 (before: 6.031), readings 1 to 29, Carnegie Mellon 17-313.
+You can then: write down a wish so that nobody can misread it; find the test that is missing; cut a system so that a change stays small.
+- **Saying what you want**: Why do you get what you said, and not what you meant?
+- **Good tests**: How can five tests say more than five thousand?
+- **Reading foreign code**: What do you look for in code that you did not write?
+- **Hunting a fault**: How do you find one wrong step among a thousand?
+- **Cutting into parts**: What makes software easy to change?
+- What must always be true: How does a system protect itself against nonsense?
+- Promises for years: How do you change something that strangers rely on?
+- Old systems: How do you change something that nobody understands any more?
+- The slow part: Why is it never where you think?
+
+The first five are built, with a problem set and the challenge "A week of code from a machine". First build: take over a messy program, secure it with tests, and have a feature added.
+
+### S2. Working with AI on software
+From: Stanford CS146S, all ten weeks, 2026. The field changes quickly: read the course again before writing.
+You can then: cut a task so that a helper can do it; say what it has to be told; decide what may go out without a person reading it.
+- The helper that writes code: What happens between your sentence and the finished change?
+- What it has to know: Why does the same question bring a good and a bad answer?
+- How large a step: Which task is small enough to be checked?
+- Checks that never get tired: What can a machine stop before anybody has to read it?
+- Going back: How do ten people and ten machines work on one thing without losing anything?
+- Orders in the text: How can a web page take over your helper?
+- Several helpers at once: When do two get more done than one, and when do they only make a mess?
+- What stays with you: Which decisions should you never hand over?
+
+First build: a plan of steps and checks for a given feature. Challenge: get a feature built by a simulated helper that makes mistakes, with as little reading as possible and no mistake shipped.
+
+### S3. What is worth building
+From: MIT 6.1040 (software design, 2024), Carnegie Mellon 17-313, lectures on requirements, estimates and teams.
+You can then: find the problem behind a wish; describe an app by its ideas and not by its buttons; say why a plan will take twice as long.
+- The problem behind the wish: Why do people ask for a button when they need something else?
+- Ideas inside an app: What do people have to understand before they can use it?
+- One idea, one job: Why do some apps feel right at once, and others never?
+- Many ways before one: How do you find the tenth idea?
+- The smallest version: What can you leave out and still learn something?
+- Why it takes longer: How do you estimate something nobody has done before?
+- More people, slower: Why does a late project get later with more helpers?
+- Debt: What do you pay for a quick solution, and when is it worth it?
+- Who else is there: Who is affected and never asked?
+
+First build: the design of an app for a problem in your own street. Challenge: a plan for a budget that keeps its promise when three things go wrong.
+
+### S4. Made for people
+From: MIT 6.813 (user interfaces, 2018), readings 1 to 19.
+You can then: find out why people press the wrong button; repair a screen without making it prettier; plan a test with five people.
+- What a screen says without words: How do you see what you can do here?
+- The picture in the head: Why do people expect something else than you built?
+- Mistakes: How do you build something in which a slip does no harm?
+- Fast for experts: How do you save a second a thousand times a day?
+- What the eye finds first: How do size, colour and distance guide you?
+- Fingers and targets: How large and how near does a button have to be?
+- Paper first: How do you test an app that does not exist yet?
+- Watching five people: What do they show you that you never thought of?
+- For everybody: How do you use an app without seeing it?
+- Other places, other habits: What breaks when your app travels?
+
+First build: a screen for one hand. Challenge: a screen that nine of ten simulated visitors use without a mistake.
+
+### S5. Data you can rely on
+From: CMU 15-445, the parts on design, queries and transactions, MIT 6.033, lectures 15 to 18.
+You can then: sort a pile of facts so that none can contradict another; ask a question over three tables; say why no money gets lost.
+- One place for every fact: How do you store something so that it cannot contradict itself?
+- Asking questions: How do you say what you want and not how to get it?
+- Putting tables together: How do you connect a million customers with their orders?
+- Quick to find, slow to write: What does a fast search cost?
+- All or nothing: What if two people buy the last ticket at the same moment?
+- Remembering changes: How do you know what was true last March?
+- Moving a full house: How do you change the shape of data while everybody uses it?
+- Dirty data: How do you notice that half of it is wrong?
+- What you should not keep: Why is the safest data the data you never stored?
+
+First build: the tables of a small library. Challenge: tables for a clinic that answer eight questions in time and keep no name that nobody needs.
+
+### S6. Running a real service
+From: Google's book on site reliability engineering, chapters 3 to 17, 20 to 22 and 26, MIT 6.033, systems and performance.
+You can then: say how good is good enough; find the cause of a failure from its traces; calculate a service on one page.
+- Good enough: Why does nobody want to pay for 100 percent?
+- How big: How do you calculate a service on one page?
+- Out into the world: How does something new get out without breaking everything?
+- Seeing inside: How do you know that something is wrong before the users do?
+- Alarms: Which ones wake you up for good reason?
+- Three in the morning: How do you repair before you understand?
+- Learning from failure: Why do good teams never ask who it was?
+- Too many at once: How do you say no to some so that it works for the others?
+- Falling dominoes: How does one slow part pull everything down?
+- A copy is not a rescue: How do you know that you could really get your data back?
+- The bill: Why does one slow question show up in the costs?
+
+First build: a service with a dashboard. Challenge: keep it running through a simulated week, with a limited budget for repairs.
+
+### S7. Safe enough
+From: Berkeley CS161, lectures on design, the web and passwords, MIT 6.033, lectures 20 to 25.
+You can then: say whom you protect against and what that is worth; find the open door in a plan; build a login that holds.
+- **Encryption**: How can two strangers share a secret in public?
+- Whom do you fear: How do you protect the right thing against the right people?
+- Passwords: How do you check a password that you never stored?
+- Who may do what: How does a system remember you, and what may you do?
+- Questions that become commands: Why did one apostrophe open a database?
+- A comment that steals: How can a visitor attack all the others?
+- Trusting a stranger: How does your browser know who is on the other side?
+- Code from strangers: What do you bring in with a finished part?
+- Walls inside: How do you limit the damage when somebody is in?
+- People: Why is the phone call still the best attack?
+
+First build: a login that holds. Challenge: a small shop with six holes. Find all of them, while everything keeps working.
+
+### S8. How the web works
+From: Berkeley CS168, lectures on layers, reliability, names, the web and data centres, MIT 6.033, lectures 8 to 12.
+You can then: say what happens between a tap and the picture; find where a connection breaks; make a page twice as fast without buying anything.
+- **Networks**: How does a message cross the world on wires nobody controls?
+- Layers: Why does a website not need to know about cables?
+- Names: What happens between typing and the first byte?
+- Safe over unsafe: How do you build something reliable out of lost packets?
+- Sharing a line: How do millions of computers share it without talking about it?
+- Question and answer: What do a browser and a server say to each other?
+- From text to pixels: How does a page become a picture 60 times a second?
+- Closer to you: Why is an old answer sometimes better than a new one?
+- Doors for programs: How do two companies let their programs talk?
+- Fast over long distances: How do you hide the speed of light?
+
+First build: follow one tap through all layers. Challenge: a page that shows up in one second on a poor line at the other end of the world.
+
+### S9. The right shape for data
 From: Berkeley CS61B, lectures 3 to 32, MIT 6.006, lectures 2 to 8.
-You can then: choose a structure from what a program does most; say how many steps a search in a million takes; repair a tree that has tipped over.
+You can then: choose a structure from what a program does most; say how many steps a search in a million takes; see at once why something gets slow.
+- **Lists**: How does a program handle a thousand things at once?
 - **Algorithms**: Why can a slow computer beat a fast one?
-- Arrays and linked lists: Why is the clever list usually slower?
+- In a row or in a chain: Why is the clever list usually slower?
 - Growing without pain: How can a list double and still be cheap?
-- Queues and stacks: Who comes next?
-- Hash tables: How do you find something without searching?
-- Search trees: How do you keep things in order while they change?
-- Trees that balance themselves: How does a tree stay flat?
-- Heaps: How do you always find the most important one?
+- Who comes next: What do a row of people and a pile of plates have to do with programs?
+- Finding without searching: How do you know where something is before you look?
+- Order that stays: How do you keep things sorted while they change?
+- The most important one: How do you always find it at once?
 - Which belong together: How do you merge groups in nearly no time?
-- Trees of letters: How does a phone complete your word?
-- Choosing a structure: Which question comes before every program?
+- Finishing your word: How does a phone know what you are going to type?
+- Choosing a shape: Which question comes before every program?
 
 First build: a dictionary that suggests words. Challenge: the same with half the memory.
 
-### S3. Algorithms
+### S10. Ways to a solution
 From: MIT 6.006, lectures 3 to 19, Berkeley CS61B, lectures 22 to 39.
-You can then: find the shortest way by hand; turn a slow recursion into a fast table; recognise a problem that nobody can solve quickly.
+You can then: find the shortest way by hand; recognise a problem that nobody can solve quickly; say when "good enough" is the right answer.
 - Sorting: How do you put a million things in order?
-- The limit of sorting: Why can no comparison sort beat n × log n?
-- Sorting without comparing: How can you be faster than the limit?
-- Exploring a graph: How do you find your way out of any maze?
+- The limit of sorting: Why can no comparing method be faster?
+- Exploring: How do you find your way out of any maze?
 - The shortest way: How does a navigation app find the way?
 - Connecting everything cheaply: Which cables do you need, and which not?
 - Taking the best at once: When is being greedy right?
-- Remembering results: How do you avoid solving the same problem a million times?
-- Designing with tables: How do you find the small problems inside a big one?
-- Comparing texts: How does a program see what has changed?
+- Never twice: How do you avoid solving the same problem a million times?
+- Small problems inside a big one: How do you find them?
+- What has changed: How does a program compare two texts?
 - Making things smaller: How do you store the same with fewer bits?
 - Chance as a tool: Why is a coin sometimes the best adviser?
-- Problems that stay hard: Which problems can everybody check and nobody solve quickly?
+- Problems that stay hard: Which can everybody check and nobody solve quickly?
 - Good enough: What do you do when perfect takes for ever?
 - What no computer can do: Which questions can no program answer?
 
 First build: a route planner that explains its choice. Challenge: a delivery tour that is at most 5 percent longer than the best one known.
 
-### S4. How languages work
+### S11. What code can say
+From: Berkeley CS61A, lectures 1 to 25, MIT 6.100L, lectures 1 to 11.
+You can then: read nearly any program and say what it does; see why a value changes that nobody touched; recognise four styles of building.
+- **Programs**: What is a program, really?
+- **Lines of code**: How can x = x + 1 make sense?
+- **Decisions**: How does a machine without opinions decide something?
+- **Loops**: How do three lines do a million steps?
+- **Functions**: How do you teach a computer a new word?
+- **Program memory**: Where do your variables actually live?
+- Who sees which name: Why can two boxes have the same name?
+- Changing from afar: Why does a change here show up over there?
+- Work as a thing: What if a function can hand you another function?
+- Solving it with itself: How can something be explained by itself and still end?
+- Things that know what they can do: How do you put data and actions together?
+- When the world is not as expected: What should a program do when something is missing?
+- Waiting without standing still: How does a program do something else in the meantime?
+- Text: Why is an emoji longer than a letter?
+- Ways of thinking: When do objects, pure functions or events fit?
+
+First build: a small tool, put together from parts and explained line by line. Challenge: a player for a dice game that beats ours.
+
+### S12. How languages work
 From: Crafting Interpreters, chapters 4 to 30, Berkeley CS61A, interpreters, MIT 6.004, chapter 11, Nand to Tetris, projects 7 to 11.
-You can then: draw the tree of a line of code; say what a closure remembers; find what a program throws away.
+You can then: draw the tree of a line of code; say which mistakes a language finds by itself; choose a language for a job.
 - **Code**: How does text you type become something a chip can run?
 - Cutting code into words: How does a machine see where a word ends?
 - From flat text to a tree: How does a machine know that times comes before plus?
 - Running a tree: How can a program run another program?
 - Names and what they remember: How does a function keep a value after everything is over?
 - Types: Which mistakes can be ruled out before a program runs?
-- Types that find themselves: How does a language know the type you never wrote?
 - A machine that is not real: Why do many languages invent their own processor?
-- Making code: How do three lines become 30 instructions?
 - Cleaning up memory: Who throws away what nobody needs any more?
 - Faster while it runs: Why does JavaScript get faster the longer it runs?
-- Improving code: How does a compiler write better code than you?
-- Ways of thinking: When do objects, pure functions or events fit?
+- Improving code: How does a compiler write better code than people?
+- Choosing a language: Why are there hundreds, and which one fits?
 
 First build: a small language of your own. Challenge: make it run a given program ten times faster.
 
-### S5. Building well
-From: MIT 6.031, readings 1 to 29.
-You can then: write a promise for a function that others can rely on; find the test that is missing; change old code without breaking it.
-- A promise for every function: What may others rely on?
-- Tests: How do you prove to yourself that it works?
-- Hiding the inside: How can you change everything without anybody noticing?
-- What must always be true: How does an object protect itself?
-- Cutting a system into parts: What makes software easy to change?
-- Interfaces for others: How do you make a promise that you can keep for years?
-- Git: How do many people change the same code without losing anything?
-- Reading code of others: What do you look for in 500 lines?
-- Changing old code: How do you change something you do not understand yet?
-- Finding the slow part: Why is it never where you think?
-- Working with code from an AI: How do you specify, check and own code that you did not write?
-
-First build: take over a messy program, secure it with tests, and add a feature. Challenge: a library for others that passes tests you have not seen.
-
-### S6. Operating systems
+### S13. Operating systems
 From: MIT 6.1810, lectures 1 to 22 and its nine labs, Berkeley CS61C, lectures on threads.
-You can then: follow a key press to the program; find a race in ten lines; say what is on the drive after a power cut.
+You can then: follow a key press to the program; find the moment when two programs disturb each other; say what is on the drive after a power cut.
 - **Operating system**: How can one chip run hundreds of programs at once?
 - Processes: What does a program get from the system?
 - Asking the system: How does a program do something it is not allowed to?
@@ -525,64 +657,38 @@ You can then: follow a key press to the program; find a race in ten lines; say w
 - Who gets the chip: What is a fair turn?
 - Files: How do numbers on a drive become folders?
 - After a power cut: How does a drive never end up half written?
-- Containers and virtual machines: How do you put a whole computer into a box?
-- Many cores, one system: Why can more locks make everything slower?
+- A computer in a box: How do you put a whole computer into a file?
 
 First build: a scheduler. Challenge: one that keeps music, a game, a backup and a slow program happy at once.
 
-### S7. Networks
-From: Berkeley CS168, lectures 1 to 27, MIT 6.033, lectures 8 to 12.
-You can then: find where a connection breaks; calculate how fast a download can be; build something reliable on lost packets.
-- **Networks**: How does a message cross the world on wires nobody controls?
-- Layers: Why does a website not need to know about cables?
-- The next box: How do two machines on one cable talk?
-- Addresses: How does the network know where you are?
-- Finding the way: How does a router know the way without a map?
-- Between companies: Who decides which way your data takes?
-- Reliable over unreliable: How do you build something safe out of lost packets?
-- Not too fast: How do millions of computers share a line without talking about it?
-- Names: What happens between typing and the first byte?
-- The web: What do a browser and a server say to each other?
-- Wireless: Why is Wi-Fi slower than it says?
-- Inside a data centre: How do 100,000 machines talk at once?
-- Fast over long distances: How do you beat the speed of light, or at least hide it?
-
-First build: a web server from the bare connection up. Challenge: send a film over a line that loses every tenth packet.
-
-### S8. Interfaces and graphics
-From: the areas "Human-computer interaction" and "Graphics" of the ACM/IEEE guidelines 2023. A course still has to be chosen.
-You can then: find out why people press the wrong button; say why a page stutters; turn a cube on the screen with a matrix.
-- How a browser draws: How do text, style and code become pixels 60 times a second?
-- Arranging: How does a page fit on every screen?
-- One truth: Why does the screen show something other than the data?
-- Easy to use: Why do people press the wrong button?
-- For everybody: How do you use an app without seeing it?
-- Watching people: What do five people show you that you never thought of?
-- From points to pictures: How does a list of numbers become a room?
-- Light and shadow: How does a computer know how something shines?
-- Simulating the world: How does a program let a ball fall?
-
-First build: an app for one hand. Challenge: a page that 9 of 10 simulated visitors use without a mistake.
-
-### S9. Databases
-From: CMU 15-445, storage to recovery, MIT 6.033, lectures 15 to 18.
-You can then: ask a question over three tables; say which index helps and what it costs; show that no money gets lost.
+### S14. Inside a database
+From: CMU 15-445, storage to recovery.
+You can then: say which index helps and what it costs; read the plan of a question; explain how nothing gets lost in a power cut.
 - **Databases**: How does a database find one row in a billion?
-- Shaping data: How do you store a fact exactly once?
-- Asking questions: How do you say what you want and not how to get it?
-- Putting tables together: How do you connect a million customers with their orders?
 - On the drive: How do rows get onto pages?
 - What stays in memory: Which pages do you keep?
-- Inside an index: What does a fast search cost when you write?
+- Inside an index: How does a tree stay flat with a billion entries?
 - Planning a question: How does a database find the quick way by itself?
-- Transactions: What if two people buy the last ticket at the same moment?
 - Locks or versions: How can everybody read while somebody writes?
-- The log: How does a database survive a power cut in the middle of a sentence?
+- The log: How does it survive a power cut in the middle of a sentence?
 - Rows or columns: Why does the same data need two forms?
 
 First build: a tiny database that survives when the app pulls the plug. Challenge: make it answer 100 mixed questions in a fixed time.
 
-### S10. Many machines
+### S15. The roads below the web
+From: Berkeley CS168, lectures 1 to 27.
+You can then: calculate how fast a download can be; say why a wrong entry cut off half a country; build something reliable on lost packets.
+- The next box: How do two machines on one cable talk?
+- Addresses: How does the network know where you are?
+- Finding the way: How does a box know the way without a map?
+- Between companies: Who decides which way your data takes?
+- Not too fast: How does a sender notice that the road is full?
+- Wireless: Why is Wi-Fi slower than it says?
+- Inside a data centre: How do 100,000 machines talk at once?
+
+First build: a tiny network that repairs its own ways. Challenge: send a film over a line that loses every tenth packet.
+
+### S16. Many machines
 From: MIT 6.5840, lectures 1 to 21 and its labs, 6.033, lectures 14 to 19.
 You can then: say what a system does when a line breaks; find the moment when two machines both believe that they are in charge; calculate how many copies you need.
 - Calling a machine far away: What do you do when no answer comes?
@@ -592,7 +698,6 @@ You can then: say what a system does when a line breaks; find the moment when tw
 - What a copy may show: How old may an answer be?
 - Cutting data into pieces: Who has what?
 - One change on several machines: How do all do it, or none?
-- Remembering near by: Why is an old answer sometimes better than a new one?
 - Big work in small pieces: How do 1,000 machines count one library?
 - Waiting lines: How do you survive a rush?
 - When machines lie: How do you agree with a cheat in the room?
@@ -600,49 +705,54 @@ You can then: say what a system does when a line breaks; find the moment when tw
 
 First build: five machines that agree. Challenge: keep a shop open while the app breaks lines and machines.
 
-### S11. Security
-From: Berkeley CS161, lectures 1 to 26 and its three projects, MIT 6.033, lectures 20 to 25.
-You can then: break a program of ours in a sandbox, and close the hole; say why a password list was worthless; check a certificate by hand.
-- Thinking about threats: Whom do you protect against, and what is that worth?
-- **Encryption**: How can two strangers share a secret in public?
+### S17. Secrets and attacks
+From: Berkeley CS161, lectures 1 to 26 and its three projects.
+You can then: break a program of ours in a sandbox, and close the hole; check a signature by hand; say who knows which pages you visit.
 - Scrambling: How does a key turn text into noise and back?
 - Fingerprints: How do you see that somebody has changed one letter?
 - Keys and signatures: How do you prove who you are without giving anything away?
-- Certificates: Why does your browser trust a stranger?
-- Hashes and passwords: How do you check a password that you never stored?
-- Logging in: How does a system remember you, and what may you do?
 - Writing over the edge: How does too much text become a command?
-- Walls inside: How do you limit the damage?
-- Attacks through a website: How can a comment steal your account?
-- Questions that become commands: Why did one apostrophe open a database?
 - Attacks on the line: What can somebody do who sits in between?
 - Staying unknown: Who knows which pages you visit?
-- People: Why is the phone call still the best attack?
+- Proving without showing: How do you show that you know something, and not what?
 
-First build: a login that holds. Challenge: a small shop with six holes. Find and close all of them, while everything keeps working.
+First build: a message that only one person can read. Challenge: a way to vote that is secret and can still be checked.
 
-### S12. Running a real service
-From: MIT 6.033, systems and performance, and the area "Systems fundamentals" of the ACM/IEEE guidelines 2023. A second course still has to be chosen.
-You can then: estimate how many machines a service needs; find the cause of a failure from its traces; say what an hour of standstill costs.
-- What it has to do: How do you turn a wish into a system?
-- How big does it have to be: How do you calculate a service on one page?
-- From your machine to the world: How does code get out without breaking anything?
-- Seeing inside: How do you know that something is wrong before the users do?
-- When it fails: How do you repair at three in the morning, and learn from it?
-- What it costs: Why does a slow query show up on the bill?
-- What it does to people: Who is harmed when this works perfectly?
+### S18. Pictures and worlds
+From: the area "Graphics" of the ACM/IEEE guidelines 2023. A course still has to be chosen.
+You can then: turn a cube on the screen; say why a game stutters; build a small world with its own laws.
+- From points to pictures: How does a list of numbers become a room?
+- Light and shadow: How does a computer know how something shines?
+- Following a ray: Why did films look real long before games did?
+- Falling and bouncing: How does a program let a ball fall?
+- Moving naturally: How does a drawn person learn to walk?
+- A world out of a rule: How do you grow a mountain from ten lines?
 
-First build: a service with a dashboard. Challenge: keep it running through a simulated week.
+First build: a cube with light on it. Challenge: a small world that looks natural with at most five rules.
 
-### S13. Your own system
+### S19. Software and the world
+From: Stanford CS182 (ethics, public policy and technological change), its four units, Carnegie Mellon 17-313, lectures on open source, law and safety.
+You can then: say what a free program allows you; find out how an app earns its money; judge a decision that a machine makes about people.
+- Who owns code: Why do companies give away their best work?
+- Where the money comes from: Who pays when something is free?
+- One takes it all: Why is there one large network and not ten?
+- When a mistake kills: How did a program give people a deadly dose?
+- Machines that decide about people: What is fair, and who may ask for reasons?
+- What they know about you: Which law protects your data, and what does it not do?
+- Made to hold you: How does an app keep you longer than you wanted?
+- Work: Which jobs change when machines write?
+
+First build: take an app apart by its money and its data. Challenge: rules for a platform that people cannot get around by lunchtime.
+
+### S20. Your own system
 From: the final projects of the courses above.
-You can then: plan, build and defend something of your own.
-- Finding a problem in software: What do people do by hand that nobody should?
-- The smallest version: What can you leave out and still learn something?
-- Writing it down: How does a page of text save a month?
+You can then: plan, have built and defend something of your own.
+- Finding a problem: What do people do by hand that nobody should?
+- Writing it down: How does one page of text save a month?
 - Judging a design: Which questions break most plans?
+- The first ten users: How do you find out whether anybody needs it?
 
-Capstone: a small online service with login, storage, tests and a list of its own weak points.
+Capstone: a small online service with login, storage, tests and a list of its own weak points, built with any help you like, and defended without help.
 
 ---
 
@@ -655,17 +765,19 @@ From: Stanford CS229, lectures 1 to 9 and 13 to 15.
 You can then: calculate the line that fits best; read from two curves whether a model learns by heart; choose a simple method that beats a complicated one.
 - **Finding rules**: How can a machine find a rule nobody told it?
 - **Learning**: How does a machine learn from its mistakes?
-- The best line: How do you predict a price?
-- Yes or no: How does a line become a decision?
+- **The best line**: How do you find the best line at one stroke?
+- **Yes or no**: When should a machine say yes, if it is never sure?
 - **Measuring error**: Why is a confident mistake so expensive?
-- Learning by heart: How do you stop a model from memorising?
-- Data and honest tests: How do people fool themselves with good results?
+- **Too many knobs**: When does a model learn too much?
+- **Honest tests**: Why does a perfect test result smell of a mistake?
 - Counting instead of calculating: How far do simple chances get you?
 - The widest gap: How do you separate two groups as safely as possible?
-- Many weak judges: Why do 100 bad trees make one good forest?
+- **Many weak judges**: Why do a hundred poor judges beat one good one?
 - Groups without names: How do you find order that nobody has marked?
 - What really matters: How do you make 100 columns into 3?
 - Practical advice: What do you try first when it does not work?
+
+Built as two units of AI 2. The first, "Learning from data", exists: the five bold lessons above that are not in AI 1, a problem set, and the challenge "A second look". The second, "Order without names", has the rest.
 
 First build: a model that predicts prices, calculated and trained by you. Challenge: beat our model on data that neither has seen.
 
@@ -781,7 +893,7 @@ You can then: say how fast a model writes on your machine; make a model four tim
 First build: a plan of computer and model for a given task and budget. Challenge: a model for a doorbell that runs on a coin cell.
 
 ### A9. Sound and robots
-From: MIT 6.003 and Berkeley CS285 for the basics. A course for speech and one for robotics still have to be chosen.
+From: Stanford CS224S (speech, 2025), MIT 6.4210 (robotic manipulation, 2026), chapters 2 to 6 and 11, MIT 6.003 and Berkeley CS285 for the basics.
 You can then: read a picture of a sound; find a robot's place from two bad sensors.
 - A picture of a sound: How does a wave in the air become something a network can see?
 - Understanding speech: How do sounds become words?
@@ -842,15 +954,17 @@ The lists of lectures or readings of these courses were read in December 2026, a
 | Maths | [MIT 18.01SC](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/syllabus/), [18.06SC](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/syllabus/), [18.05](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/pages/syllabus/), [6.042J](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/pages/syllabus/) |
 | Hardware, in the app | MIT 6.002, 6.012, 6.004 and 3.091, Berkeley CS61C, Nand to Tetris |
 | Hardware, new | MIT [8.02](https://ocw.mit.edu/courses/8-02-physics-ii-electricity-and-magnetism-spring-2007/pages/class-topics/), [6.003](https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/pages/lecture-notes/), [6.152J](https://ocw.mit.edu/courses/6-152j-micro-nano-processing-technology-fall-2005/pages/lecture-notes/), [How to Make (Almost) Anything](https://fab.cba.mit.edu/classes/863.24/), [2.009](https://2009.mit.edu/project-workflow), [ETH Zurich DDCA](https://safari.ethz.ch/digitaltechnik/spring2020/doku.php?id=schedule) |
-| Software, in the app | Harvard CS50x, MIT 6.006 and 6.033 |
-| Software, new | Berkeley [CS61A](https://cs61a.org/), [CS61B](https://sp24.datastructur.es/), [CS161](https://sp24.cs161.org/) and [CS168](https://sp25.cs168.io/), MIT [6.1810](https://pdos.csail.mit.edu/6.1810/2024/schedule.html), [6.5840](https://pdos.csail.mit.edu/6.824/schedule.html) and [6.031](https://web.mit.edu/6.031/www/sp22/), [Crafting Interpreters](https://craftinginterpreters.com/contents.html) |
+| Software, in the app | Harvard CS50x, MIT 6.006, 6.033 and 6.102, Carnegie Mellon 17-313, Stanford CS146S |
+| Software, new | Berkeley [CS61A](https://cs61a.org/), [CS61B](https://sp24.datastructur.es/), [CS161](https://sp24.cs161.org/) and [CS168](https://sp25.cs168.io/), MIT [6.1810](https://pdos.csail.mit.edu/6.1810/2024/schedule.html), [6.5840](https://pdos.csail.mit.edu/6.824/schedule.html), [6.1040](https://61040-fa24.github.io/schedule) (software design) and [6.813](https://web.mit.edu/6.813/www/sp18/) (user interfaces), Stanford [CS182](https://bulletin.stanford.edu/courses/cs-182) (ethics and policy), [Crafting Interpreters](https://craftinginterpreters.com/contents.html), and Google's free book on [running services](https://sre.google/sre-book/table-of-contents/) |
 | AI, in the app | Karpathy, Stanford CS224N, CS336, CS229 and CS231n |
-| AI, new | Berkeley [CS285](https://rail.eecs.berkeley.edu/deeprlcourse/), [MIT 6.5940](https://hanlab.mit.edu/courses/2024-fall-65940), and the assignments of [CS336](https://cs336.stanford.edu/) and [CS231n](https://cs231n.stanford.edu/assignments.html) |
+| AI, new | Stanford [CS224S](https://web.stanford.edu/class/cs224s/semesters/2025-spring/syllabus) (speech), [MIT 6.4210](https://manipulation.mit.edu/) (robots), Berkeley [CS285](https://rail.eecs.berkeley.edu/deeprlcourse/), [MIT 6.5940](https://hanlab.mit.edu/courses/2024-fall-65940), and the assignments of [CS336](https://cs336.stanford.edu/) and [CS231n](https://cs231n.stanford.edu/assignments.html) |
 | Whole degrees | [ACM/IEEE guidelines 2023](https://csed.acm.org/knowledge-areas/) for computer science, with 17 areas and 270 hours that everybody should have |
 
-**Only partly read:** [CMU 15-445](https://15445.courses.cs.cmu.edu/fall2022/schedule.html) (databases), [MIT 6.622](https://ocw.mit.edu/courses/6-622-power-electronics-spring-2023/pages/lecture-notes) (power electronics) and Berkeley EECS 151 (chip design, behind a login). Read them properly before S9, H7 and H15.
+**Only partly read:** [CMU 15-445](https://15445.courses.cs.cmu.edu/fall2022/schedule.html) (databases), [MIT 6.622](https://ocw.mit.edu/courses/6-622-power-electronics-spring-2023/pages/lecture-notes) (power electronics) and Berkeley EECS 151 (chip design, behind a login). Read them properly before S5 and S14, H7 and H15. Of Stanford CS182 only the description with its four units was read, not the lectures.
 
-**No course chosen yet:** S8, S12 and A9.
+**No course chosen yet:** S18.
+
+**Not free to copy:** the book on running services is under a licence without commercial use and without changes, like the material of MIT OpenCourseWare. Ideas are free, sentences and examples are not.
 
 ## What changes for the lessons that exist
 
@@ -861,10 +975,10 @@ The lists of lectures or readings of these courses were read in December 2026, a
 
 ## Order of building
 
-One unit at a time, finished, tested and tried out by the user before the next. The first two show whether the recipe works, before it is used 48 times.
+One unit at a time, finished, tested and tried out by the user before the next.
 
 1. **The engine:** help levels, problem sets, open challenges and the new score, see `VISION.md`. Built.
-2. **H3 Circuits, the new way.** Complete since version 11: thirteen lessons, the workshop, 16 problems and three open challenges. The user tries it before the next unit. Since version 12 the older lessons have the same depth, and every unit has a problem set. Since version 13 every unit has an open challenge. Since version 14 every lesson starts from zero, and Software has the five lessons about reading and writing code that were missing. Workshops for the units other than Matter and Circuits are still to come.
-3. **H8 Logic,** the first unit built completely from its courses, as the start of Hardware 2. The first half is built since version 17.
+2. **Volume 1 of all three subjects.** Built: 53 lessons that start from zero, a problem set and an open challenge for every unit. Workshops for the units other than Matter and Circuits are still to come.
+3. **The first unit of each second volume,** built completely from its courses: H8 "Gates in depth" (version 17), S1 "Steering code" and A1 "Learning from data" (version 18).
 4. The verdict of the user, and what the numbers say after two weeks.
-5. Then one unit from each subject in turn, or one subject to the end, as the user likes.
+5. Then one unit from each subject in turn, or one subject to the end, as the user likes. Next in line: "Fast arithmetic" (rest of H8), S2 "Working with AI on software", and "Order without names" (rest of A1).

@@ -9,4 +9,6 @@ import * as physics from './physics.js';
 import { reader } from './reader.js';
 import * as minds from './minds.js';
 import * as realgates from './realgates.js';
-export const sims = { ...hw, ...sw, ...ai, ...base, ...games, gatelab, board, ...physics, reader, ...minds, ...realgates };
+import * as steering from './steering.js';
+import * as evidence from './evidence.js';
+export const sims = { ...hw, ...sw, ...ai, ...base, ...games, gatelab, board, ...physics, reader, ...minds, ...realgates, ...steering, ...evidence };

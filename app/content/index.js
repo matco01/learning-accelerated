@@ -15,8 +15,12 @@ export const tracks = [
   { id: 'hardware', name: 'Hardware', icon: 'cpu', about: 'From a single atom to a working processor', ground: 'You start here, with one atom', more: [
     { about: 'The same machine once more, but now you calculate it the way the people do who build chips', ground: 'You start here, with everything from Hardware 1' },
   ] },
-  { id: 'software', name: 'Software', icon: 'code', about: 'From one instruction to systems that never lose data', ground: 'You start here, with one instruction' },
-  { id: 'ai', name: 'AI', icon: 'networks-deep', about: 'From a line through some dots to a model on your own machine', ground: 'You start here, with a line through some dots' },
+  { id: 'software', name: 'Software', icon: 'code', about: 'From one instruction to systems that never lose data', ground: 'You start here, with one instruction', more: [
+    { about: 'A machine writes the lines now. You say what is wanted, check what you get, find what is wrong, and decide how it is built', ground: 'You start here, with everything from Software 1' },
+  ] },
+  { id: 'ai', name: 'AI', icon: 'networks-deep', about: 'From a line through some dots to a model on your own machine', ground: 'You start here, with a line through some dots', more: [
+    { about: 'Machines that learn from tables of numbers, calculated properly: how good the answer is, how far you can trust it, and when it only looks good', ground: 'You start here, with everything from AI 1' },
+  ] },
 ];
 const worked = { ...workedHardware, ...workedSoftware, ...workedAi };
 const all = Object.fromEntries([...Object.values(base), ...hardware, ...software, ...ai, ...newer].map(l => [l.id, l]));
@@ -29,9 +33,11 @@ export const units = [
   { id: 'logic', track: 'hardware', level: 2, name: 'Gates in depth', about: 'At the end you can build any gate from transistors, say how fast it is, make a circuit as small as possible, and let it repair its own mistakes', ids: ['margins', 'pairs', 'delay', 'simplify', 'repair'] },
   { id: 'programs', track: 'software', name: 'Programs', about: 'You start without knowing a single line of code. At the end you can write a program, find its mistakes, and tell whether it will still work with a million entries', ids: ['program', 'lines', 'choices', 'loops', 'functions', 'lists', 'variables', 'algorithms', 'code'] },
   { id: 'systems', track: 'software', name: 'Systems', about: 'At the end you know how many programs and machines share their work, and how nothing gets lost or stolen', ids: ['os', 'networks', 'databases', 'security'] },
+  { id: 'steer', track: 'software', level: 2, name: 'Steering code', about: 'At the end you can lead a machine that writes code, and prove that you got what you wanted', ids: ['promise', 'proof', 'inspect', 'hunt', 'parts'] },
   { id: 'learning', track: 'ai', name: 'Learning machines', about: 'At the end you can train a small network, calculate each step yourself, and see when it only learns by heart', ids: ['patterns', 'model', 'learning', 'chances', 'networks-deep', 'blame'] },
   { id: 'language', track: 'ai', name: 'Language', about: 'At the end you can follow a sentence through a language model, number by number', ids: ['embeddings', 'attention', 'places', 'stack', 'sentences', 'generation'] },
   { id: 'real', track: 'ai', name: 'AI in real life', about: 'At the end you know how to make a model useful, and what runs on your own machine', ids: ['assistant', 'running'] },
+  { id: 'data', track: 'ai', level: 2, name: 'Learning from data', about: 'At the end you can make a forecast from a table, say how far it can be trusted, and catch a result that is too good to be true', ids: ['bestline', 'yesno', 'fairtest', 'wiggle', 'forest'] },
 ];
 // What each lesson builds on. This makes the tree of a map, and the hint "builds on" of a lesson. Lessons of other subjects are fine.
 // Within a unit a lesson must come after everything it needs. Nothing is locked because of this.
@@ -54,9 +60,11 @@ export const needs = {
   program: [], lines: ['program'], choices: ['lines'], loops: ['choices'], functions: ['loops'], lists: ['loops'],
   variables: ['functions', 'lists', 'memory'], algorithms: ['functions', 'lists'], code: ['functions', 'cpu'],
   os: ['program', 'cpu'], networks: ['bits'], databases: ['os', 'algorithms'], security: ['networks', 'algorithms'],
+  promise: ['functions'], proof: ['promise', 'choices'], inspect: ['promise', 'security'], hunt: ['proof', 'algorithms'], parts: ['inspect'],
   patterns: [], model: ['patterns'], learning: ['model'], chances: ['learning'], 'networks-deep': ['learning'], blame: ['networks-deep'],
   embeddings: ['networks-deep'], attention: ['embeddings'], places: ['attention'], stack: ['places', 'blame'], sentences: ['stack', 'chances'], generation: ['sentences'],
   assistant: ['generation'], running: ['generation', 'hierarchy'],
+  bestline: ['learning'], yesno: ['bestline', 'chances'], fairtest: ['yesno'], wiggle: ['bestline'], forest: ['wiggle', 'fairtest'],
 };
 export const lessons = units.flatMap(u => u.ids.map(id => { const l = all[id], p = play[id] || l.play; return { ...l, unit: u.id, level: u.level || 1, play: p, maker: l.maker || makers[id], work: l.work || worked[id], builds: [...(p.games || []), ...l.builds] }; }));
 export const byId = Object.fromEntries(lessons.map(l => [l.id, l]));

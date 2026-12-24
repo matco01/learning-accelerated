@@ -24,7 +24,9 @@ What we take from Duolingo: starting without a hurdle, and always knowing what c
 
 **Now:** first the course, then its core ideas, then its typical problems. A unit is good when the learner can solve these problems at the end.
 
-- The new list in `CURRICULUM.md`: 48 units with 475 lessons instead of 25 with 164, from 34 courses instead of 14.
+- The new list in `CURRICULUM.md`: 55 units with 512 lessons instead of 25 with 164, from about 40 courses instead of 14.
+- Every subject has **volumes**, for example Software 1 to Software 6. Volume 1 goes once through everything, the later ones go deep, one part each.
+- **Software is about understanding, judging and steering, not about typing code** (user, 2026-12-24). About half of it is not code at all: people, data, running a service, security, teams, law and money.
 - Every unit gets a problem set with typical problems. They get harder by taking the help away. Every unit that exists has one since version 12.
 - Maths comes at the moment it is needed to build something. It has its own map, shared by all three subjects.
 - Before a unit is written, the lectures and problem sets of its course are read, not only the list of titles.
@@ -86,16 +88,16 @@ Everybody's score changed with this. The app stores what somebody can do and not
 `LEARNING.md` has the whole algorithm in five loops, from a single question to an invention, with about 45 studies behind it. Its three most important new parts:
 
 1. **Help that follows the learner.** Beginners get solved examples, advanced learners get hard problems without help. The same help for everybody holds back one of the two.
-2. **Using is recalling.** A solved problem also refreshes the older topics it needs. Only so can somebody keep 475 topics alive in a few minutes a day.
+2. **Using is recalling.** A solved problem also refreshes the older topics it needs. Only so can somebody keep 500 topics alive in a few minutes a day.
 3. **The app tests itself.** It measures what is left after 7, 30 and 90 days, and what an hour of learning really brings.
 
 ## Will the app get too big?
 
 No. The films are drawn by code instead of being stored as videos, and the questions make their own numbers.
 
-| | Today, 58 lessons | Everything, 475 lessons (estimate) |
+| | Today, 68 lessons | Everything, 512 lessons (estimate) |
 |---|---|---|
-| Lessons, films, questions, games | 2.0 MB | 12 to 19 MB (25 to 40 KB each) |
+| Lessons, films, questions, games | 2.7 MB | 13 to 20 MB (25 to 40 KB each) |
 | The app itself, fonts, icons | 0.7 MB | 1 to 2 MB |
 | Photos | 5 MB (27 photos, 190 KB each) | about 40 MB (one per lesson, 80 KB each) |
 | **Together** | **about 8 MB** | **about 60 MB, and 20 MB without photos** |
@@ -110,7 +112,7 @@ Three rules keep it that way:
 
 What really becomes tight, long before the space does:
 
-- **The start.** Today the app loads all lessons at once. With 475 it has to load one unit at a time. This comes before the third new unit.
+- **The start.** Today the app loads all lessons at once. Measured on 2026-12-24 with 68 lessons: the start page stands after 0.3 seconds on the PC, 0.7 with a processor slowed down 4 times and 1.1 with one slowed down 6 times, which is like a cheap phone. Ten lessons more cost about 0.1 seconds there. So it has to load one unit at a time when there are about 150 lessons, not earlier.
 - **The saved progress.** It grows to an estimated 1 to 2 MB, and the browser keeps [5](https://web.dev/articles/storage-for-the-web) to [10 MB](https://developer.mozilla.org/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) in the place we use. That is enough for now, but the second copy should move elsewhere.
 - **The work.** Every lesson needs its facts checked, a film, a game and good problems. That is the real limit, so quality decides the tempo: one unit at a time.
 
@@ -120,7 +122,7 @@ What really becomes tight, long before the space does:
 2. Circuits, the new way. **Built**, the older lessons brought to the same depth, and an open challenge for every unit.
 3. Logic, the first unit built completely from its courses.
 4. The user tries both. What the numbers say after two weeks decides what is changed.
-5. Then unit by unit.
+5. Then unit by unit. The second volume of every subject has its first unit since version 18.
 
 ## What is not planned
 

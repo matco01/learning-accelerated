@@ -4,14 +4,24 @@
 
 On 2026-12-23 the user agreed to the vision in `docs/VISION.md` and said: "commit and push and then lets do these things". The three big changes are being built, with Circuits as the first unit.
 
-**Built, version 17 (2026-12-24).** The user said: "i still feeling there is too little maybe we could have like hardware 1 which has what we have now and then hardware 2 going more deep and into more hard stuff etc and do all that". So a subject can have **levels**, each with a map of its own. Hardware 1 is everything from before, Hardware 2 starts with its first unit, **Gates in depth** (H8 in `docs/CURRICULUM.md`, built from MIT 6.004 and ETH Zurich DDCA):
+**Built, version 18 (2026-12-24).** The user said: "Now ai and software should also have more like hardware these subjects are so broad [...] there will be a lot of volumes to go through i reckon but also make sure to make software like ai era friendly we dont have to know exactly how to code but to understand it and there is also much more to software than just code". So:
+
+- **Software 2** starts with the unit **Steering code** (S1, from MIT 6.102 and Carnegie Mellon 17-313): Saying what you want (`promise`), Good tests (`proof`), Reading foreign code (`inspect`), Hunting a fault (`hunt`), Cutting into parts (`parts`). Nothing in it is typed. Five games (`app/core/steering.js`), a problem set, and the challenge "A week of code from a machine".
+- **AI 2** starts with the unit **Learning from data** (A1, from Stanford CS229): The best line (`bestline`), Yes or no (`yesno`), Honest tests (`fairtest`), Too many knobs (`wiggle`), Many weak judges (`forest`). Five games (`app/core/evidence.js`), a problem set, and the challenge "A second look", in which real lines and forests learn from invented patients and then meet a clinic they have never seen.
+- **The curriculum has volumes:** six for Hardware, six for Software, five for AI. The Software part was planned again: 20 units instead of 13, and about half of them are not about code.
+- Writing code by hand is called an extra everywhere now, and can always be left out.
+- The start of the app was measured, see `docs/VISION.md`, "Will the app get too big?". Loading one unit at a time can wait until about 150 lessons.
+- **Next, after the user has tried it:** "Fast arithmetic" (rest of H8), "Working with AI on software" (S2) or "Order without names" (rest of A1). Ask which subject they want most.
+- **Ask the user:** is a second volume too hard, too easy, or right? Is "Steering code" what they meant with AI era?
+- No workshops for the three new units yet. Everything in "A second look" is invented, patients, prices and chances, and the challenge says so.
+
+**Version 17 (2026-12-24).** The user said: "i still feeling there is too little maybe we could have like hardware 1 which has what we have now and then hardware 2 going more deep and into more hard stuff etc and do all that". So a subject can have **levels**, each with a map of its own. Hardware 1 is everything from before, Hardware 2 starts with its first unit, **Gates in depth** (H8 in `docs/CURRICULUM.md`, built from MIT 6.004 and ETH Zurich DDCA):
 
 - **Five lessons:** Clean signals (`margins`), Gates from transistors (`pairs`), How long a gate takes (`delay`), Simplifying logic (`simplify`), Repairing flipped bits (`repair`). Each starts from zero, has two worked problems and a game of its own (`app/core/realgates.js`, `app/sims/realgates.js`, `test/realgates.test.js`).
 - **A problem set** with five problems, and **two open challenges:** "From one corner to the other" (64 bits across a chip with as little energy as possible) and "Not even a flicker" (a small, fast circuit whose output never twitches).
 - The gate lab has two new parts, the complex gates AOI and OAI, and can tell whether an output may flicker (`sure` in `app/core/logic.js`).
 - Reading all five lessons as a beginner at the end found three wrong or contradictory places and four words that came too early. All repaired. Do that with every unit.
-- **Next, after the user has tried it:** the second unit of Hardware 2, "Fast arithmetic": negative numbers, fast adding, multiplying, and why 0.1 + 0.2 is not 0.3, with an adder for 16 bits as the challenge. Then H9 (state and time) and H10 (the processor). Software 2 and AI 2 work the same way: only a unit with `level: 2` and a line in `more` of the subject.
-- **Ask the user:** is Hardware 2 hard enough, or too hard? Do they want Software 2 and AI 2 before more of Hardware 2?
+- **Next in Hardware 2:** the second unit, "Fast arithmetic": negative numbers, fast adding, multiplying, and why 0.1 + 0.2 is not 0.3, with an adder for 16 bits as the challenge. Then H9 (state and time) and H10 (the processor). A new volume needs only a unit with its `level` and a line in `more` of the subject.
 - No workshop for this unit yet. Numbers in "From one corner to the other" (energy of a wire, noise, size of repeaters) are rounded, and the challenge says so.
 
 **Version 16 (2026-12-24).** The user said the points are fine, but one earns too few, and the scale should be "little like in chess like 800 should be like average knowledge/intteligence then 1200 should be like above average kinda good and so on". So the big number has a new scale, 400 points more for about twice as much knowledge (`docs/PLAN.md`, "The rating"). How knowledge is measured did not change, topics still go from 0 to 100, and nothing in a save or on a card was converted. The start page explains it once, and Rating, "How it works" has a table of what the numbers mean.
@@ -54,7 +64,7 @@ On 2026-12-23 the user agreed to the vision in `docs/VISION.md` and said: "commi
 Nothing is half done.
 
 - **Next step:** the user tries "Measuring error" or "Transformer", and one of the coding lessons. Is the tempo right now? Is anything still unexplained? Are the small steps too many or too easy? Only then the next unit.
-- **What is still thin in AI,** from A1, A2 and A4 in `docs/CURRICULUM.md`: the best line, yes or no, learning by heart, a good start, keeping numbers in shape, cutting text into pieces, many heads. Their ideas appear inside other lessons, but have none of their own.
+- **What is still thin in AI,** from A2 and A4 in `docs/CURRICULUM.md`: a good start, keeping numbers in shape, cutting text into pieces, many heads. Their ideas appear inside other lessons, but have none of their own.
 - "Measuring error", "Backpropagation", "Order" and "Transformer" are not part of an open challenge yet, so they can bring at most 78 points. "Training a language model" belongs to "Names that do not exist". Good next challenge: a transformer with a fixed number of weights.
 - The letter model in the game learns letter patterns and short words, not sentences. The lesson says so. Its levels depend on the texts of the app: if many lessons change, `test/minds.test.js` says when a level no longer works.
 - **Only read by us:** the first steps were written and checked by the one who wrote the lessons. Whether somebody who knows nothing can really follow, only such a person can say. Best: a friend of the user tries one lesson, and the user watches where they stop.
@@ -82,11 +92,11 @@ Nothing is half done.
 
 ## Done
 
-- 58 lessons in 10 units: hardware 31 (26 in Hardware 1, 5 in Hardware 2), software 13, AI 14. Each starts from zero, with 286 small first steps in all
-- Levels: a subject can have several maps, for example Hardware 1 and Hardware 2. Nothing is locked, and the app opens the level where the learner is
-- 15 university courses with 307 lectures, and 8 studies about learning, each with its source
+- 68 lessons in 12 units: hardware 31 (26 and 5 in the second volume), software 18 (13 and 5), AI 19 (14 and 5). Each starts from zero, with 343 small first steps in all
+- Levels: a subject can have several maps, for example Hardware 1 and Hardware 2. All three subjects have two. Nothing is locked, and the app opens the level where the learner is
+- 18 university courses with 355 lectures, and 8 studies about learning, each with its source
 - 2 workshops: a light in a colour of your own, and a garden lamp that switches on at dusk. Several steps, nothing to choose from, three hints per step, saved in between, with a data sheet at the end
-- 16 open challenges, at least one in every unit, and a problem set for each of the 10 units, 66 problems in all, with other numbers for everybody and every round
+- 18 open challenges, at least one in every unit, and a problem set for each of the 12 units, 76 problems in all, with other numbers for everybody and every round
 - Two worked problems or more in every lesson
 - Circuit board: 38 levels with a real simulator, drawn with real parts or as a diagram, a scope, burnt LEDs and short circuits
 - Problems with a keypad and five levels of help, from a solved example to a new situation without hints
@@ -95,7 +105,7 @@ Nothing is half done.
 - Every page, game and film laid out for a narrow screen and fingers, also with the phone on its side
 - Settings: colours, sound, narrator, vibration, installing, and putting the progress of two devices together
 - Seven stages: guess, discover, play, dig, teach, invent, prove. No typing needed except for one sentence per idea. Whoever knows a topic can prove it without the lesson
-- 61 games and 14 code missions with up to three stars, all reachable under Build, Games
+- 71 games, and 14 code missions as an extra, with up to three stars, all reachable under Build, Games
 - One-page sheet for every lesson: at the end of the lesson, on the map, in the Library, on top of a question, and printable on one A4 page
 - Explanation cards in Discover: picture, three short lines, a comparison, then the question
 - One rating on a scale like in chess, made from all topics, 0 to 100 each, from six kinds of thinking. It counts everything the app can check, only what is proven, and only what will be left in a month. 22 of the 100 points can only be won by designing something. With a check of itself, titles, history, a table of every topic by every kind of thinking, strengths and weaknesses, and how somebody learns
@@ -104,20 +114,20 @@ Nothing is half done.
 - No points for right answers after leaving the window, no copying of questions, no pasting of code
 - Comparing with others who have the app: a card as a short text, a list ranked by the number, and two people side by side
 - Simulated learners that show whether the rating tells the truth
-- Pool of about 4,000 kinds of questions, chosen to fit the learner, and other questions when a stage is repeated
+- Pool of about 5,200 kinds of questions, chosen to fit the learner, and other questions when a stage is repeated
 - Practice: a round the coach puts together, one topic, one kind of thinking, open mistakes, the Climb, and a checkpoint for every unit
-- 58 principles, and Build, Ideas, which combines them with 24 real problems and 16 twists
+- 68 principles, and Build, Ideas, which combines them with 24 real problems and 16 twists
 - Library with sheets, a search over words and formulas, and the full text, photos, sources and videos
 - Design for light and dark
 - Old saves are converted when they are opened, and a test proves that nothing is lost
 
 ## Next, most useful first
 
-1. The verdict of the user on Hardware 2, and on the challenges since version 13.
+1. The verdict of the user on the second volumes, and on the challenges since version 13.
 2. Challenges for the seven topics in Circuits that have none, and workshops for the units other than Matter and Circuits.
 3. The rest of the engine: "How sure are you?" everywhere, and using is recalling. `docs/LEARNING.md`, part 4, has the full list. Run `tools/learners.mjs` before and after.
-4. Loading one unit at a time instead of all lessons at the start, and folded units on the map. Before the third new unit.
-5. The second unit of Hardware 2, "Fast arithmetic", see "Handoff".
+4. Folded units on the map, as soon as a volume has more than about five. Loading one unit at a time at about 150 lessons.
+5. The next unit of a second volume, see "Handoff".
 6. Check the bank files and the older lesson texts against sources, always for the unit that is built next.
 7. Better films. The user finds them the weakest part.
 8. The list of everybody that fills itself, as soon as others use the app.
@@ -131,6 +141,7 @@ Nothing is half done.
 - In a problem only the first answer counts, but there is a second try with a word about the mistake. So trying again teaches something and cannot be used to collect points.
 - The app is for people who want to understand deeply and create, not for following steps. Inventing gets as much room as understanding (user, 2026-12-23).
 - The curriculum starts from the problems of university courses, not from a list of our own (user, 2026-12-23).
+- Software teaches to understand, judge and steer code, and everything around it. Nobody has to be able to type it (user, 2026-12-24).
 - Films stay code and are never stored as video. So the whole curriculum stays at about 60 MB.
 - One file per lesson since version 5. With hundreds of lessons, facts, film and tasks of one lesson belong together, and a session can write one without touching the others.
 - The circuit board calculates with a real simulator instead of prepared answers. So every circuit a learner thinks of behaves as it would on a table, and one game serves many lessons.

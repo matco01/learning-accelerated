@@ -23,11 +23,13 @@ import calm from './calm.js';
 import sweep from './sweep.js';
 import store from './store.js';
 import shop from './shop.js';
+import ship from './ship.js';
 import tiny from './tiny.js';
+import clinic from './clinic.js';
 import itself from './itself.js';
 import names from './names.js';
 import helper from './helper.js';
-export const challenges = [sun, dusk, radio, voice, digit, votes, chip, link, calm, sweep, store, shop, tiny, itself, names, helper];
+export const challenges = [sun, dusk, radio, voice, digit, votes, chip, link, calm, sweep, store, shop, ship, tiny, itself, names, helper, clinic];
 export const challengeById = Object.fromEntries(challenges.map(c => [c.id, c]));
 // The open challenges that need a topic, and those of a unit.
 export const challengesFor = id => challenges.filter(c => c.uses.includes(id)), challengesOf = unit => challenges.filter(c => c.unit === unit);
