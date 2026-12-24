@@ -31,7 +31,7 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `server.js` | Serves `app/`, reads and writes `data/progress.json` |
 | `tools/build.mjs`, `tools/sw.js` | The phone version: adds a version to `index.html`, and a service worker that keeps every file on the phone and checks its fingerprint |
 | `.github/workflows/pages.yml` | Tests, builds and publishes the phone version on GitHub Pages after every push to `main` |
-| `app/app.webmanifest`, `app/icons/`, `app/fonts/` | Name, icons and shortcuts of the installed app, and the two fonts for devices without the ones from Windows |
+| `app/app.webmanifest`, `app/icons/`, `app/fonts/` | Name, icons and shortcuts of the installed app, and the fonts: Instrument Sans for everything, Barlow for films, Kalam for handwriting |
 | `app/content/lessons/` | **New lessons: one file each**, with text, film, tasks, facts, problems, worked examples, icon and sources. `index.js` lists them |
 | `app/content/workshops/` | What is built at the end of a unit, step by step. The top of `index.js` explains each kind of step |
 | `app/content/problems/` | The problem set of a unit: problems that need several lessons at once, one file per unit |
@@ -61,16 +61,16 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `app/sims/` | Games. Each is `name(root, ctx)`, calls `ctx.done(best, tip)` when solved (`best` is false when a better solution exists), and may return a cleanup function. `kit.js` has levels and shared parts, `index.js` registers them |
 | `app/lesson.js` | The seven stages and the end of a lesson |
 | `app/sheet.js` | The one-page sheet, on its own page, at the end of a lesson and on top of a question |
-| `app/rank.js`, `app/chart.js` | Shows the rating: number, points of an answer, dial of a topic (full colour: left in a month, pale: there today), three lights, six bars, the strip on the start page. And its line over time |
+| `app/rank.js`, `app/chart.js` | Shows the rating: number, points of an answer, dial of a topic (full colour: left in a month, pale: there today), three lights, six bars, the tile in the sidebar. And its line over time |
 | `app/deck.js`, `app/cards.js` | One card at a time with the bar at the bottom, and the kinds of cards. `ask` shows a rated question from the pool |
 | `app/mission.js`, `app/code.js` | Prediction, game and stars; the code editor |
 | `app/film.js`, `app/draw.js` | Film player, drawing tools (`pen`), shared drawings |
-| `app/pages/` | Start page (`home.js`), the map of a subject (`map.js`), a workshop (`workshop.js`), an open challenge (`challenge.js`), practice with the climb, the problem sets and checkpoints, arcade, forge, library (`notes.js`), the rating (`progress.js`), comparing (`compare.js`), university courses (`schools.js`), settings |
-| `app/subjects.js` | What the start page, the maps and the rating share: `moves`, the list of what is worth doing now, subject cards and tabs, the panel of a lesson |
-| `app/main.js`, `app/store.js` | Addresses and navigation; progress in memory and saving |
+| `app/pages/` | Home (`home.js`), Learn, which is the map of a subject (`map.js`), Practice with the climb, the problem sets and checkpoints, Build with its tabs Projects (`build.js`), Games (`arcade.js`) and Ideas (`forge.js`), Rating (`progress.js`) with its tab Compare (`compare.js`), Library (`notes.js`) with university courses (`schools.js`), settings, a workshop (`workshop.js`), an open challenge (`challenge.js`). `docs/PLAN.md`, "The parts of the app", says what belongs where |
+| `app/subjects.js` | What the pages share: `moves`, the list of what is worth doing now, `pageHead`, the name of a page with its tabs, subject cards and tabs, the panel of a lesson |
+| `app/main.js`, `app/store.js` | Addresses and the menu (`NAV`, and `PLACE` for pages that belong to one of its places); progress in memory and saving |
 | `app/storage.js` | Where progress is kept: through `server.js` on the PC, in the browser's storage in the published app. `HOSTED` says which one it is |
 | `app/install.js`, `app/theme.js` | Installing and updating the phone app; light and dark |
-| `app/style.css` | Colours at the top, light and dark. `.dark` makes a part dark in both |
+| `app/style.css` | Colours at the top, light and dark. `.dark` makes a part dark in both. `--accent` is for text, icons and lines, `--fill` with `--onfill` on it for solid areas and main buttons, `--pt` only for points |
 | `test/edge.mjs` | Drives hidden Edge. `test/browser.mjs` has the actual checks |
 
 ## Rules for lessons
@@ -100,10 +100,19 @@ There are no packages to install. Keep it that way unless there is a strong reas
 ## Adding a subject
 
 1. In `app/content/index.js`: an entry in `tracks`, its units, and `needs` for every lesson.
-2. In `app/style.css`: a colour like `--hw` in each of the three lines at the top (light, dark, dark because the device says so), and a line with the id of the subject that sets `--accent` and `--deep`, next to the existing three.
+2. In `app/style.css`: a colour like `--hw` in each of the three lines at the top (light, dark, dark because the device says so), and a line with the id of the subject that sets `--accent`, `--fill`, `--onfill` and `--deep`, next to the existing three. `--accent` has to be readable as text, `--fill` is the bright one with dark text on it.
 3. The lessons, one file each in `app/content/lessons/`, added to its `index.js`. A workshop for each unit in `app/content/workshops/`.
 
 The map, start page, tabs, rating, practice and library follow by themselves. The tests name everything that is missing.
+
+## Rules for the look
+
+`docs/PLAN.md`, "How it looks", has the reasons.
+
+- A colour means something: subject colours for subjects, yellow (`--pt`) only for points, `--good` and `--bad` only for right and wrong.
+- One dark stage and one main button (`btn primary main`) per page at most. Everything else is quiet: `var(--panel)` with `var(--shadow)`, which is a thin line.
+- A new page belongs to one of the five places. Do not add a sixth to the menu: a phone has no room for it.
+- Big numbers use the normal digits. `tabular-nums` is only for tables, because these digits are narrow in our font.
 
 ## Rules for phones
 

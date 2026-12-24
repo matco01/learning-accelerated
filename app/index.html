@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Learn Accelerated</title>
 <meta name="description" content="From a single atom to an AI model on your own machine. Learn how things really work by predicting, playing and explaining.">
-<meta name="theme-color" content="#edf1f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e161b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1116" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="manifest" href="app.webmanifest">
-<link rel="preload" href="fonts/barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="side"><a class="brand" href="#/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 27v-6l5-5v-4M16 27V5M25 27v-9l-4-4V9"/><circle cx="12" cy="9" r="3"/><circle cx="21" cy="6" r="3"/></svg><span>Learn<br>Accelerated</span></a><nav id="nav" aria-label="Main"></nav><div id="siderank"></div><button id="theme" class="themebtn" type="button"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c-4.500 2-9.500-3-9-9"/></svg><span>Light or dark</span></button></header>
-<div class="topbar"><a class="brand" href="#/" aria-label="Start page"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 27v-6l5-5v-4M16 27V5M25 27v-9l-4-4V9"/><circle cx="12" cy="9" r="3"/><circle cx="21" cy="6" r="3"/></svg><span>Learn Accelerated</span></a><div id="rank"></div><a id="gear" class="iconbtn" href="#/settings" aria-label="Settings"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5M9 14.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5"/></svg></a></div>
+<header class="side"><a class="brand" href="#/"><img src="icon.svg" alt="" width="38" height="38"><span>Learn<br>Accelerated</span></a><nav id="nav" aria-label="Main"></nav><div id="siderank"></div></header>
+<div class="topbar"><a class="brand" href="#/" aria-label="Start page"><img src="icon.svg" alt="" width="38" height="38"></a><b id="where" aria-hidden="true"></b><div id="rank"></div><a class="iconbtn" href="#/notes" aria-label="Library"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 6c-2-1.500-5-2-8.500-2v14.500c3.500 0 6.500.500 8.500 2 2-1.500 5-2 8.500-2V4C17 4 14 4.500 12 6v14.500"/></svg></a><a id="gear" class="iconbtn" href="#/settings" aria-label="Settings"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5M9 14.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5"/></svg></a></div>
 <div id="status" role="alert"></div>
 <main id="main" tabindex="-1"><p class="loading">Loading your progress.</p></main>
 <script type="module" src="main.js"></script>

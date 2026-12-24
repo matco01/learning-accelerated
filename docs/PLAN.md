@@ -74,7 +74,7 @@ Recognising a right answer is not the same as being able to do something. So a u
 - The learner decides something at the start, and every number after that follows from it.
 - There is nothing to choose from. Numbers are typed, circuits built, crystals grown until they fit.
 - Three hints per step, from a nudge to the way itself. After that the app can do the step, but then it does not count as done alone.
-- A picture and a data sheet grow with every step. At the end stands an idea of the learner's own, which goes to the Forge.
+- A picture and a data sheet grow with every step. At the end stands an idea of the learner's own, which goes to Build, Ideas.
 - Everything is saved at every step.
 
 ## The open challenge
@@ -106,7 +106,7 @@ One number says how much somebody will still know in a month. The whole app is b
 
 What the app makes of it:
 
-- **The coach** always has a list of what to do next, with the points and the minutes of each: recall what fades, the next lesson, open mistakes, weak topics, and gaps that later lessons build on. It leads the start page, the rating page and the end of every round.
+- **The coach** always has a list of what to do next, with the points and the minutes of each: recall what fades, the next lesson, open mistakes, weak topics, and gaps that later lessons build on. It leads Home, the rating page and the end of every round.
 - **The next question fits.** It is chosen a little below the learner's level, so that about 7 of 10 are right, whoever is learning. Mistakes come back on another day until they are right.
 - **Strengths and weaknesses.** A kind of thinking counts as weak when it is clearly below the learner's own level, not because it is harder for everybody.
 - **How somebody learns** is shown apart from what they know: how fast they catch on, how deep they go, what stays, and whether they know what they know.
@@ -148,20 +148,27 @@ Where the ideas for the calculation come from:
 
 ## The parts of the app
 
-| Part | What it is for |
+Five places, on the left on a PC and at the bottom on a phone. Everything has exactly one place, named after what one does there. The Library and the settings are apart, because they are for looking something up.
+
+| Place | What is there |
 |---|---|
-| Start | The best thing to do now with a moving picture of it, the rating and one's place among the others, what comes after that with points and minutes, and a card for every subject |
-| Maps | One for each subject: a tree like a circuit board, with a checkpoint after every unit. A tap on a lesson shows its stages and what it builds on. Current flows where something is learned |
-| Practice | A round the coach puts together from a pool of about 2,700 kinds of questions, many with new numbers every time: what fades, what went wrong, what is missing most. Also one topic, one kind of thinking, all open mistakes, and the Climb: harder with every right answer, over after three mistakes |
-| Problem sets | Problems that need several lessons at once, with as much help as the learner needs. On the map after the lessons |
-| Workshops | One bigger thing per unit, built step by step. On the map between the lessons and the checkpoint |
-| Open challenges | A goal and limits, an own design, and a test. On the map after the workshop |
-| Checkpoints | Ten mixed questions per unit, eight to pass. Also the way to skip a unit |
-| Arcade | All games and code missions, up to three stars each: solving it, predicting right, the best solution |
-| Forge | Three cards (a principle the user knows, a real problem, a twist), one sentence, and a first test aimed at the biggest worry |
+| **Home** | The best thing to do now on a dark stage: the topics that fade with a bar for each, what will be built, or a scene from the next lesson. Below: what comes after that with points and minutes, the people around you in the ranking, and a card for every subject |
+| **Learn** | The map of a subject, opened where you were last: a tree like a circuit board. A tap on a lesson shows its stages and what it builds on. Current flows where something is learned. After the lessons of a unit come the **problem set**, the **workshop**, the **open challenge** and the **checkpoint** (ten mixed questions, eight to pass, also the way to skip a unit) |
+| **Practice** | A round the coach puts together from a pool of about 2,700 kinds of questions, many with new numbers every time: what fades, what went wrong, what is missing most. Also one topic, one kind of thinking, all open mistakes, problem sets, and the Climb: harder with every right answer, over after three mistakes |
+| **Build** | Three tabs. **Projects:** the open challenges (a goal and limits, an own design, a test) and the workshops (one bigger thing per unit, step by step), each with its picture, points and time. **Games:** all games and code missions, up to three stars each: solving it, predicting right, the best solution. **Ideas:** three cards (a principle the user knows, a real problem, a twist), one sentence, and a first test aimed at the biggest worry |
+| **Rating** | Five tabs. **Overview:** the number, its history, what brings it up most, and the six kinds of thinking. **Topics:** every topic by every kind of thinking, one tap away from training exactly that. **Memory:** when each topic comes back, how somebody learns, and the principles collected. **Compare:** the own card, the list of all people one has a card of, and two people side by side. **How it works:** the rules, whether the number is true, and the studies |
 | Library | One sheet for every lesson, a search over all words and formulas, and behind it the full text, photos, sources and videos. At the end 14 university courses, and which lessons prepare for each lecture |
-| Rating | Four pages. Overview: the number, its history, what brings it up most, and the six kinds of thinking. Topics: every topic by every kind of thinking, one tap away from training exactly that. Memory: when each topic comes back, how somebody learns, and the principles collected. How it works: the rules, whether the number is true, and the studies |
-| Compare | One page: the own card, the list of all people one has a card of, for everything or for one subject, and two people side by side, topic by topic |
+
+## How it looks
+
+The user asked on 2026-12-24 for a professional look in which everything has a place that makes sense. The rules since then:
+
+- **A colour always means something.** Orange, green and violet are the subjects. Yellow is points, and nothing else. Black on light and yellow on dark is the main thing to do. Red and green in an answer are wrong and right.
+- **One loud thing per page.** At most one dark stage with one solid button. Everything else is a calm surface with a thin line, without shadows.
+- **Numbers of points** are yellow pills, or yellow on dark. The learner's own number is always at the same place: bottom left on a PC, top right on a phone and in every lesson.
+- **One typeface**, Instrument Sans, which the app brings along, so it looks the same everywhere. Films keep the narrow Barlow, because their drawings are made for it.
+- **In a lesson** the seven stages are one line in seven pieces, and the current piece fills with every card. Nothing else distracts.
+- Between a phone and a full window (761 to 1060 pixels) the menu is a strip of icons.
 
 ## The path
 

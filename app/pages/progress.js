@@ -1,4 +1,4 @@
-// The rating: one number, where it comes from, and what brings it up. Four short pages.
+// The rating: one number, where it comes from, and what brings it up. Four short pages, and comparing as the fifth.
 import { h, fill } from '../ui.js';
 import { icon } from '../icons.js';
 import { state, today } from '../store.js';
@@ -9,7 +9,7 @@ import { SKILLS, KINDS, TITLES, titleOf, bySkill, proven, asked, lasts, since, s
 import { dueDay, learning, profile } from '../core/coach.js';
 import { lineChart } from '../chart.js';
 import { rating, num, signed, bar, dial, lights, nextLine, topicOf, off } from '../rank.js';
-import { moves, moveRow, isDone, known, partTabs, buildHref, trainBuild } from '../subjects.js';
+import { moves, moveRow, isDone, known, pageHead, buildHref, trainBuild } from '../subjects.js';
 import { challengesFor } from '../content/challenges/index.js';
 const dateOf = d => new Date(d * 864e5).toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
@@ -96,8 +96,7 @@ function overview() {
   return [hero(),
     best.length ? h('section', {}, h('h2', {}, 'What brings you forward most'), h('ol', { class: 'moves' }, best.map((m, i) => moveRow(m, i ? '' : 'first')))) : null, kinds()];
 }
-const TABS = [['#/progress', 'Overview'], ['#/progress/topics', 'Topics'], ['#/progress/memory', 'Memory'], ['#/progress/how', 'How it works']];
 export function progress(tab) {
-  if (!state.rating.n) return h('div', { class: 'page ratepage' }, h('h1', {}, 'Rating'), h('div', { class: 'banner' }, h('div', {}, h('h2', {}, 'Your rating starts at 0'), h('p', {}, 'It counts what you can show: every question, game and calculation in a lesson moves it. Each topic is worth 100 points.')), h('a', { class: 'btn primary main', href: '#/' }, 'Choose a lesson')), how());
-  const part = { topics, memory, how }[tab]; return h('div', { class: 'page ratepage' }, h('div', { class: 'pagehead' }, h('h1', {}, 'Rating'), h('a', { class: 'btn small', href: '#/compare' }, icon('people'), 'Compare')), partTabs(TABS, part ? '#/progress/' + tab : '#/progress', 'Parts of the rating'), (part || overview)());
+  if (!state.rating.n) return h('div', { class: 'page ratepage' }, h('h1', {}, 'Rating'), h('div', { class: 'banner' }, h('div', {}, h('h2', {}, 'Your rating starts at 0'), h('p', {}, 'It counts what you can show: every question, game and calculation in a lesson moves it. Each topic is worth 100 points.')), h('a', { class: 'btn primary main', href: '#/learn' }, 'Choose a lesson')), how());
+  const part = { topics, memory, how }[tab]; return h('div', { class: 'page ratepage' }, pageHead('Rating', part ? '#/progress/' + tab : '#/progress'), (part || overview)());
 }

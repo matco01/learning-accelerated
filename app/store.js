@@ -7,7 +7,7 @@ import { lessons } from './content/index.js';
 import { poolOf } from './content/bank.js';
 import { storage, HOSTED } from './storage.js';
 export let state = blank();
-let rev = 0, timer = null, saving = false, dirty = false, blocked = false;
+let rev = 0, timer = null, saving = null, dirty = false, blocked = false;
 const listeners = new Set();
 export const onStatus = f => listeners.add(f);
 const status = (kind, text) => listeners.forEach(f => f(kind, text));
@@ -17,14 +17,20 @@ export async function load() {
   if (d.state) { if (!isState(d.state)) throw new Error('Your saved progress has an unknown format.'); state = upgrade(d.state, lessons, poolOf); if (d.state.version !== state.version) save(); }
 }
 export function save() { if (blocked) return; dirty = true; clearTimeout(timer); timer = setTimeout(push, 400); }
+// Saves now, one save after the other. The one that is on its way may still hold older progress, so whoever waits here waits for both. Says whether everything is stored.
 export async function push() {
-  if (saving || !dirty || blocked) return; saving = true; dirty = false;
+  while (saving) await saving;
+  if (dirty && !blocked) await (saving = write());
+  return !dirty;
+}
+async function write() {
+  dirty = false;
   try {
     const next = await storage.write(rev, state);
     if (next === null) { blocked = true; dirty = true; status('error', 'The app is open in another window that saved newer progress. Reload this window to continue.'); }
     else { rev = next; status('ok', ''); }
   } catch { dirty = true; status('error', 'Your progress is not being saved. Keep this window open and check that the app is running and the device has free space.'); clearTimeout(timer); timer = setTimeout(push, 4000); }
-  finally { saving = false; if (dirty && !blocked) { clearTimeout(timer); timer = setTimeout(push, 400); } }
+  finally { saving = null; if (dirty && !blocked) { clearTimeout(timer); timer = setTimeout(push, 400); } }
 }
 window.addEventListener('beforeunload', e => { if (dirty || saving) { push(); if (!HOSTED) e.preventDefault(); } });
 // A phone may close an app in the background without a word, so everything is saved when it goes there.

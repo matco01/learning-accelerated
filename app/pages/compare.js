@@ -8,7 +8,7 @@ import { tracks, lessons, lessonsOf, byId } from '../content/index.js';
 import { titleOf } from '../core/rating.js';
 import { cardOf, writeCard, readCard, addFriend, aged, ranked, apart, cleanName } from '../core/compare.js';
 import { num, signed, bar } from '../rank.js';
-import { isDone, stageHref } from '../subjects.js';
+import { isDone, stageHref, pageHead } from '../subjects.js';
 const ids = lessons.map(l => l.id), subjects = tracks.map(t => t.id), myName = () => cleanName(state.me.name), mine = () => cardOf(state, today(), { id: me().id, name: myName() || 'You' }, lessons);
 const age = c => { const n = today() - c.day; return n <= 0 ? 'card from today' : n === 1 ? 'card from yesterday' : `card from ${n} days ago`; };
 
@@ -47,13 +47,15 @@ function versus(other) {
     h('div', { class: 'pairs' }, theirs.length ? h('div', {}, h('h3', {}, `${name} knows more about`), h('ul', { class: 'gaplist' }, theirs.map(topic))) : null, own.length ? h('div', {}, h('h3', {}, 'You know more about'), h('ul', { class: 'gaplist' }, own.map(topic))) : null),
     btn(`Remove ${name}`, () => { state.friends = state.friends.filter(f => f !== other); save(); location.hash = '#/compare'; }, 'quiet small'));
 }
+// Everybody by one number, the learner included.
+export const everyone = (by = '') => ranked([mine(), ...state.friends], today(), by);
 // The list, for everything or for one subject.
 function everybody(chosen) {
-  const box = h('div'), all = [mine(), ...state.friends], row = x => { const own = x.id === me().id, body = [h('i', {}, x.place), h('span', {}, h('b', {}, own ? 'You' : x.name), `${titleOf(x.r).name}${own ? '' : x.old ? ', from an older version: ask for a new card' : `, ${age(x)}`}`), h('strong', {}, num(x.n))]; return h('li', { class: own ? 'me' : x === chosen || x.id === chosen?.id ? 'chosen' : null }, own ? h('div', {}, body) : h('a', { href: '#/compare/' + x.id }, body)); };
-  const draw = by => fill(box, all.length > 1 ? choices([['', 'All'], ...tracks.map(t => [t.id, t.name])], by, draw, 'Subject') : null, h('ol', { class: 'ranking' }, ranked(all, today(), by).map(row))); draw('');
-  return h('section', {}, h('h2', {}, 'Who knows how much'), box, h('p', { class: 'soft' }, all.length > 1 ? 'Everybody\'s number fades without practice. A new card shows what they learned since the last one.' : 'Only you so far. Send your card to somebody who has the app, and add theirs below.'));
+  const box = h('div'), several = state.friends.length > 0, row = x => { const own = x.id === me().id, body = [h('i', {}, x.place), h('span', {}, h('b', {}, own ? 'You' : x.name), `${titleOf(x.r).name}${own ? '' : x.old ? ', from an older version: ask for a new card' : `, ${age(x)}`}`), h('strong', {}, num(x.n))]; return h('li', { class: own ? 'me' : x === chosen || x.id === chosen?.id ? 'chosen' : null }, own ? h('div', {}, body) : h('a', { href: '#/compare/' + x.id }, body)); };
+  const draw = by => fill(box, several ? choices([['', 'All'], ...tracks.map(t => [t.id, t.name])], by, draw, 'Subject') : null, h('ol', { class: 'ranking' }, everyone(by).map(row))); draw('');
+  return h('section', {}, h('h2', {}, 'Who knows how much'), box, h('p', { class: 'soft' }, several ? 'Everybody\'s number fades without practice. A new card shows what they learned since the last one.' : 'Only you so far. Send your card to somebody who has the app, and add theirs below.'));
 }
 export function compare(id) {
   const chosen = state.friends.find(f => f.id === id); if (chosen) setTimeout(() => document.querySelector('.versus')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
-  return h('div', { class: 'page comparepage' }, h('div', { class: 'maptitle' }, h('a', { class: 'iconbtn', href: '#/progress', 'aria-label': 'Back to your rating' }, icon('left')), h('h1', {}, 'Compare')), h('div', { class: 'cardrow' }, myCard(), h('div', {}, everybody(chosen), add())), chosen ? versus(chosen) : null);
+  return h('div', { class: 'page comparepage' }, pageHead('Rating', '#/compare'), h('div', { class: 'cardrow' }, myCard(), h('div', {}, everybody(chosen), add())), chosen ? versus(chosen) : null);
 }

@@ -3,15 +3,11 @@ import { h, s, calm } from './ui.js';
 import { state, today } from './store.js';
 import { SKILLS, KINDS, titleOf, total, pointsOf, todayOf, knownOf, partsOf, levelOf, since, margin, started } from './core/rating.js';
 import { roots, ROOTS, isDue } from './core/coach.js';
-import { aged } from './core/compare.js';
-import { icon } from './icons.js';
 import { challengesFor } from './content/challenges/index.js';
 let live = null;
 export const rating = ids => total(state.rating, today(), ids && ids.filter(id => state.rating.topics[id])), topicOf = id => state.rating.topics[id], pointsIn = id => pointsOf(topicOf(id), today()), nowIn = id => todayOf(topicOf(id), today()), knownIn = id => knownOf(topicOf(id), today());
 // How far the rating may be off, up or down.
 export const off = ids => margin(state.rating, today(), ids && ids.filter(id => state.rating.topics[id]));
-// Where the learner stands among the people whose cards are here: the place, how many there are, and who is right ahead.
-export function among() { const now = rating(), ahead = state.friends.map(f => aged(f, today())).filter(f => f.r > now).sort((a, b) => a.r - b.r); return { place: ahead.length + 1, of: state.friends.length + 1, next: ahead[0], gap: ahead.length ? ahead[0].r - now : 0 }; }
 export const num = n => Math.round(n).toLocaleString('en');
 export function chip() { const now = rating(), n = h('b', {}, num(now)), el = h('a', { class: 'rankchip', href: '#/progress', 'aria-label': 'Your rating' }, n, h('span', {}, titleOf(now).name)); live = { el, n, title: el.lastChild, at: now }; return el; }
 // Counts from one number to another, so that the change can be seen.
@@ -46,18 +42,6 @@ export function kindList(id, low = null) {
 }
 export const level = id => levelOf(pointsIn(id));
 
-// The number, the title and the way to the next one.
-const weekly = (w, cls = 'weekly') => h('span', { class: `${cls} ${w.change > 0 ? 'up' : 'down'}` }, h('b', {}, signed(w.change)), 'in 7 days');
-export function rankCard({ link = true } = {}) {
-  const now = rating(), t = titleOf(now), week = since(state.rating, today()), body = [h('div', { class: 'ranktop' }, h('b', { class: 'ranknum' }, num(now)), h('div', {}, h('strong', {}, t.name), h('span', {}, state.rating.n ? nextLine(t) : 'Your rating starts at 0 and counts what you can show.')), state.rating.n && week.change ? weekly(week) : null), bar(t.part)];
-  return link ? h('a', { class: 'rankcard', href: '#/progress' }, body) : h('div', { class: 'rankcard' }, body);
-}
 // Small, for the side of a wide screen.
-export function sideRank() { const now = rating(), t = titleOf(now); return state.rating.n ? h('a', { class: 'siderate', href: '#/progress' }, h('b', {}, num(now)), h('span', {}, t.name), bar(t.part)) : null; }
-// The same as one line across the start page, with the place among others next to it.
-export function rankStrip() {
-  const now = rating(), t = titleOf(now), week = since(state.rating, today()), all = among();
-  return h('div', { class: 'rankstrip' }, h('a', { class: 'stripmain', href: '#/progress' }, h('b', { class: 'ranknum' }, num(now)), h('span', { class: 'striptitle' }, h('strong', {}, t.name), h('span', {}, nextLine(t)), bar(t.part)), week.change ? weekly(week, 'stripweek') : null),
-    h('a', { class: 'strippeople', href: '#/compare' }, icon('people'), all.of > 1 ? h('span', {}, h('b', {}, `Place ${all.place} of ${all.of}`), all.next ? `${num(all.gap)} ${all.gap === 1 ? 'point' : 'points'} behind ${all.next.name}` : 'Nobody is ahead of you') : h('span', {}, h('b', {}, 'Compare'), 'with others who have the app')));
-}
+export function sideRank() { const now = rating(), t = titleOf(now), week = since(state.rating, today()); return state.rating.n ? h('a', { class: 'siderate dark', href: '#/progress' }, h('b', {}, num(now)), week.change ? h('em', {}, `${signed(week.change)} in 7 days`) : null, h('strong', {}, t.name), bar(t.part), h('span', {}, nextLine(t))) : null; }
 export const nextLine = t => t.next ? `${num(t.next.at - t.r)} ${t.next.at - t.r === 1 ? 'point' : 'points'} to ${t.next.name}` : 'The highest title there is.';

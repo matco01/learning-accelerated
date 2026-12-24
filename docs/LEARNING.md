@@ -121,7 +121,7 @@ Researchers asked 52 successful scientists and engineers how they solved a real 
 
 In the first challenges of a subject the app asks these questions one after the other. Later it only asks at the end which ones were skipped. In the last ones it asks nothing.
 
-After the challenge comes the Forge: the same principle in a field that has nothing to do with it. Ideas from distant fields are less finished and clearly more new.
+After the challenge comes an idea of one's own (Build, Ideas): the same principle in a field that has nothing to do with it. Ideas from distant fields are less finished and clearly more new.
 
 ### One session
 

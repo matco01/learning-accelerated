@@ -4,10 +4,11 @@ import { icon } from '../icons.js';
 import { sfx, sparks } from '../fx.js';
 import { state, save, uid, addQuestion, log } from '../store.js';
 import { lessons, byId } from '../content/index.js';
+import { pageHead } from '../subjects.js';
 import { PROBLEMS, TWISTS, RISKS } from '../content/forge.js';
 const STATUS = [['new', 'New'], ['testing', 'Testing'], ['worked', 'Worked'], ['failed', 'Did not work']];
 export function forge() {
-  const mine = lessons.filter(l => state.lessons[l.id]?.done?.discover), pool = mine.length >= 3 ? mine : lessons.slice(0, 3), page = h('div', { class: 'page wide forge' }), hand = { l: null, p: null, t: null }, held = {};
+  const mine = lessons.filter(l => state.lessons[l.id]?.done?.discover), pool = mine.length >= 3 ? mine : lessons.slice(0, 3), page = h('div', { class: 'page forge' }), hand = { l: null, p: null, t: null }, held = {};
   const other = (list, now) => { const o = list.filter(x => x !== now); return o[Math.floor(Math.random() * o.length)]; };
   const own = (state.settings.problems ||= []), deal = () => { if (!held.l) hand.l = other(pool, hand.l); if (!held.p) hand.p = other([...PROBLEMS, ...own, ...own], hand.p); if (!held.t) hand.t = other(TWISTS, hand.t); }; deal();
   let idea = '', risk = null, test = null, sure = null, q = '', adding = false;
@@ -25,5 +26,5 @@ export function forge() {
     fill(shelf, h('h2', {}, 'Your ideas'), state.ideas.length ? h('div', { class: 'ideas' }, state.ideas.map(x => h('article', { class: `idea ${byId[x.from]?.track || ''} is-${x.status}` }, h('h3', {}, x.idea), h('p', { class: 'soft' }, x.breaks), h('p', {}, h('b', {}, 'First test: '), x.test), x.works ? h('p', {}, h('b', {}, 'Why it might work: '), x.works) : null, x.fails ? h('p', {}, h('b', {}, 'The worry: '), x.fails) : null, choices(STATUS, x.status, v => { x.status = v; save(); board(); }, 'Status'), x.status !== 'new' ? area('What happened in the test?', x.result, v => { x.result = v; save(); }, { rows: 2 }) : null, del(state.ideas, x)))) : h('p', { class: 'soft' }, 'Ideas you save here and in the Invent stage of each lesson are collected on this shelf. An idea only counts once you have tested it.'));
     fill(quest, h('h2', {}, 'Open questions'), h('form', { class: 'addown', onsubmit: e => { e.preventDefault(); if (addQuestion(q, null)) { q = ''; board(); } } }, h('input', { type: 'text', value: q, 'aria-label': 'A new question', placeholder: 'Why is it made like that?', oninput: e => { q = e.target.value; } }), h('button', { class: 'btn', type: 'submit' }, 'Add question')), h('div', { class: 'ideas' }, state.questions.map(x => { const c = btn('Copy for a chat', () => copy(`Help me find the answer to this question: "${x.text}"\n\nDo not explain it straight away. First ask what I already think. Then lead me with a chain of "why" questions, one at a time, until we reach a law of nature, a trade-off, a habit or something nobody knows. Tell me at the end which one it was.`, c), 'small'); return h('article', { class: 'idea' }, h('h3', {}, x.text), byId[x.from] ? h('p', { class: 'soft' }, `From: ${byId[x.from].short}`) : null, area('What I found out', x.answer, v => { x.answer = v; save(); }, { rows: 2 }), h('div', { class: 'surerow' }, c, del(state.questions, x))); })));
   };
-  draw(); board(); page.append(h('h1', {}, 'Invention forge'), h('p', { class: 'intro' }, 'Most inventions are an old principle in a new place. Three cards, one sentence, and a test you could do this week.'), table, shelf, quest); return page;
+  draw(); board(); page.append(pageHead('Build', '#/forge'), h('p', { class: 'intro' }, 'Most inventions are an old principle in a new place. Three cards, one sentence, and a test you could do this week.'), table, shelf, quest); return page;
 }

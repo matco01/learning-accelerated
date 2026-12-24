@@ -59,25 +59,29 @@ export function moves() {
 export const moveRow = (m, cls = '') => h('li', { class: cls || null }, h('a', { href: m.href, class: byId[m.topic || m.lesson?.id || m.shop?.from || m.design?.from]?.track }, h('i', {}, icon({ recall: 'leaf', lesson: m.lesson?.id, shop: 'bench', design: 'invent', set: 'calc', gate: 'flag', mistakes: 'replay', weak: 'dig', gap: 'up', forge: 'invent' }[m.kind])), h('span', { class: 'movetext' }, h('b', {}, m.name), h('span', {}, m.about)), h('span', { class: 'movegain' }, m.gain ? h('b', {}, `+${m.gain}`) : null, h('span', {}, `${m.min} min`))));
 export const stageHref = l => `#/lesson/${l.id}/${Math.max(0, nextStage(state, l.id)) + 1}`;
 
+// A row of links that can be wider than the screen starts where the open one is.
+const centred = el => { requestAnimationFrame(() => { const on = el.querySelector('[aria-current]'); if (on) el.scrollLeft = on.offsetLeft - el.offsetLeft - (el.clientWidth - on.offsetWidth) / 2; }); return el; };
 // Links to the parts of a page, the open one marked. list: [[address, name]].
-export const partTabs = (list, current, label) => h('nav', { class: 'parttabs', 'aria-label': label }, list.map(([href, name]) => h('a', { href, 'aria-current': href === current ? 'page' : null }, name)));
+const partTabs = (list, current, label) => centred(h('nav', { class: 'parttabs', 'aria-label': label }, list.map(([href, name]) => h('a', { href, 'aria-current': href === current ? 'page' : null }, name))));
+// The head of a page with several parts: its name, and the parts as tabs.
+const PARTS = { Build: [['#/build', 'Projects'], ['#/arcade', 'Games'], ['#/forge', 'Ideas']], Rating: [['#/progress', 'Overview'], ['#/progress/topics', 'Topics'], ['#/progress/memory', 'Memory'], ['#/compare', 'Compare'], ['#/progress/how', 'How it works']] };
+export const pageHead = (name, current) => h('div', { class: 'pagehead' }, h('h1', {}, name), partTabs(PARTS[name], current, `Parts of ${name}`));
 // Links to all subjects, the open one marked. href(id) says where each one leads; all adds a link for everything.
 export function subjectTabs(current, href, all = null) {
-  const el = h('nav', { class: 'subjecttabs', 'aria-label': 'Subjects' }, [...(all ? [{ id: '', name: all }] : []), ...tracks].map(t => h('a', { href: href(t.id), class: t.id || 'all', 'aria-current': t.id === current ? 'page' : null }, t.icon ? icon(t.icon) : null, t.name)));
-  requestAnimationFrame(() => { const on = el.querySelector('[aria-current]'); if (on) el.scrollLeft = on.offsetLeft - el.offsetLeft - (el.clientWidth - on.offsetWidth) / 2; }); return el;
+  return centred(h('nav', { class: 'subjecttabs', 'aria-label': 'Subjects' }, [...(all ? [{ id: '', name: all }] : []), ...tracks].map(t => h('a', { href: href(t.id), class: t.id || 'all', 'aria-current': t.id === current ? 'page' : null }, t.icon ? icon(t.icon) : null, t.name))));
 }
 
-// The map of a subject lying on its side, small. It lights up from the left with every lesson. near: only the part around the next lesson, larger.
-export function miniMap(track, near = false) {
+// The map of a subject lying on its side, small. It lights up from the left with every lesson. Only the part around the next lesson is shown.
+function miniMap(track) {
   const p = plan(unitsOf(track), needs, { width: 78, row: 34, gate: 20, head: 12 }), next = nextLesson(track), on = id => isDone(byId[id]), lit = w => w.kind === 'trunk' || w.kind === 'exit' ? !!state.units[w.unit]?.passed : w.kind === 'root' ? on(w.b) : on(w.a) && (!w.b || on(w.b));
   const wires = p.wires.map(w => s('path', { d: wirePath(w.from.x, w.from.y, w.to.x, w.to.y, 5, { far: 17 }), class: lit(w) ? 'live' : '' }));
   const parts = p.parts.map(q => s('rect', { x: q.x - 7, y: q.y - 7, width: 14, height: 14, rx: 4, class: on(q.id) ? 'live' : byId[q.id] === next ? 'next' : '' })), gates = p.gates.map(q => s('circle', { cx: q.x, cy: q.y, r: 4, class: state.units[q.id]?.passed ? 'live' : '' }));
-  const here = p.parts.find(q => q.id === (next || lessonsOf(track).at(-1)).id), W = 170, from = p.height - here.y - W / 2;
-  return s('svg', { class: 'minimap' + (near ? ' near' : ''), viewBox: near ? `${from} 0 ${W} ${p.width}` : `0 0 ${p.height} ${p.width}`, preserveAspectRatio: near ? 'xMidYMid slice' : 'xMinYMid meet', 'aria-hidden': 'true' }, s('g', { transform: `matrix(0 1 -1 0 ${p.height} 0)` }, wires, gates, parts));
+  const here = p.parts.find(q => q.id === (next || lessonsOf(track).at(-1)).id), W = 300, from = Math.max(-6, Math.min(p.height - W + 6, p.height - here.y - W * 0.42));
+  return s('svg', { class: 'minimap', viewBox: `${from} 0 ${W} ${p.width}`, preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true' }, s('g', { transform: `matrix(0 1 -1 0 ${p.height} 0)` }, wires, gates, parts));
 }
-export function subjectCard(t, near = false) {
+export function subjectCard(t) {
   const list = lessonsOf(t.id), n = list.filter(isDone).length, x = rating(list.map(l => l.id)), next = nextLesson(t.id);
-  return h('a', { class: `subject ${t.id}`, href: '#/map/' + t.id }, h('span', { class: 'subjectmap dark' }, miniMap(t.id, near)), h('span', { class: 'subjecttext' }, h('span', { class: 'subjectname' }, h('b', {}, t.name), x ? h('span', { class: 'subjectrate' }, num(x)) : null), h('span', { class: 'soft subjectnext' }, !next ? 'All topics learned' : n || near && state.rating.n ? `Next: ${next.short}` : t.about), h('span', { class: 'subjectbar' }, bar(n / list.length), `${n} of ${list.length}`)));
+  return h('a', { class: `subject ${t.id}`, href: '#/map/' + t.id }, h('span', { class: 'subjectname' }, h('b', {}, t.name), x ? h('span', { class: 'subjectrate' }, num(x)) : null), h('span', { class: 'subjectmap' }, miniMap(t.id)), h('span', { class: 'subjecttext' }, h('span', { class: 'subjectnext' }, !next ? 'All topics learned' : n ? `Next: ${next.short}` : t.about), h('span', { class: 'subjectbar' }, bar(n / list.length), `${n} of ${list.length}`)));
 }
 // The lecture of a university that goes on where a lesson ends.
 export const deeperLinks = (l, most = 1) => { const found = deeper(l.id, most); return found.length ? h('p', { class: 'godeeper' }, icon('school'), h('span', {}, 'Go deeper: ', found.map((x, i) => [i ? ' or ' : null, h('a', { href: x.lecture.url, target: '_blank', rel: 'noopener noreferrer' }, `${courseName(x.course)}, ${lectureName(x.course, x.lecture)}`)]))) : null; };

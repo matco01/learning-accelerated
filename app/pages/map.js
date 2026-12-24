@@ -24,7 +24,7 @@ export function map(id, open, onLeave) {
   const lessonPart = (p, roomy) => {
     const l = byId[p.id], k = doneCount(state, l.id), done = isDone(l), here = l === next, fading = isFading(l.id), fresh = !learned && !k;
     return h('button', { type: 'button', class: `mappart ${done ? 'done' : k ? 'begun' : ''} ${here ? 'here' : ''} ${fading ? 'fading' : ''}`, 'data-id': l.id, style: `left:${p.x}px;top:${p.y}px;max-width:${Math.round(Math.min(p.room, roomy ? 250 : 158))}px;--p:${done ? 100 : k / STAGES.length * 100}`, 'aria-current': here ? 'step' : null, onclick: () => show(l) },
-      h('span', { class: 'knob' }, icon(l.id)), h('span', { class: 'plate' }, h('b', {}, l.short), roomy ? h('span', { class: 'question' }, l.title) : null,
+      h('span', { class: 'knob' }, icon(l.id)), h('span', { class: 'plate' }, h('b', {}, l.short), roomy && (here || !learned && !k && list.indexOf(l) < 1) ? h('span', { class: 'question' }, l.title) : null,
         here ? h('em', {}, k ? `Continue: ${STAGES[nextStage(state, l.id)]?.name.toLowerCase()}` : fresh ? 'Start here' : 'Up next') : done ? h('span', { class: 'partstate' }, lights(l.id), h('span', {}, pointsIn(l.id)), fading ? icon('leaf') : null) : null));
   };
   const gatePart = p => { const c = state.units[p.id], ready = unitById[p.id].ids.every(x => isDone(byId[x])); return h('a', { class: `gatepill ${c?.passed ? 'done' : ready ? 'ready' : ''}`, href: '#/checkpoint/' + p.id, style: `left:${p.x}px;top:${p.y}px` }, icon(c?.passed ? 'check' : 'flag'), h('span', {}, h('b', {}, 'Checkpoint'), c?.passed ? `passed, ${c.best} of 10` : ready ? 'you are ready' : 'know it already? try it')); };
@@ -50,6 +50,6 @@ export function map(id, open, onLeave) {
     if (first) { first = false; const el = tree.querySelector(open ? `[data-id="${open}"]` : '.here') || (learned ? tree.firstElementChild : null); if (el) { const b = el.getBoundingClientRect(); window.scrollTo({ top: scrollY + b.top - innerHeight * 0.5, behavior: 'instant' }); } if (open && byId[open] && !wide.matches) show(byId[open]); }
   }); see.observe(tree); onLeave(() => see.disconnect());
 
-  return h('div', { class: `mappage ${id}` }, h('div', { class: 'maphead' }, h('div', { class: 'maptitle' }, h('a', { class: 'iconbtn', href: '#/', 'aria-label': 'All subjects' }, icon('left')), h('h1', {}, t.name), h('span', { class: 'mapcount' }, `${learned} of ${list.length}`), mine ? h('a', { class: 'maprate', href: '#/progress', 'aria-label': `Your points in ${t.name}` }, num(mine)) : null), subjectTabs(id, x => '#/map/' + x)),
+  return h('div', { class: `mappage ${id}` }, h('div', { class: 'maphead' }, h('div', { class: 'maptitle' }, h('h1', {}, t.name), h('span', { class: 'mapcount' }, `${learned} of ${list.length}`), mine ? h('a', { class: 'maprate pt', href: '#/progress/topics', 'aria-label': `Your points in ${t.name}` }, num(mine)) : null), subjectTabs(id, x => '#/map/' + x)),
     h('div', { class: 'mapmain' }, tree, h('p', { class: 'ground' }, t.ground)), side);
 }

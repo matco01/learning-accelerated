@@ -6,8 +6,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0e161b",
-  "theme_color": "#0e161b",
+  "background_color": "#101820",
+  "theme_color": "#101820",
   "categories": ["education"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
@@ -17,6 +17,6 @@
   ],
   "shortcuts": [
     { "name": "Practice", "url": "./#/practice/go", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Arcade", "url": "./#/arcade", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Build", "url": "./#/build", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

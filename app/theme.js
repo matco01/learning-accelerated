@@ -2,7 +2,6 @@
 import { redraw } from './film.js';
 const root = document.documentElement, bars = document.querySelectorAll('meta[name=theme-color]');
 export const themeNow = () => root.dataset.theme || '';
-export const isDark = () => getComputedStyle(root).colorScheme.includes('dark');
 // The bar at the top of the phone takes the colour of the page.
 export function paintBar() { const c = getComputedStyle(root).getPropertyValue('--bg').trim(); bars.forEach(m => { m.content = c; }); }
 export function setTheme(v) { if (v) root.dataset.theme = v; else delete root.dataset.theme; try { v ? localStorage.setItem('theme', v) : localStorage.removeItem('theme'); } catch {} redraw(); paintBar(); }

@@ -19,7 +19,7 @@ const describe = s => { const n = Object.values(s.lessons).filter(r => r.doneAt)
 
 function transfer() {
   const msg = h('div', { class: 'transfer', role: 'status' }), name = 'learn-accelerated-progress.txt', make = () => new File([JSON.stringify(state)], name, { type: 'text/plain' });
-  const finish = async text => { await push(); again(); setTimeout(() => { const box = document.querySelector('.transfer'); if (box) box.textContent = text; }, 60); };
+  const finish = async text => { const stored = await push(); again(); if (stored) setTimeout(() => { const box = document.querySelector('.transfer'); if (box) box.textContent = text; }, 60); };
   const open = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return; let x;
     try { x = JSON.parse(await f.text()); if (!isState(x)) throw 0; x = upgrade(x, lessons, poolOf); } catch { msg.textContent = 'That file is not saved progress from this app.'; return; }
@@ -46,5 +46,5 @@ export function settings(onLeave) {
     h('section', {}, h('h2', {}, 'Colours'), looks),
     h('section', {}, h('h2', {}, 'Sound and touch'), h('div', { class: 'switches' }, toggle('Sound effects', 'Short tones for right and wrong', soundsOn, v => { setSounds(v); sfx('tap'); }), toggle('Narrator', 'A voice reads the films aloud', voiceOn, setVoice), canBuzz() ? toggle('Vibration', 'A short buzz with every answer', buzzOn, setBuzz) : null)),
     transfer(),
-    h('p', { class: 'soft version' }, `Learn Accelerated${VERSION ? `, version ${VERSION}` : ''}. Photos are used under free licences and name their authors. The fonts Barlow and Kalam are used under the SIL Open Font License.`));
+    h('p', { class: 'soft version' }, `Learn Accelerated${VERSION ? `, version ${VERSION}` : ''}. Photos are used under free licences and name their authors. The fonts Instrument Sans, Barlow and Kalam are used under the SIL Open Font License.`));
 }

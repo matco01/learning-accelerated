@@ -93,7 +93,7 @@ function invent(l, r) {
     const choose = () => { fill(root, h('p', { class: 'eyebrow' }, 'Break something'), h('h1', { class: 'ask' }, 'Everybody assumes one of these. Pick one and imagine it is wrong.'), h('div', { class: 'opts two' }, l.challenges.map((c, i) => h('button', { type: 'button', class: 'opt tall', 'data-key': String(i + 1), onclick: () => { d.pick = i; save(); sfx('flip'); think(); } }, h('s', {}, c.assume), h('span', {}, c.ask))))); };
     const think = () => {
       const c = l.challenges[d.pick], end = () => { r.challenged = true; r.idea = {}; save(); api.next(); };
-      const upd = ready => { save(); api.cta('Save the idea', () => { form.save(l.id, c.assume); sfx('good'); end(); }, ready, btn('No idea yet, keep the question', () => { addQuestion(c.ask, l.id); end(); }, 'quiet')); }, form = ideaFields(d, upd);
+      const upd = ready => { save(); api.cta('Save the idea', () => { form.save(l.id, c.assume); sfx('good'); end(); }, ready, btn('Keep the question', () => { addQuestion(c.ask, l.id); end(); }, 'quiet')); }, form = ideaFields(d, upd);
       fill(root, h('p', { class: 'eyebrow' }, 'What if this is wrong?'), h('h1', { class: 'ask struck' }, h('s', {}, c.assume)), h('p', { class: 'hook' }, c.ask), form.els); upd(form.ready());
     };
     d.pick === undefined ? choose() : think(); return root; }];

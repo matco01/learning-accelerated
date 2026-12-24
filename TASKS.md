@@ -4,17 +4,18 @@
 
 On 2026-12-23 the user agreed to the vision in `docs/VISION.md` and said: "commit and push and then lets do these things". The three big changes are being built, with Circuits as the first unit.
 
-**Built, version 9 (2026-12-24):**
+**Built, version 10 (2026-12-24), the new look.** The user said: "lets rly work on the ui and ux so it looks like proffesional app and its appeling and makes sense where everything sits and is easy and intiutive while looking rly rly good".
 
-- **The new score.** 78 points of a topic for what somebody knows and can use, 22 for what they design. The start page tells everybody once why the number changed. Old saves are converted (`version` 5).
-- **Help levels** 0 to 4 for every topic, in the lessons and in the problem sets (`app/core/help.js`).
-- **Three open challenges** in Circuits, with own numbers for everybody: a lamp that lasts, power for an old radio, a voice without the whistle (`app/core/designs.js`, `app/content/challenges/`).
-- **A problem set** for Circuits: nine kinds of problems, six per set, each needs several lessons (`app/content/problems/`). Written after reading all 11 homework sheets of MIT 6.002, for the types only. Texts and numbers are our own.
-- Cards for comparing have the mark `LA5`. Older ones are recognised, but the other person has to send a new one.
+- **Five places instead of seven names:** Home, Learn, Practice, Build, Rating. Library and settings are apart. Arcade and Forge are now Build, Games and Build, Ideas. The open challenges and workshops have their own page, Build, Projects. Comparing is a tab of Rating. All old addresses still work.
+- **New colours, type, logo and lesson header.** The rules are in `docs/PLAN.md`, "How it looks", and in `CLAUDE.md`.
+- Nothing about learning or points changed.
+- **An old flaw in saving is fixed.** When a save was still on its way, `push()` in `store.js` was over before the newest progress was stored, so the settings said "Done" too early. Nothing was lost. The browser test checks it now, under "saving while saving".
+
+**Before that, version 9:** the score with 22 of 100 points for designing, help levels, three open challenges and a problem set in Circuits. The user has not said yet how they like these.
 
 Nothing is half done.
 
-- **Next step:** the user tries it. Then the seven missing lessons of Circuits: Any circuit step by step, One source at a time, Any circuit made simple, Ringing, Resistance for waves, Power and heat, Measuring without disturbing.
+- **Next step:** the user tries the new look. Then the seven missing lessons of Circuits: Any circuit step by step, One source at a time, Any circuit made simple, Ringing, Resistance for waves, Power and heat, Measuring without disturbing.
 - **Ask the user after they tried it:** Is a challenge too hard or too easy as the first thing without steps? Do the problem sets feel like the right amount of help?
 - Units other than Circuits have no challenge yet, so their topics can bring at most 78 points until then. "How it works" says so.
 - The difficulties of the challenges and of the nine problems are estimates. So are the shares 60, 30 and 10 and the 21, 60 and 120 days.
@@ -41,12 +42,12 @@ Nothing is half done.
 - 3 open challenges and a problem set, all in Circuits, with other numbers for everybody and every round
 - Circuit board: 25 levels with a real simulator, a scope, burnt LEDs and short circuits
 - Problems with a keypad and five levels of help, from a solved example to a new situation without hints
-- Start page with the best thing to do now and a moving picture of it, the rating, what comes after, and a card per subject. A tree map for each subject that shows what builds on what
+- Home with the best thing to do now, what comes after, the people around you, and a card per subject. A tree map for each subject that shows what builds on what
 - Android app: installable, offline, with its own icon, updates, and progress stored on the phone. Built and published by GitHub
 - Every page, game and film laid out for a narrow screen and fingers, also with the phone on its side
 - Settings: colours, sound, narrator, vibration, installing, and putting the progress of two devices together
 - Seven stages: guess, discover, play, dig, teach, invent, prove. No typing needed except for one sentence per idea. Whoever knows a topic can prove it without the lesson
-- 39 games and 9 code missions with up to three stars, all reachable in the Arcade
+- 39 games and 9 code missions with up to three stars, all reachable under Build, Games
 - One-page sheet for every lesson: at the end of the lesson, on the map, in the Library, on top of a question, and printable on one A4 page
 - Explanation cards in Discover: picture, three short lines, a comparison, then the question
 - One rating: the sum of all topics, 100 points each, from six kinds of thinking. It counts everything the app can check, only what is proven, and only what will be left in a month. 22 of the 100 points can only be won by designing something. With a check of itself, titles, history, a table of every topic by every kind of thinking, strengths and weaknesses, and how somebody learns
@@ -55,7 +56,7 @@ Nothing is half done.
 - Simulated learners that show whether the rating tells the truth
 - Pool of about 2,700 kinds of questions, chosen to fit the learner, and other questions when a stage is repeated
 - Practice: a round the coach puts together, one topic, one kind of thinking, open mistakes, the Climb, and a checkpoint for every unit
-- 36 principles, and the Forge, which combines them with 24 real problems and 16 twists
+- 36 principles, and Build, Ideas, which combines them with 24 real problems and 16 twists
 - Library with sheets, a search over words and formulas, and the full text, photos, sources and videos
 - Design for light and dark
 - Old saves are converted when they are opened, and a test proves that nothing is lost
@@ -85,10 +86,10 @@ Nothing is half done.
 - The circuit board calculates with a real simulator instead of prepared answers. So every circuit a learner thinks of behaves as it would on a table, and one game serves many lessons.
 - In a workshop the app helps in three steps and can also do a step itself. Nobody gets stuck, but such a step does not count as done alone.
 - One session works at a time and hands over through this file.
-- The app works without AI and without running costs. "Copy for a chat" in the Forge copies a question for a normal Claude chat.
+- The app works without AI and without running costs. "Copy for a chat" under Build, Ideas copies a question for a normal Claude chat.
 - Answers are chosen, ordered or built, not typed. The app can check those honestly without AI, and it means less writing.
 - The full texts moved to the Library instead of being deleted: good for looking up, bad for learning.
-- Code missions are optional expert missions after the games, and also in the Arcade, so that a lesson never needs coding skill.
+- Code missions are optional expert missions after the games, and also under Build, Games, so that a lesson never needs coding skill.
 - Nothing is locked. The app suggests an order.
 - The rating also falls. The user asked for that, and only then does a rise mean something. Opening the app or finishing a lesson gives no points, only answers do.
 - The rating is a sum of topics and not a chess number. A chess number says how somebody compares with opponents, and here are none. A sum has a meaning of its own, grows with every lesson, needs breadth by itself, and can be split into subjects and kinds of thinking.

@@ -56,7 +56,7 @@ export async function worker(name, state, job) {
     await send('Emulation.setTouchEmulationEnabled', { enabled: phone, maxTouchPoints: phone ? 5 : 1 });
     await send('Emulation.setEmitTouchEventsForMouse', { enabled: phone, configuration: phone ? 'mobile' : 'desktop' });
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: phone, ...(phone ? { screenOrientation: { type: width > height ? 'landscapePrimary' : 'portraitPrimary', angle: width > height ? 90 : 0 } } : {}) });
-    await ev(`let s=$('#phonefonts');if(!s){s=document.createElement('style');s.id='phonefonts';document.head.append(s)}s.textContent=${phone}?':root{--display:"Learn Display",sans-serif;--text:Roboto,sans-serif;--hand:"Learn Hand",cursive}':'';if(${phone})await document.fonts.load('600 18px "Learn Display"')`);
+    await ev(`let s=$('#phonefonts');if(!s){s=document.createElement('style');s.id='phonefonts';document.head.append(s)}s.textContent=${phone}?':root{--hand:"Learn Hand",cursive}':'';await Promise.all([document.fonts.load('600 18px "Learn Display"'),document.fonts.load('500 18px "Learn Sans"')])`);
   };
   const go = async (hash, ms = 40) => { where = hash; await ev(`location.hash='${hash}';await wait(${ms})`); };
   const theme = dark => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }] });
