@@ -86,7 +86,9 @@ export function merge(a, b, lessons, today) {
     const n = r => Object.values(r.done || {}).filter(Boolean).length + (r.doneAt ? 10 : 0), [best, rest] = n(y) > n(x) ? [y, x] : [x, y], r = { ...rest, ...best };
     r.done = each(x.done, y.done, (p, q) => p || q); r.builds = each(best.builds, rest.builds, (p, q) => q.done && !p.done ? q : p); const at = early(x.doneAt, y.doneAt); if (at) r.doneAt = at;
     r.whys = Array.from({ length: Math.max(x.whys?.length || 0, y.whys?.length || 0) }, (_, i) => best.whys?.[i]?.seen ? best.whys[i] : rest.whys?.[i] || best.whys?.[i] || {});
-    const notes = [best.note, rest.note].map(t => (t || '').trim()).filter(Boolean); if (notes.length) r.note = notes.length > 1 && !notes[0].includes(notes[1]) && !notes[1].includes(notes[0]) ? notes.sort().join('\n') : notes.sort((p, q) => q.length - p.length)[0]; return r;
+    const notes = [best.note, rest.note].map(t => (t || '').trim()).filter(Boolean); if (notes.length) r.note = notes.length > 1 && !notes[0].includes(notes[1]) && !notes[1].includes(notes[0]) ? notes.sort().join('\n') : notes.sort((p, q) => q.length - p.length)[0];
+    // How a lesson felt: [answer, day] for each of the two questions. The newer answer counts.
+    if (x.felt || y.felt) r.felt = each(x.felt, y.felt, more(f => f[1])); return r;
   });
   out.cards = each(out.cards, other.cards, more(c => c.seen || 0)); out.drills = each(out.drills, other.drills, more(count)); out.asked = each(out.asked, other.asked, more(q => q[0] + q[2] / 1e6));
   out.ideas = list(out.ideas, other.ideas); out.questions = list(out.questions, other.questions); out.stars = each(a.stars, other.stars, Math.max);

@@ -47,6 +47,7 @@ test('two devices: nothing learned on either one is lost, in both directions, an
   b.ideas.push({ id: 'i1', at: '2026-01-02', idea: 'x', result: 'long result' }); a.ideas.push({ id: 'i1', at: '2026-01-02', idea: 'x', result: '' }, { id: 'i2', at: '2026-01-01', idea: 'y' }); a.lab.solved.not = 1; b.lab.solved.and = 2;
   const card = (name, d, r) => ({ id: name + 1, name, day: d, r, later: [90, 80, 70, 60], subjects: {}, topics: {} }); a.friends = [card('Ann', 5, 50), card('Bo', 3, 30)]; b.friends = [card('Ann', 9, 90)]; a.me = { id: 'bbb', name: 'Kim' }; b.me = { id: 'aaa' }; a.units.circuits = { best: 7, sets: 2, setDay: day }; b.units.circuits = { sets: 1, setDay: day + 4 }; b.units.matter = { best: 9, passed: true, at: '2026-02-01' };
   S.finishStage(a, byId.memory, 'guess', day); for (const x of ['discover', 'play', 'dig', 'teach', 'prove']) S.finishStage(b, byId.memory, x, day);
+  a.lessons.atoms.felt = { level: ['hard', day], fun: ['no', day + 3] }; b.lessons.atoms.felt = { level: ['right', day + 2], fun: ['yes', day] }; b.lessons.bits.felt = { fun: ['some', day] };
   const [ca, cb] = [structuredClone(a), structuredClone(b)];
   for (const [x, y] of [[a, b], [b, a]]) {
     const m = S.merge(x, y, lessons, day + 9); assert.deepEqual([a, b], [ca, cb], 'the two saves themselves must not change');
@@ -57,6 +58,7 @@ test('two devices: nothing learned on either one is lost, in both directions, an
     }
     assert.ok(m.lessons.memory.doneAt, 'a lesson that was half done on each device is not complete'); assert.deepEqual(m.friends.map(f => [f.name, f.r]).sort(), [['Ann', 90], ['Bo', 30]]); assert.deepEqual(m.me, { id: 'aaa', name: 'Kim' }, 'both devices must be the same person for others');
     assert.deepEqual([m.units.circuits.best, m.units.circuits.sets, m.units.circuits.setDay], [7, 2, day + 4], 'the problem sets of a unit'); assert.deepEqual(m.units.matter, { best: 9, passed: true, at: '2026-02-01' });
+    assert.deepEqual(m.lessons.atoms.felt, { level: ['right', day + 2], fun: ['no', day + 3] }, 'the newer answer about a lesson counts'); assert.deepEqual(m.lessons.bits.felt, { fun: ['some', day] });
     assert.equal(m.ideas.length, 2); assert.equal(m.ideas.find(i => i.id === 'i1').result, 'long result'); assert.ok(S.isState(m)); assert.deepEqual(S.upgrade(m, lessons), m);
     assert.deepEqual(S.merge(m, y, lessons, day + 9), m, 'a second time changes something'); assert.deepEqual(S.merge(m, x, lessons, day + 9), m); assert.deepEqual(S.merge(m, m, lessons, day + 9), m);
   }

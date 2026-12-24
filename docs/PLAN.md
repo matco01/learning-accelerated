@@ -39,6 +39,8 @@ Every lesson is a question about something real, such as "How can a solid piece 
 | Invent | Breaks an assumption, writes one sentence and picks the cheapest test. Can be skipped | Turns knowledge into ideas |
 | Prove | Answers six questions that fit, without help: every kind of thinking once, the least proven one first, and up to three more after mistakes. | Right after an explanation everything seems clear. Only questions without help show what is really there |
 
+**How it felt, in two taps.** At the end of a lesson the app asks "How was this lesson?" (too easy, just right, too hard) and "Was it fun?" (yes, a little, no). Nobody has to answer, and another tap changes the answer. It is an opinion, so it never moves the rating: people often feel that they learned less exactly when they learned more. Whoever proves a topic without going through the lesson is not asked. So far the answers are only saved, nothing uses them.
+
 **Nobody has to know anything.** The user tried the first coding lessons and said they were too fast and assumed too much. Since then three rules hold. Every word and every sign is explained before a lesson uses it. A step has one idea, one example and one question, so whoever knows it taps once and is through. And a word with a dotted line shows its meaning when it is tapped, also words from earlier lessons.
 
 **Code is read before it is written.** The learner goes through a program line by line and sees what lies in each box, then says what a program will do, fills gaps, puts lines in order, finds the wrong line, and only then writes one line of their own.

@@ -121,6 +121,13 @@ function prove(l, r) {
 }
 export const ideaCard = l => h('div', { class: `principle ${l.track}` }, h('span', { class: 'corner' }, icon(l.id)), h('h2', {}, l.play.idea.name), h('p', {}, l.play.idea.rule), h('p', { class: 'seen' }, l.play.idea.seen));
 
+// How the lesson felt, one tap each. This is an opinion and not knowledge, so it never moves the rating. What feels hard is often what teaches most.
+const FELT = [['level', 'How was this lesson?', [['easy', 'Too easy'], ['right', 'Just right'], ['hard', 'Too hard']]], ['fun', 'Was it fun?', [['yes', 'Yes'], ['some', 'A little'], ['no', 'No']]]];
+const feltBox = r => h('section', { class: 'felt', 'aria-label': 'How it felt' }, FELT.map(([k, q, o]) => {
+  const all = o.map(([v, text]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(r.felt?.[k]?.[0] === v), onclick: e => { (r.felt ||= {})[k] = [v, today()]; save(); sfx('tap'); all.forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } }, text));
+  return h('div', { role: 'group', 'aria-label': q }, h('b', {}, q), h('div', { class: 'feltrow' }, all));
+}), h('p', { class: 'soft' }, 'Be honest: this never changes your points.'));
+
 // The end: what you can show now, what is still missing, the principle you take with you, and the whole lesson on one sheet.
 function ending(l, r) {
   const i = lessons.indexOf(l), next = lessons[i + 1], open = STAGES.filter(s => !r.done[s.id] && s.id !== 'invent'), last = !next || next.unit !== l.unit, T = topicOf(l.id), now = pointsIn(l.id), know = knownIn(l.id), was = Math.min(100, r.was ?? 0), change = now - was, all = rating(), t = titleOf(all), learned = !!r.doneAt, quick = learned && open.length > 1;
@@ -131,6 +138,7 @@ function ending(l, r) {
   const say = !learned && !open.some(s => s.id === 'prove') && open.length > 1 ? 'Not proven yet. The lesson fills the gaps.' : !learned ? 'Good work. Some parts are still open.' : quick ? 'Proven. This lesson counts as learned.' : know >= 70 ? 'You really know this' : know >= 40 ? 'You can explain this now' : 'A first step. This topic needs another round.';
   return h('div', { class: 'ending' }, h('div', { class: 'endcard' },
     h('div', { class: 'outcome' }, h('div', { class: 'outtop' }, knob, h('div', {}, h('p', { class: 'eyebrow' }, l.short), h('h1', { class: 'ask' }, say), h('p', { class: 'soft' }, know ? `Of 100 questions about it, from easy to hard, you would know about ${know} today, and ${knownOf(T, today(), MONTH)} in a month if you never came back.` : 'Nothing is proven yet. Look at the sheet below and try again.'))),
+      r.done.discover ? feltBox(r) : null,
       kindList(l.id, learned ? gap.k : null),
       h('div', { class: 'outrate' }, h('span', {}, 'Your rating'), big, change ? h('span', { class: 'points ' + (change > 0 ? 'up' : 'down') }, (change > 0 ? '+' : '−') + Math.abs(change)) : null, h('span', { class: 'soft' }, t.name), bar(t.part), h('span', { class: 'soft' }, nextLine(t)))),
     learned ? canLine(l, 'You can now ') : null,

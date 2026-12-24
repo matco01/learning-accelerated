@@ -4,7 +4,9 @@
 
 On 2026-12-23 the user agreed to the vision in `docs/VISION.md` and said: "commit and push and then lets do these things". The three big changes are being built, with Circuits as the first unit.
 
-**Built, version 15 (2026-12-24).** The user asked whether the AI lessons are okay. Our own reading found six wrong or unexplained places (repaired, pushed as `3db15b7`) and one large gap: between "Deep networks" and "Attention", and after it, lessons were missing. The user said "Okay lets fix it then". So there are five new AI lessons, each complete: first steps, film, tasks, sheet, worked problems, decision of a maker, sources, and a problem in the problem set of its unit.
+**Built, version 15.1 (2026-12-24).** The user asked whether the app could measure how long people take, their mistakes, and whether they enjoy it or really learn. Of three proposals (time and points per hour, reacting to guessing and tiredness, one tap after a lesson) they chose: "just do this one", the tap. So the end of a lesson asks how hard it was and whether it was fun (`feltBox` in `app/lesson.js`). It is saved as `lessons[id].felt = { level: ['easy' | 'right' | 'hard', day], fun: ['yes' | 'some' | 'no', day] }` and never moves the rating. Nothing shows or uses the answers yet: ask the user before building that, or time.
+
+**Version 15 (2026-12-24).** The user asked whether the AI lessons are okay. Our own reading found six wrong or unexplained places (repaired, pushed as `3db15b7`) and one large gap: between "Deep networks" and "Attention", and after it, lessons were missing. The user said "Okay lets fix it then". So there are five new AI lessons, each complete: first steps, film, tasks, sheet, worked problems, decision of a maker, sources, and a problem in the problem set of its unit.
 
 - **Measuring error** (`chances`): surprise in bits, softmax, cross-entropy, share minus truth.
 - **Backpropagation** (`blame`): the three rules for the way back, one round of training, why blame vanishes.
