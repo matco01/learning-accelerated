@@ -7,7 +7,7 @@ On 2026-12-23 the user agreed to the vision in `docs/VISION.md` and said: "commi
 **Built, version 14 (2026-12-24).** The user tried the software lessons and said: the look is nearly perfect, but "the coding lessons is kinda fast and i dont think it fully explains some stuff and i think this is a case in more lessons we should asume that the person doesnt know anything". Two causes were found, and both are repaired:
 
 - **Five lessons were missing.** The map went from "What is a program" straight to memory, algorithms and compilers. New, right after the first lesson: Lines of code, Decisions, Loops, Functions, Lists. Each is complete: film, tasks, sheet, worked problems, a game ("Lamps by code"), one line of code to write, its decision of a maker, and new problems in the problem set of Programs.
-- **Nearly every lesson used words before they were explained.** Now all 48 lessons have small first steps (`basics`), 218 in all: one idea, one example, one easy question, right before it is needed. Words with a dotted line show their meaning when they are tapped.
+- **Nearly every lesson used words before they were explained.** Now all 48 lessons have small first steps (`basics`), 222 in all: one idea, one example, one easy question, right before it is needed. Words with a dotted line show their meaning when they are tapped.
 - **A code viewer** (`app/walker.js`) goes through a program line by line and shows what lies in each box.
 - The rule for all future lessons stands in `CLAUDE.md`: every lesson starts from zero.
 
@@ -27,6 +27,7 @@ On 2026-12-23 the user agreed to the vision in `docs/VISION.md` and said: "commi
 Nothing is half done.
 
 - **Next step:** the user tries "Lines of code" and one older lesson of their choice. Is the tempo right now? Is anything still unexplained? Are the small steps too many or too easy? Only then the next unit.
+- **The AI lessons, read again card by card on 2026-12-24,** because the user had not looked at them and asked whether they are okay. Six places were wrong or used something unexplained, and are repaired: the bias, how closeness of words is calculated, a step of attention, four tricks for running a model, what scaling laws can predict, and the small example of learning. Still too fast, because lessons are missing, like in Software before version 14: between "Deep networks" and "Attention", and after it. The next ones should be, from A1, A2 and A4 in `docs/CURRICULUM.md`: Measuring error (with chances and shares), Backpropagation, Order, The whole transformer, Training a small language model. The user decides.
 - **Only read by us:** the first steps were written and checked by the one who wrote the lessons. Whether somebody who knows nothing can really follow, only such a person can say. Best: a friend of the user tries one lesson, and the user watches where they stop.
 - "Lines of code" and "Functions" are not part of an open challenge yet, so they can bring at most 78 points, like the seven topics in Circuits.
 - The user has not said yet how they like the open challenges of version 13.
@@ -52,7 +53,7 @@ Nothing is half done.
 
 ## Done
 
-- 48 lessons in 9 units: hardware 26, software 13, AI 9. Each starts from zero, with 218 small first steps in all
+- 48 lessons in 9 units: hardware 26, software 13, AI 9. Each starts from zero, with 222 small first steps in all
 - 15 university courses with 307 lectures, and 8 studies about learning, each with its source
 - 2 workshops: a light in a colour of your own, and a garden lamp that switches on at dusk. Several steps, nothing to choose from, three hints per step, saved in between, with a data sheet at the end
 - 14 open challenges, at least one in every unit, and a problem set for each of the 9 units, 56 problems in all, with other numbers for everybody and every round

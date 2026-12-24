@@ -181,7 +181,7 @@ model: {
 },
 learning: {
   guess: { o: ['Somebody looks at each wrong number and corrects it by hand', 'It feels which way is downhill and takes a small step', 'It changes its numbers at random and keeps what works'], a: 1, near: 2 },
-  at: [1, 1, 3, 0],
+  at: [1, 1, 3, 3],
   whys: [['So that better and worse can be compared', 'So that the data needs less space', 'So that no single mistake gets lost'], ['With billions of knobs, almost every random change is useless', 'A computer cannot make numbers that are truly random', 'Each random change would take many hours to calculate'], ['The slope is only true where you stand', 'Small steps need less computing power', 'Large steps cannot be stored exactly'], ['There is no formula for a landscape like that', 'The lowest point moves with every step', 'The formula is known, but takes too long'], ['With so many directions, one still leads down', 'All the dips are filled in before the training', 'It starts from the beginning when it gets stuck']],
   chain: ['The model makes a guess', 'The loss says how wrong it is', 'The slope shows which way is down', 'Every weight moves a little', 'The next guess is less wrong'],
   idea: { name: 'Follow the slope', rule: 'If you can measure "a little better", you can reach the goal without seeing it', seen: 'Tuning a guitar by ear, or adjusting the shower.' },
