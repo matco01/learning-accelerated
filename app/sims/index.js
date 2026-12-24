@@ -7,4 +7,5 @@ import * as games from './games.js';
 import { board } from './board.js';
 import * as physics from './physics.js';
 import { reader } from './reader.js';
-export const sims = { ...hw, ...sw, ...ai, ...base, ...games, gatelab, board, ...physics, reader };
+import * as minds from './minds.js';
+export const sims = { ...hw, ...sw, ...ai, ...base, ...games, gatelab, board, ...physics, reader, ...minds };

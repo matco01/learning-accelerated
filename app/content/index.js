@@ -25,8 +25,8 @@ export const units = [
   { id: 'machine', track: 'hardware', name: 'The machine', about: 'At the end you can follow a program through the chip, and say what holds it back', ids: ['memory', 'cpu', 'hierarchy', 'limits'] },
   { id: 'programs', track: 'software', name: 'Programs', about: 'You start without knowing a single line of code. At the end you can write a program, find its mistakes, and tell whether it will still work with a million entries', ids: ['program', 'lines', 'choices', 'loops', 'functions', 'lists', 'variables', 'algorithms', 'code'] },
   { id: 'systems', track: 'software', name: 'Systems', about: 'At the end you know how many programs and machines share their work, and how nothing gets lost or stolen', ids: ['os', 'networks', 'databases', 'security'] },
-  { id: 'learning', track: 'ai', name: 'Learning machines', about: 'At the end you can train a small network, calculate each step yourself, and see when it only learns by heart', ids: ['patterns', 'model', 'learning', 'networks-deep'] },
-  { id: 'language', track: 'ai', name: 'Language', about: 'At the end you can follow a sentence through a language model, number by number', ids: ['embeddings', 'attention', 'generation'] },
+  { id: 'learning', track: 'ai', name: 'Learning machines', about: 'At the end you can train a small network, calculate each step yourself, and see when it only learns by heart', ids: ['patterns', 'model', 'learning', 'chances', 'networks-deep', 'blame'] },
+  { id: 'language', track: 'ai', name: 'Language', about: 'At the end you can follow a sentence through a language model, number by number', ids: ['embeddings', 'attention', 'places', 'stack', 'sentences', 'generation'] },
   { id: 'real', track: 'ai', name: 'AI in real life', about: 'At the end you know how to make a model useful, and what runs on your own machine', ids: ['assistant', 'running'] },
 ];
 // What each lesson builds on. This makes the tree of a map, and the hint "builds on" of a lesson. Lessons of other subjects are fine.
@@ -49,8 +49,8 @@ export const needs = {
   program: [], lines: ['program'], choices: ['lines'], loops: ['choices'], functions: ['loops'], lists: ['loops'],
   variables: ['functions', 'lists', 'memory'], algorithms: ['functions', 'lists'], code: ['functions', 'cpu'],
   os: ['program', 'cpu'], networks: ['bits'], databases: ['os', 'algorithms'], security: ['networks', 'algorithms'],
-  patterns: [], model: ['patterns'], learning: ['model'], 'networks-deep': ['learning'],
-  embeddings: ['networks-deep'], attention: ['embeddings'], generation: ['attention'],
+  patterns: [], model: ['patterns'], learning: ['model'], chances: ['learning'], 'networks-deep': ['learning'], blame: ['networks-deep'],
+  embeddings: ['networks-deep'], attention: ['embeddings'], places: ['attention'], stack: ['places', 'blame'], sentences: ['stack', 'chances'], generation: ['sentences'],
   assistant: ['generation'], running: ['generation', 'hierarchy'],
 };
 export const lessons = units.flatMap(u => u.ids.map(id => { const l = all[id], p = play[id] || l.play; return { ...l, unit: u.id, play: p, maker: l.maker || makers[id], work: l.work || worked[id], builds: [...(p.games || []), ...l.builds] }; }));

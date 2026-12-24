@@ -4,10 +4,20 @@
 
 On 2026-12-23 the user agreed to the vision in `docs/VISION.md` and said: "commit and push and then lets do these things". The three big changes are being built, with Circuits as the first unit.
 
-**Built, version 14 (2026-12-24).** The user tried the software lessons and said: the look is nearly perfect, but "the coding lessons is kinda fast and i dont think it fully explains some stuff and i think this is a case in more lessons we should asume that the person doesnt know anything". Two causes were found, and both are repaired:
+**Built, version 15 (2026-12-24).** The user asked whether the AI lessons are okay. Our own reading found six wrong or unexplained places (repaired, pushed as `3db15b7`) and one large gap: between "Deep networks" and "Attention", and after it, lessons were missing. The user said "Okay lets fix it then". So there are five new AI lessons, each complete: first steps, film, tasks, sheet, worked problems, decision of a maker, sources, and a problem in the problem set of its unit.
+
+- **Measuring error** (`chances`): surprise in bits, softmax, cross-entropy, share minus truth.
+- **Backpropagation** (`blame`): the three rules for the way back, one round of training, why blame vanishes.
+- **Order** (`places`): a bag of words, a pattern for each place, clock hands, RoPE.
+- **Transformer** (`stack`): the way of a text, look around and think, the shortcut, induction heads, counting the weights of GPT-2.
+- **Training a language model** (`sentences`): what is learned first, reading the two curves, size and amount of text.
+- **Five games on new mechanisms** (`app/core/minds.js`, `app/sims/minds.js`). In them a transformer is wired by hand and really goes on with patterns, and a small letter model with about 6,000 weights really learns in the browser, from the explanations of this app. `test/minds.test.js` calculates everything in a second way.
+- "Writing text" now comes after them on the map. Nobody loses progress: nothing is locked, and no id has changed.
+
+**Version 14.** The user tried the software lessons and said: the look is nearly perfect, but "the coding lessons is kinda fast and i dont think it fully explains some stuff and i think this is a case in more lessons we should asume that the person doesnt know anything". Two causes were found, and both are repaired:
 
 - **Five lessons were missing.** The map went from "What is a program" straight to memory, algorithms and compilers. New, right after the first lesson: Lines of code, Decisions, Loops, Functions, Lists. Each is complete: film, tasks, sheet, worked problems, a game ("Lamps by code"), one line of code to write, its decision of a maker, and new problems in the problem set of Programs.
-- **Nearly every lesson used words before they were explained.** Now all 48 lessons have small first steps (`basics`), 222 in all: one idea, one example, one easy question, right before it is needed. Words with a dotted line show their meaning when they are tapped.
+- **Nearly every lesson used words before they were explained.** Since then every lesson has small first steps (`basics`): one idea, one example, one easy question, right before it is needed. Words with a dotted line show their meaning when they are tapped.
 - **A code viewer** (`app/walker.js`) goes through a program line by line and shows what lies in each box.
 - The rule for all future lessons stands in `CLAUDE.md`: every lesson starts from zero.
 
@@ -26,8 +36,10 @@ On 2026-12-23 the user agreed to the vision in `docs/VISION.md` and said: "commi
 
 Nothing is half done.
 
-- **Next step:** the user tries "Lines of code" and one older lesson of their choice. Is the tempo right now? Is anything still unexplained? Are the small steps too many or too easy? Only then the next unit.
-- **The AI lessons, read again card by card on 2026-12-24,** because the user had not looked at them and asked whether they are okay. Six places were wrong or used something unexplained, and are repaired: the bias, how closeness of words is calculated, a step of attention, four tricks for running a model, what scaling laws can predict, and the small example of learning. Still too fast, because lessons are missing, like in Software before version 14: between "Deep networks" and "Attention", and after it. The next ones should be, from A1, A2 and A4 in `docs/CURRICULUM.md`: Measuring error (with chances and shares), Backpropagation, Order, The whole transformer, Training a small language model. The user decides.
+- **Next step:** the user tries "Measuring error" or "Transformer", and one of the coding lessons. Is the tempo right now? Is anything still unexplained? Are the small steps too many or too easy? Only then the next unit.
+- **What is still thin in AI,** from A1, A2 and A4 in `docs/CURRICULUM.md`: the best line, yes or no, learning by heart, a good start, keeping numbers in shape, cutting text into pieces, many heads. Their ideas appear inside other lessons, but have none of their own.
+- "Measuring error", "Backpropagation", "Order" and "Transformer" are not part of an open challenge yet, so they can bring at most 78 points. "Training a language model" belongs to "Names that do not exist". Good next challenge: a transformer with a fixed number of weights.
+- The letter model in the game learns letter patterns and short words, not sentences. The lesson says so. Its levels depend on the texts of the app: if many lessons change, `test/minds.test.js` says when a level no longer works.
 - **Only read by us:** the first steps were written and checked by the one who wrote the lessons. Whether somebody who knows nothing can really follow, only such a person can say. Best: a friend of the user tries one lesson, and the user watches where they stop.
 - "Lines of code" and "Functions" are not part of an open challenge yet, so they can bring at most 78 points, like the seven topics in Circuits.
 - The user has not said yet how they like the open challenges of version 13.
@@ -53,10 +65,10 @@ Nothing is half done.
 
 ## Done
 
-- 48 lessons in 9 units: hardware 26, software 13, AI 9. Each starts from zero, with 222 small first steps in all
+- 53 lessons in 9 units: hardware 26, software 13, AI 14. Each starts from zero, with 254 small first steps in all
 - 15 university courses with 307 lectures, and 8 studies about learning, each with its source
 - 2 workshops: a light in a colour of your own, and a garden lamp that switches on at dusk. Several steps, nothing to choose from, three hints per step, saved in between, with a data sheet at the end
-- 14 open challenges, at least one in every unit, and a problem set for each of the 9 units, 56 problems in all, with other numbers for everybody and every round
+- 14 open challenges, at least one in every unit, and a problem set for each of the 9 units, 61 problems in all, with other numbers for everybody and every round
 - Two worked problems or more in every lesson
 - Circuit board: 38 levels with a real simulator, drawn with real parts or as a diagram, a scope, burnt LEDs and short circuits
 - Problems with a keypad and five levels of help, from a solved example to a new situation without hints
@@ -65,7 +77,7 @@ Nothing is half done.
 - Every page, game and film laid out for a narrow screen and fingers, also with the phone on its side
 - Settings: colours, sound, narrator, vibration, installing, and putting the progress of two devices together
 - Seven stages: guess, discover, play, dig, teach, invent, prove. No typing needed except for one sentence per idea. Whoever knows a topic can prove it without the lesson
-- 51 games and 14 code missions with up to three stars, all reachable under Build, Games
+- 56 games and 14 code missions with up to three stars, all reachable under Build, Games
 - One-page sheet for every lesson: at the end of the lesson, on the map, in the Library, on top of a question, and printable on one A4 page
 - Explanation cards in Discover: picture, three short lines, a comparison, then the question
 - One rating: the sum of all topics, 100 points each, from six kinds of thinking. It counts everything the app can check, only what is proven, and only what will be left in a month. 22 of the 100 points can only be won by designing something. With a check of itself, titles, history, a table of every topic by every kind of thinking, strengths and weaknesses, and how somebody learns
@@ -76,7 +88,7 @@ Nothing is half done.
 - Simulated learners that show whether the rating tells the truth
 - Pool of about 3,600 kinds of questions, chosen to fit the learner, and other questions when a stage is repeated
 - Practice: a round the coach puts together, one topic, one kind of thinking, open mistakes, the Climb, and a checkpoint for every unit
-- 48 principles, and Build, Ideas, which combines them with 24 real problems and 16 twists
+- 53 principles, and Build, Ideas, which combines them with 24 real problems and 16 twists
 - Library with sheets, a search over words and formulas, and the full text, photos, sources and videos
 - Design for light and dark
 - Old saves are converted when they are opened, and a test proves that nothing is lost

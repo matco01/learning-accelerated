@@ -93,12 +93,12 @@ Everybody's score changed with this. The app stores what somebody can do and not
 
 No. The films are drawn by code instead of being stored as videos, and the questions make their own numbers.
 
-| | Today, 48 lessons | Everything, 475 lessons (estimate) |
+| | Today, 53 lessons | Everything, 475 lessons (estimate) |
 |---|---|---|
-| Lessons, films, questions, games | 1.2 MB | 12 to 19 MB (25 to 40 KB each) |
+| Lessons, films, questions, games | 2.0 MB | 12 to 19 MB (25 to 40 KB each) |
 | The app itself, fonts, icons | 0.7 MB | 1 to 2 MB |
 | Photos | 5 MB (27 photos, 190 KB each) | about 40 MB (one per lesson, 80 KB each) |
-| **Together** | **about 7 MB** | **about 60 MB, and 20 MB without photos** |
+| **Together** | **about 8 MB** | **about 60 MB, and 20 MB without photos** |
 
 For comparison: one single minute of HD video at 5 megabits per second has 37 MB.
 

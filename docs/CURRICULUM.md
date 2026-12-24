@@ -2,7 +2,7 @@
 
 Second version, December 2026. The first one had 164 lessons, was mostly written first and compared with university courses afterwards. This one goes the other way round: **take the courses, find their core ideas and typical problems, and build every unit so that the learner can solve these problems at the end.**
 
-Built so far: 48 lessons and 2 workshops. **Bold** lessons exist already.
+Built so far: 53 lessons and 2 workshops. **Bold** lessons exist already.
 
 ## The size
 
@@ -11,8 +11,8 @@ Built so far: 48 lessons and 2 workshops. **Bold** lessons exist already.
 | Maths, shared by all three | 5 | 48 | 0 |
 | Hardware | 18 | 164 | 26 |
 | Software | 13 | 154 | 13 |
-| AI | 12 | 109 | 9 |
-| **Together** | **48** | **475** | **48** |
+| AI | 12 | 109 | 14 |
+| **Together** | **48** | **475** | **53** |
 
 The time, without recall. A lesson takes about 18 minutes, a problem set 40, a first build 30 and an open challenge 45:
 
@@ -653,7 +653,7 @@ You can then: calculate the line that fits best; read from two curves whether a 
 - **Learning**: How does a machine learn from its mistakes?
 - The best line: How do you predict a price?
 - Yes or no: How does a line become a decision?
-- Measuring error: Why is a confident mistake so expensive?
+- **Measuring error**: Why is a confident mistake so expensive?
 - Learning by heart: How do you stop a model from memorising?
 - Data and honest tests: How do people fool themselves with good results?
 - Counting instead of calculating: How far do simple chances get you?
@@ -671,7 +671,7 @@ You can then: calculate the share of every weight in a mistake by hand; say why 
 - **Neuron**: What is an AI model, really?
 - **Deep networks**: Why do many simple neurons together become powerful?
 - The bend: Why is a network without a bend only a line?
-- Backpropagation: How does every weight find out its share of the blame?
+- **Backpropagation**: How does every weight find out its share of the blame?
 - A good start: Why must the first weights be neither big nor small nor equal?
 - Better steps: How do you get down a valley faster than with small steps?
 - Keeping signals alive: Why did very deep networks not learn at all, and what changed that?
@@ -708,9 +708,9 @@ You can then: calculate attention for three words by hand; follow the shapes thr
 - Reading one after the other: Why did models forget the start of a sentence?
 - **Attention**: How does a model know what "it" refers to?
 - Many heads: What do you gain from looking in several ways at once?
-- Order: How does a model know which word came first?
-- The whole transformer: How do all the parts fit together?
-- Training a small language model: What happens in it between nonsense and sentences?
+- **Order**: How does a model know which word came first?
+- **The whole transformer**: How do all the parts fit together?
+- **Training a small language model**: What happens in it between nonsense and sentences?
 - **Writing text**: How does predicting the next word turn into writing?
 
 First build: a tiny language model that trains in the app and writes in the style of your text. Challenge: the best model with 10,000 weights.

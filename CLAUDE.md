@@ -13,7 +13,7 @@ One Claude Code session works at a time. When one account runs out of usage, the
 ## Commands
 
 - `npm start` or `Start Learning.cmd`: start the server on 127.0.0.1:4317 and open the window
-- `npm test`: logic, lessons, maps, saved state and the phone build, about 6 seconds, most of it for the challenge that simulates a whole night
+- `npm test`: logic, lessons, maps, saved state and the phone build, about 10 seconds, most of it for the small language model that is trained in a test
 - `npm run build`: makes the phone version in `dist/`, which is not in git
 - `node tools/icons.mjs`: draws the phone icons again after a change of `app/icon.svg`
 - `node tools/learners.mjs`: simulated learners, about 2 seconds. Compares what they really know with their rating. Run it before and after every change of `rating.js`, `coach.js` or `choose` in `bank.js`
@@ -62,6 +62,7 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `app/core/sweep.js`, `app/core/tiny.js`, `app/core/naming.js` | What three open challenges run: a robot that cleans rooms, a tiny network that really learns, a machine that invents names |
 | `app/core/steps.js`, `app/walker.js` | Goes through a small program line by line: what each line does, what lies in each variable, which lamps are on. `walk` calculates, `runner` shows it. Knows only the parts of JavaScript that the first lessons teach, and a test compares it with real JavaScript |
 | `app/core/reader.js`, `app/sims/reader.js` | The game "Lamps by code", with one set of six levels for each of the five first coding lessons: predict, fill gaps, put in order, find the mistake |
+| `app/core/minds.js`, `app/sims/minds.js` | The five games about language models: a forecast, blame that flows back, clock hands, a small transformer, and a letter model that really learns. The first file calculates, the second one draws |
 | `app/core/physics.js`, `app/core/shops.js` | Rules of the games about crystals, motors and voltage; progress in the workshops |
 | `app/symbols.js`, `app/parts.js`, `app/core/rings.js` | Circuit symbols and moving current, for films and the board; the same parts as they really look; the colour rings of a resistor from its value |
 | `app/sims/views.js` | Drawings that several games share: a chip, memory, the cut through a transistor, a voltage converter, heat |

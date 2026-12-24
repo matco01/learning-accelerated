@@ -18,7 +18,7 @@ const measure = memo((v, d) => {
 const tableOf = memo((list, mix, n) => [...learn(wordsOf({ list, mix }), n)]), samples = memo((list, d) => invent({ ...d, list }, 7, 11).out), big = w => w[0].toUpperCase() + w.slice(1);
 
 export default {
-  id: 'names', unit: 'language', bench: 'kit', name: 'Names that do not exist', time: '20 to 40 minutes', from: 'generation', uses: ['generation', 'patterns'],
+  id: 'names', unit: 'language', bench: 'kit', name: 'Names that do not exist', time: '20 to 40 minutes', from: 'generation', uses: ['generation', 'patterns', 'sentences'],
   about: 'Build a machine that has read a list of names and invents new ones. It works like a large language model, only so small that you can watch it think.',
   make: r => { const [list, rows, letters, sound, fresh] = pick(r, ROUNDS), v = { list, rows, letters, sound, fresh }; return { ...v, usable: Math.floor(top(v) * 0.8) }; },
   goal: v => `Build a machine that invents names for ${WHAT[v.list][0]}. As many as possible should be usable: new, easy to say, and no two the same.`,
