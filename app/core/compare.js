@@ -1,6 +1,7 @@
 // Comparing with other people who have the app. A card is one short text: who somebody is, what they know, and how fast it fades.
 // Nothing is sent by itself. The learner copies the text, and whoever gets it pastes it into the app.
-import { pointsOf, total } from './rating.js';
+// A card holds the plain points of every topic and their sums. What people see of them is on the scale of the rating: n in the list.
+import { pointsOf, total, scaled } from './rating.js';
 
 const hash = (t, size) => { let x = 7; for (const c of t) x = (Math.imul(x, 31) + c.codePointAt(0)) >>> 0; return (x % 36 ** size).toString(36).padStart(size, '0'); };
 // Three letters for a topic or a subject. Cards stay short that way, and still work when new lessons appear.
@@ -35,7 +36,7 @@ export function aged(c, day) {
 }
 // Everybody in one list, the most points first. by: only the points of one subject. Whoever has the same number shares a place.
 export function ranked(cards, day, by = '') {
-  const all = cards.map(c => aged(c, day)).map(c => ({ ...c, n: by ? c.subjects[by] || 0 : c.r })).sort((a, b) => b.n - a.n || (a.id < b.id ? -1 : 1)); let place = 1;
+  const all = cards.map(c => aged(c, day)).map(c => ({ ...c, n: scaled(by ? c.subjects[by] || 0 : c.r) })).sort((a, b) => b.n - a.n || (a.id < b.id ? -1 : 1)); let place = 1;
   return all.map((c, i) => { if (i && c.n < all[i - 1].n) place = i + 1; return { ...c, place }; });
 }
 // A new card of the same person replaces the old one.

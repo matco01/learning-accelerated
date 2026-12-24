@@ -8,7 +8,7 @@ import { challenges } from '../content/challenges/index.js';
 import { bestRun, handed, isBack } from '../core/designs.js';
 import { designWorth } from '../core/coach.js';
 import { screen, loop } from '../film.js';
-import { topicOf } from '../rank.js';
+import { topicOf, gain } from '../rank.js';
 import { isDone, pageHead } from '../subjects.js';
 
 // One thing to build: its picture, what it is, and how far it is. The pictures only move while the mouse is on them, or a finger.
@@ -21,7 +21,7 @@ function card({ href, track, draw, name, about, time, gain, uses, now, done }, o
 }
 export function build(onLeave) {
   const day = today();
-  const design = c => { const r = state.designs[c.id], best = bestRun(r), back = isBack(r, day); return card({ href: '#/challenge/' + c.id, track: unitById[c.unit].track, draw: (g, t) => c.draw(g, t), name: c.name, about: c.about, time: c.time, uses: c.uses, gain: !best || back ? Math.max(1, Math.round(c.uses.reduce((a, x) => a + designWorth(topicOf(x), day), 0))) : 0, now: back ? 'Back with new numbers' : r && !handed(r) ? 'Begun' : best ? `${Math.round(best * 100)} of 100` : '', done: best && !back && handed(r) }, onLeave); };
+  const design = c => { const r = state.designs[c.id], best = bestRun(r), back = isBack(r, day); return card({ href: '#/challenge/' + c.id, track: unitById[c.unit].track, draw: (g, t) => c.draw(g, t), name: c.name, about: c.about, time: c.time, uses: c.uses, gain: !best || back ? Math.max(1, gain(c.uses.reduce((a, x) => a + designWorth(topicOf(x), day), 0))) : 0, now: back ? 'Back with new numbers' : r && !handed(r) ? 'Begun' : best ? `${Math.round(best * 100)} of 100` : '', done: best && !back && handed(r) }, onLeave); };
   const shop = w => { const r = state.shops[w.id], n = Object.keys(r?.steps || {}).length; return card({ href: '#/workshop/' + w.id, track: unitById[w.id].track, draw: (g, t) => w.draw(g, r?.d || {}, t, () => true), name: w.name, about: w.about, time: w.time, uses: w.uses, now: r?.doneAt ? 'Finished' : n ? `Step ${n + 1} of ${w.steps.length}` : '', done: !!r?.doneAt }, onLeave); };
   return h('div', { class: 'page' }, pageHead('Build', '#/build'),
     h('section', {}, h('h2', {}, 'Open challenges'), h('p', { class: 'soft' }, 'A goal and limits, and no steps. How you do it is up to you, and there is more than one way that works.'), h('div', { class: 'projects' }, challenges.map(design))),

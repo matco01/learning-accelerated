@@ -29,7 +29,7 @@ test('the number of others fades like the own one, also on an old card', () => {
 });
 test('everybody in one list: the most points first, for everything and for one subject', () => {
   const p = (id, d, r, hardware) => ({ id, name: id, day: d, r, later: [80, 40, 30, 20, 20, 20], subjects: { hardware, ai: r - hardware }, topics: {} }), list = [p('a', day, 100, 10), p('b', day, 90, 90), p('c', day - 3, 113, 0), p('d', day, 40, 40)];
-  assert.deepEqual(X.ranked(list, day).map(x => [x.id, x.n, x.place]), [['a', 100, 1], ['b', 90, 2], ['c', 90, 2], ['d', 40, 4]]); assert.deepEqual(X.ranked(list, day, 'hardware').map(x => [x.id, x.n, x.place]), [['b', 90, 1], ['d', 40, 2], ['a', 10, 3], ['c', 0, 4]]);
+  assert.deepEqual(X.ranked(list, day).map(x => [x.id, x.n, x.place]), [['a', 400, 1], ['b', 370, 2], ['c', 370, 2], ['d', 194, 4]]); assert.deepEqual(X.ranked(list, day, 'hardware').map(x => [x.id, x.n, x.place]), [['b', 370, 1], ['d', 194, 2], ['a', 55, 3], ['c', 0, 4]]);
 });
 test('a new card replaces the old one of the same person, and the differences are right', () => {
   const a = { id: 'x1', name: 'Ann', day, r: 50, topics: { atoms: 50 } }, b = { ...a, name: 'Anna', day: day + 3, r: 70 }, list = X.addFriend(X.addFriend([], a), b); assert.deepEqual(list, [b]); assert.deepEqual(X.addFriend(list, a), [b], 'an old card must not replace a newer one'); assert.equal(X.addFriend(list, { ...a, id: 'x2' }).length, 2, 'two people with the same name');

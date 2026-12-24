@@ -8,7 +8,7 @@ import { toRecall } from '../core/coach.js';
 import { since, titleOf } from '../core/rating.js';
 import { films } from '../films.js';
 import { preview, screen, loop } from '../film.js';
-import { rating, num, signed, nowIn, pointsIn } from '../rank.js';
+import { rating, gain, num, signed, nowIn, pointsIn } from '../rank.js';
 import { known, isDone, moves, moveRow, subjectCard, ROUND } from '../subjects.js';
 import { everyone } from './compare.js';
 import { daySquares } from '../calendar.js';
@@ -16,7 +16,7 @@ import { daySquares } from '../calendar.js';
 export const due = () => toRecall(state, today(), known().map(l => l.id));
 
 // The topics of the next recall. The full part of a bar would still be there in a month, the pale part is what a recall saves.
-const fading = () => h('ul', { class: 'fadelist' }, due().slice(0, ROUND).map(({ id, worth }) => { const now = Math.max(nowIn(id), pointsIn(id), 1); return h('li', { class: byId[id].track }, icon(id), h('b', {}, byId[id].short), h('span', {}, worth ? `+${worth}` : 'keeps it'), h('span', { class: 'rbar', 'aria-hidden': 'true' }, h('i', { style: `width:${now}%;--left:${Math.round(pointsIn(id) / now * 100)}%` }))); }));
+const fading = () => h('ul', { class: 'fadelist' }, due().slice(0, ROUND).map(({ id, worth }) => { const now = Math.max(nowIn(id), pointsIn(id), 1); return h('li', { class: byId[id].track }, icon(id), h('b', {}, byId[id].short), h('span', {}, gain(worth) ? `+${gain(worth)}` : 'keeps it'), h('span', { class: 'rbar', 'aria-hidden': 'true' }, h('i', { style: `width:${now}%;--left:${Math.round(pointsIn(id) / now * 100)}%` }))); }));
 // The best thing to do now. The picture belongs to it: the topics that fade, what is built, or a scene from the lesson.
 const KIND = { recall: 'Keep what you know', shop: 'Workshop', design: 'Open challenge', set: 'Problem set', gate: 'Checkpoint', mistakes: 'Your mistakes', weak: 'Practice', gap: 'Practice' };
 function stage(m, fresh, onLeave) {
@@ -29,8 +29,8 @@ function stage(m, fresh, onLeave) {
     h('p', { class: 'eyebrow' }, l ? `${trackById[l.track].name}, lesson ${own.indexOf(l) + 1} of ${own.length}` : KIND[m.kind]), h('h2', {}, l ? l.title : m.name.replace(/^(Problem set|Checkpoint): /, '')), h('p', {}, inline(about)),
     h('div', { class: 'leadacts' }, h('a', { class: 'btn primary main', href: m.href }, fresh ? 'Start with one atom' : m.go), fresh ? null : h('p', { class: 'leadgain' }, m.gain ? h('b', { class: 'pt' }, `+${m.gain}`) : null, h('span', {}, `${m.min} minutes`)))));
 }
-// Shown once, after the meaning of the number has changed.
-const changed = () => { const box = h('div', { class: 'newsbox' }, icon('progress'), h('p', {}, h('b', {}, 'Your number counts differently now. '), `It was ${num(state.rating.was)} and is ${num(rating())}. Nothing you know is lost, but creating counts more: 22 of the 100 points of a topic now come from open challenges, where you design something of your own. Calculating counts more too, and knowing facts less.`), btn('Got it', () => { delete state.rating.was; save(); box.remove(); }, 'small')); return box; };
+// Shown once, after the scale of the number has changed.
+const changed = () => { const box = h('div', { class: 'newsbox' }, icon('progress'), h('p', {}, h('b', {}, 'Your number has a new scale. '), `It was ${num(state.rating.was)} and is ${num(rating())} now. What you know has not changed. The number starts at 0 and works a little like in chess: 800 is meant as average, 1,200 as above average, and 400 points more mean knowing about twice as much. `, h('a', { href: '#/progress/how' }, 'What the numbers mean')), btn('Got it', () => { delete state.rating.was; save(); box.remove(); }, 'small')); return box; };
 const steps = () => h('section', { class: 'seven' }, h('h2', {}, 'How each lesson works'), h('ol', {}, STAGES.map(x => h('li', {}, icon(x.id), h('b', {}, x.name), h('span', {}, x.about)))));
 // The people around the learner in the ranking, at most four of them.
 function people() {

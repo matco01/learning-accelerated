@@ -88,9 +88,16 @@ test('the rating is the sum of all topics, and a week adds up', () => {
   const w = R.since(s.rating, day, 7); assert.equal(w.won + w.lost + w.faded, w.change); assert.ok(w.won > 0 && w.lost <= 0 && w.faded <= 0); assert.equal(w.answers, 19); assert.deepEqual(R.since(R.blankRating(), day), { change: 0, won: 0, lost: 0, faded: 0, answers: 0 });
   for (const k of R.KINDS) { const [a, n] = R.bySkill(s.rating, k, day); assert.ok(a > 0 && a <= n && n === 2 * R.SKILLS[k].max); } assert.equal(R.KINDS.reduce((a, k) => a + R.SKILLS[k].max, 0), R.FULL);
 });
+test('the scale: from 0, 400 points more are twice as much, and everything people see fits together', () => {
+  assert.equal(R.scaled(0), 0); assert.equal(R.scaled(-5), 0); for (const [sum, r] of [[100, 400], [300, 800], [700, 1200], [1500, 1600], [3100, 2000], [6300, 2400]]) { assert.equal(R.scaled(sum), r); assert.ok(Math.abs(R.needed(r) - sum) < 1e-6); assert.equal(R.scaled(2 * (sum + 100) - 100), r + 400); }
+  for (let i = 1; i <= 6000; i++) { assert.ok(R.scaled(i) >= R.scaled(i - 1)); assert.ok(R.brings(i, 33) <= R.brings(i - 1, 33) + 1); }
+  // Both parts of a day are exactly its change, right answers never cost anything, and wrong ones never bring anything.
+  const r = rng(5); for (let i = 0; i < 2000; i++) { const start = Math.floor(r() * 3000), won = Math.floor(r() * 60), lost = -Math.floor(r() * Math.min(20, start + won)), [, v, n, w, l] = R.seenDay([day, start + won + lost, 7, won, lost]); assert.ok(w >= 0 && l <= 0 && n === 7); assert.equal(v - w - l, R.scaled(start)); }
+  for (let i = 1; i < R.MEANS.length; i++) assert.ok(R.MEANS[i][0] > R.MEANS[i - 1][0] && R.TITLES.some(t => t[0] === R.MEANS[i][0]), 'every meaning stands next to a title'); assert.deepEqual([0, 399, 400, 800, 1199, 1200, 9999].map(R.meaningOf), ['Just started', 'Just started', 'Beginner', 'Average', 'Average', 'Above average', 'Among the best']);
+});
 test('titles start with the first lesson and leave room for the whole curriculum', () => {
-  for (let i = 1; i < R.TITLES.length; i++) assert.ok(R.TITLES[i][0] > R.TITLES[i - 1][0]); assert.ok(R.TITLES.at(-2)[0] > lessons.length * 60 && R.TITLES.at(-1)[0] <= 16400 * 0.6);
-  assert.equal(R.titleOf(0).name, 'Newcomer'); assert.equal(R.titleOf(39).name, 'Explorer'); assert.equal(R.titleOf(1e5).next, undefined); for (const r of [0, 29, 30, 777, 1e5]) { const t = R.titleOf(r); assert.ok(t.part >= 0 && t.part <= 1); if (t.next) assert.ok(t.next.at > r); }
+  for (let i = 1; i < R.TITLES.length; i++) assert.ok(R.TITLES[i][0] > R.TITLES[i - 1][0]); assert.ok(R.needed(R.TITLES.at(-2)[0]) > lessons.length * 60 && R.needed(R.TITLES.at(-1)[0]) <= 16400 * 0.6);
+  assert.equal(R.titleOf(0).name, 'Newcomer'); assert.equal(R.titleOf(R.scaled(33)).name, 'Explorer'); assert.equal(R.titleOf(1e5).next, undefined); for (const r of [0, 29, 30, 777, 1e5]) { const t = R.titleOf(r); assert.ok(t.part >= 0 && t.part <= 1); if (t.next) assert.ok(t.next.at > r); }
   assert.deepEqual([0, 1, 30, 50, 84, 100].map(R.levelOf), ['not started', 'just begun', 'getting there', 'solid', 'strong', 'mastered']);
 });
 test('how somebody learns: first tries, hard questions, what stays, and knowing what you know', () => {

@@ -51,7 +51,7 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `app/content/forge.js` | Problems, twists, and worries with their tests |
 | `app/content/media.js`, `app/media/` | Photos with caption, question, author and licence, and YouTube videos |
 | `app/core/` | Logic without interface. `state.js`: saved state, what counts as learned, and `merge` for the progress of two devices. `tree.js`: where everything goes on a map. `drills.js` and `hard.js`: fresh problems with a difficulty. `bank.js`: makes about 74 kinds of questions per lesson and picks the next one. `games.js`: game rules and levels. Also gates, tiny computer, AI maths, code missions |
-| `app/core/rating.js` | The rating: 100 points per topic for what will be left in a month, six kinds of thinking, forgetting, the margin, titles. The top of the file explains how it works |
+| `app/core/rating.js` | The rating: 0 to 100 per topic for what will be left in a month, six kinds of thinking, forgetting, the margin. And the scale of the big number, its meanings and titles. The top of the file explains how it works |
 | `app/core/coach.js` | What to do next: which topics to recall when, gaps, open mistakes, strengths and weaknesses, and how many points something brings |
 | `app/core/help.js` | How much help somebody gets with a problem, 0 to 4 for each topic, and when it changes |
 | `app/core/designs.js` | Open challenges: rounds with own numbers, judging a design, when a challenge comes back, and which decisions are asked |
@@ -146,6 +146,7 @@ The map, start page, tabs, rating, practice and library follow by themselves. Th
 - `asked` in the saved state refers to question ids such as `atoms/case2`, made from the position in the bank file. So add new facts at the end of a list.
 - A card holds three letters for each lesson id. If its format changes, use a new mark instead of `LA5`, so that older ones are recognised. `LA1` to `LA4` were earlier formats.
 - `me` in the saved state is who somebody is for others: a random `id` and a name. Two devices of one person keep the same `id` after `merge`.
+- Everything in the saved state, in `rating.js` and on the cards is the plain sum of topics. Only what people see is on the scale: `rating()`, `gain()` and `points()` in `rank.js`, `scaled`, `brings` and `seenDay` in `rating.js`. A place that shows a plain sum as points is a mistake. Topics always show 0 to 100.
 - The rating is stored as ability, uncertainty and memory per topic, not as points. So a better formula also corrects the points of the past. If that changes the number a learner knows, tell them once on the start page, like `rating.was` does.
 
 ## Working with the user

@@ -14,7 +14,7 @@ import { toRecall, gaps, mistakes, promise, usual, designWorth, problemWorth } f
 import { plan, wirePath } from './core/tree.js';
 import { poolOf } from './content/bank.js';
 import { deeper, courseName, lectureName } from './content/schools.js';
-import { bar, dial, lights, kindList, pointsIn, nowIn, knownIn, topicOf, rating, num, level, isFading } from './rank.js';
+import { bar, dial, lights, kindList, pointsIn, nowIn, knownIn, topicOf, rating, gain, num, level, isFading } from './rank.js';
 
 export const isDone = l => !!state.lessons[l.id]?.doneAt;
 const begun = l => !isDone(l) && doneCount(state, l.id) > 0;
@@ -38,7 +38,7 @@ export const openMistakes = (ids = known().map(l => l.id)) => mistakes(state, id
 const names = ids => { const list = ids.map(id => byId[id].short), n = list.length <= 3 ? list.length : 2, some = n > 1 && list.slice(0, n).some(x => /,| and /.test(x)) ? 1 : n, rest = list.length - some; return rest ? `${list.slice(0, some).join(', ')} and ${rest} more` : some < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list.at(-1); };
 // How many topics fit into one round of recall.
 export const ROUND = 5;
-// What is worth doing now, the best first. gain: about how many points it brings. min: about how many minutes it takes.
+// What is worth doing now, the best first. gain: about how many points it brings, first as points in topics, and at the end on the scale. min: about how many minutes it takes.
 // Fading topics come before new ones, because recall keeps more knowledge per minute than anything else. After two new lessons on one day, practice is better than a third.
 export function moves() {
   const day = today(), ids = known().map(l => l.id), list = [], due = toRecall(state, day, ids), some = due.slice(0, ROUND), learnedToday = lessons.filter(l => state.lessons[l.id]?.doneAt && dayNumber(new Date(state.lessons[l.id].doneAt)) === day).length, add = x => list.push(x);
@@ -53,7 +53,7 @@ export function moves() {
   const seen = new Set(some.map(x => x.id)), learned = lessons.filter(isDone).map(l => l.id);
   for (const id of learned.filter(id => knownIn(id) < 40 && !seen.has(id)).sort((a, b) => knownIn(a) - knownIn(b)).slice(0, 2)) { seen.add(id); add({ kind: 'weak', topic: id, name: `${byId[id].short} again`, about: `You would know only ${knownIn(id)} of 100 questions today`, href: '#/practice/' + id, go: 'Ten questions', gain: promise(topicOf(id), day), min: 4, rank: 65 }); }
   for (const g of gaps(state, day, learned, needs).filter(g => g.skill !== 'build').slice(0, 12)) { if (seen.has(g.id) || list.filter(x => x.kind === 'gap').length >= 3) continue; seen.add(g.id); add({ kind: 'gap', topic: g.id, skill: g.skill, name: `${SKILLS[g.skill].name}: ${byId[g.id].short}`, about: g.tested ? `${g.has} of 100 so far. ${g.above > 1 ? `${g.above} later topics build on it` : SKILLS[g.skill].about}` : 'Not shown yet', href: `#/practice/${g.id}/${g.skill}`, go: 'Train it', gain: Math.max(2, Math.round(g.miss * 0.35)), min: 4, rank: 50 - list.length }); }
-  return list.sort((a, b) => b.rank - a.rank);
+  for (const m of list) if (m.gain) m.gain = Math.max(1, gain(m.gain)); return list.sort((a, b) => b.rank - a.rank);
 }
 // One line of such a list.
 export const moveRow = (m, cls = '') => h('li', { class: cls || null }, h('a', { href: m.href, class: byId[m.topic || m.lesson?.id || m.shop?.from || m.design?.from]?.track }, h('i', {}, icon({ recall: 'leaf', lesson: m.lesson?.id, shop: 'bench', design: 'invent', set: 'calc', gate: 'flag', mistakes: 'replay', weak: 'dig', gap: 'up', forge: 'invent' }[m.kind])), h('span', { class: 'movetext' }, h('b', {}, m.name), h('span', {}, m.about)), h('span', { class: 'movegain' }, m.gain ? h('b', {}, `+${m.gain}`) : null, h('span', {}, `${m.min} min`))));

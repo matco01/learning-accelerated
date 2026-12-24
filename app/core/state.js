@@ -23,11 +23,13 @@ export const key = b => `${b.kind}-${b.id}${b.levels ? '-' + b.levels[0] : ''}`;
 
 // Version 1 had other steps and typed answers. Version 2 had another rating. Everything is kept, and finished steps stay finished.
 // poolOf(lesson) gives the questions of a lesson, to know how hard the answered ones were.
-export function upgrade(old, lessons, poolOf = () => []) {
+export function upgrade(old, lessons, poolOf = () => [], today = dayNumber()) {
   const b = blank(), s = { ...b, ...structuredClone(old), lab: { ...b.lab, ...structuredClone(old.lab || {}) } };
   // Version 0.7 of the app had duels, a level test and questions from studies for one day. Nothing of what somebody learned is in these fields.
   delete s.duels; delete s.world; delete s.rating.level; for (const [id, T] of Object.entries(s.rating.topics || {})) { delete T.g; delete T.lv; if (!T.n) delete s.rating.topics[id]; }
-  s.friends = s.friends.filter(f => f.id && f.later); if (old.version === 5) return s;
+  s.friends = s.friends.filter(f => f.id && f.later);
+  // Until version 0.15 the number was the plain sum of all topics. Nothing in the save changes, only how the number is shown. R.was is the number the learner knew.
+  if (old.version === 5) { const R = s.rating; if (!R.scale) { R.scale = 1; if (R.n) R.was = total(R, today); } return s; }
   s.version = 5; if (old.version >= 3) return reweigh(s, old.version); if (old.version === 2) return replay(s, lessons, poolOf);
   for (const l of lessons) {
     const r = s.lessons[l.id]; if (!r) continue;

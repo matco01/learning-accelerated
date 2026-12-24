@@ -1,5 +1,6 @@
 // The rating: how much you will still know and can do in a month, as far as the app can prove it.
-// Every topic is worth up to 100 points, and the rating is the sum of all topics. 70 of them come from questions, 8 from games and workshops,
+// Every topic goes from 0 to 100, and the sum of all topics is put on one scale, see "The scale" below. Everything in this file and in the saved state is such a sum.
+// Only what people see is on the scale. 70 of the 100 points of a topic come from questions, 8 from games and workshops,
 // and 22 from open challenges: something of your own that keeps all limits. Half of the 78 points for questions and games mean:
 // of 100 questions about it, from easy to hard and of all kinds, you would know at least 50 in a month, even without practice.
 // Why in a month and not now: right after a lesson everybody knows a lot, and much of it is gone soon. Only what stays can be compared.
@@ -27,8 +28,18 @@ export const asked = k => SKILLS[k].max - (SKILLS[k].own || 0); const ASKED = KI
 // What each number of points in a topic is called.
 export const LEVELS = [[0, 'not started'], [1, 'just begun'], [25, 'getting there'], [50, 'solid'], [70, 'strong'], [85, 'mastered']];
 export const levelOf = p => LEVELS.findLast(x => p >= x[0])[1];
-// The titles of the whole rating. A good lesson brings about 35 points on its first day, and recalls on later days bring it to 60 and more.
-export const TITLES = [[0, 'Newcomer'], [15, 'Explorer'], [100, 'Apprentice'], [250, 'Tinkerer'], [500, 'Maker'], [850, 'Builder'], [1300, 'Engineer'], [1900, 'Specialist'], [2600, 'Expert'], [4500, 'Master'], [8000, 'Inventor']];
+// The scale. It starts at 0, and STEP points more mean knowing about twice as much, a little like in chess, where 400 points more mean ten times the chance to win.
+// So it does not matter how many topics the app has: the numbers keep their meaning when new ones come. scale: exactly. scaled: as people see it. needed: the sum of topics behind a number.
+const STEP = 400, BASE = 100; export const scale = sum => STEP * Math.log2(1 + Math.max(0, sum) / BASE), scaled = sum => Math.round(scale(sum)), needed = r => BASE * (2 ** (r / STEP) - 1);
+// What some points in topics are worth on the scale for somebody who has this sum. The same lesson moves a high number less than a low one.
+export const brings = (sum, more) => scaled(sum + more) - scaled(sum);
+// A day of R.days as people see it: [day, rating in the evening, answers, won, lost]. Both parts together are exactly what changed on that day.
+export const seenDay = ([d, v, n, won, lost]) => [d, scaled(v), n, scaled(v - lost) - scaled(v - lost - won), scaled(v) - scaled(v - lost)];
+// What a number on the scale means. The user wants 800 to be average and 1200 above average. Nobody has measured that yet: it is an estimate, and "How it works" says so.
+export const MEANS = [[0, 'Just started'], [400, 'Beginner'], [800, 'Average'], [1200, 'Above average'], [1600, 'Strong'], [2000, 'Outstanding'], [2400, 'Among the best']];
+export const meaningOf = r => MEANS.findLast(x => r >= x[0])[1];
+// The titles of the whole rating, as numbers on the scale. A good lesson brings about 33 of 100 on its first day, and recalls on later days bring it to 60 and more.
+export const TITLES = [[0, 'Newcomer'], [50, 'Explorer'], [400, 'Apprentice'], [600, 'Tinkerer'], [800, 'Maker'], [1000, 'Builder'], [1200, 'Engineer'], [1600, 'Specialist'], [2000, 'Expert'], [2200, 'Master'], [2400, 'Inventor']];
 export function titleOf(r) { let i = 0; while (TITLES[i + 1] && r >= TITLES[i + 1][0]) i++; const next = TITLES[i + 1]; return { name: TITLES[i][1], level: i, r, next: next && { name: next[1], at: next[0] }, part: next ? (r - TITLES[i][0]) / (next[0] - TITLES[i][0]) : 1 }; }
 
 // What is assumed about somebody who never answered a question about a topic: roughly a beginner (m), and very unsure (v: the square of the error).
@@ -36,7 +47,8 @@ export function titleOf(r) { let i = 0; while (TITLES[i + 1] && r >= TITLES[i + 
 export const NEW = { m: 500, v: 600 ** 2, c: 200 ** 2 }; const LOW = { v: 60 ** 2, c: 80 ** 2 }, SURE = 0.2, USUAL = 850;
 // Even who knows an answer taps the wrong one now and then.
 export const SLIP = 0.03;
-export const blankRating = () => ({ v: 5, n: 0, peak: 0, topics: {}, first: [0, 0], back: [0, 0], line: [], days: [], check: {} });
+// scale: which scale the learner knows. Older saves have none, so the start page explains it once.
+export const blankRating = () => ({ v: 5, scale: 1, n: 0, peak: 0, topics: {}, first: [0, 0], back: [0, 0], line: [], days: [], check: {} });
 export const blankTopic = day => ({ m: NEW.m, v: NEW.v, n: 0, day, a: 1, s: 1, k: {} });
 // A topic counts as started after the first answer.
 export const started = T => !!T && T.n > 0;
@@ -148,8 +160,8 @@ const DESIGN = 1350; export function design(s, key, ids, score, day) {
 // The first answers in a new topic say how fast somebody catches on. Answers after some days without the topic say how long it stays.
 export const NEWEST = 12, AWAY = 3;
 
-// What the last days brought: won by right answers, lost by wrong ones, and faded in between.
+// What the last days brought, on the scale: won by right answers, lost by wrong ones, and faded in between.
 export function since(R, day, days = 7) {
-  const now = total(R, day), from = [...R.days].reverse().find(d => d[0] <= day - days), then = from ? from[1] : 0, own = R.days.filter(d => d[0] > day - days), won = own.reduce((a, d) => a + d[3], 0), lost = own.reduce((a, d) => a + d[4], 0), change = now - then;
+  const now = scaled(total(R, day)), from = [...R.days].reverse().find(d => d[0] <= day - days), then = from ? scaled(from[1]) : 0, own = R.days.filter(d => d[0] > day - days).map(seenDay), won = own.reduce((a, d) => a + d[3], 0), lost = own.reduce((a, d) => a + d[4], 0), change = now - then;
   return { change, won, lost, faded: Math.min(0, change - won - lost), answers: own.reduce((a, d) => a + d[2], 0) };
 }

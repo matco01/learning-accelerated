@@ -5,7 +5,7 @@ import { state, replaceState, mergeState, push, isState, today } from '../store.
 import { lessons } from '../content/index.js';
 import { poolOf } from '../content/bank.js';
 import { upgrade } from '../core/state.js';
-import { total } from '../core/rating.js';
+import { total, scaled } from '../core/rating.js';
 import { soundsOn, setSounds, canBuzz, buzzOn, setBuzz, sfx } from '../fx.js';
 import { voiceOn, setVoice } from '../film.js';
 import { themeNow, setTheme } from '../theme.js';
@@ -15,7 +15,7 @@ const device = () => HOSTED ? 'device' : 'PC';
 function toggle(name, about, on, set) { const b = h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-checked': String(on()), onclick: () => { set(!on()); b.setAttribute('aria-checked', String(on())); } }, h('span', {}, h('b', {}, name), about), h('i', { 'aria-hidden': 'true' })); return b; }
 
 // What a save holds, in a few words, so that nobody picks the wrong one.
-const describe = s => { const n = Object.values(s.lessons).filter(r => r.doneAt).length, last = Math.max(0, ...Object.keys(s.log || {}).map(Number)); return `${n} ${n === 1 ? 'lesson' : 'lessons'} learned, ${s.rating.n.toLocaleString('en')} ${s.rating.n === 1 ? 'answer' : 'answers'}, rating ${total(s.rating, today()).toLocaleString('en')}${last ? `, last used ${new Date(last * 864e5).toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' })}` : ''}`; };
+const describe = s => { const n = Object.values(s.lessons).filter(r => r.doneAt).length, last = Math.max(0, ...Object.keys(s.log || {}).map(Number)); return `${n} ${n === 1 ? 'lesson' : 'lessons'} learned, ${s.rating.n.toLocaleString('en')} ${s.rating.n === 1 ? 'answer' : 'answers'}, rating ${scaled(total(s.rating, today())).toLocaleString('en')}${last ? `, last used ${new Date(last * 864e5).toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' })}` : ''}`; };
 
 function transfer() {
   const msg = h('div', { class: 'transfer', role: 'status' }), name = 'learn-accelerated-progress.txt', make = () => new File([JSON.stringify(state)], name, { type: 'text/plain' });

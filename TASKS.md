@@ -4,7 +4,12 @@
 
 On 2026-12-23 the user agreed to the vision in `docs/VISION.md` and said: "commit and push and then lets do these things". The three big changes are being built, with Circuits as the first unit.
 
-**Built, version 15.1 (2026-12-24).** The user asked whether the app could measure how long people take, their mistakes, and whether they enjoy it or really learn. Of three proposals (time and points per hour, reacting to guessing and tiredness, one tap after a lesson) they chose: "just do this one", the tap. So the end of a lesson asks how hard it was and whether it was fun (`feltBox` in `app/lesson.js`). It is saved as `lessons[id].felt = { level: ['easy' | 'right' | 'hard', day], fun: ['yes' | 'some' | 'no', day] }` and never moves the rating. Nothing shows or uses the answers yet: ask the user before building that, or time.
+**Built, version 16 (2026-12-24).** The user said the points are fine, but one earns too few, and the scale should be "little like in chess like 800 should be like average knowledge/intteligence then 1200 should be like above average kinda good and so on". So the big number has a new scale, 400 points more for about twice as much knowledge (`docs/PLAN.md`, "The rating"). How knowledge is measured did not change, topics still go from 0 to 100, and nothing in a save or on a card was converted. The start page explains it once, and Rating, "How it works" has a table of what the numbers mean.
+
+- **Open:** 800 as average is an estimate. Check it as soon as some people have the app: the middle of their numbers after a few weeks. The constants are `STEP` and `BASE` in `app/core/rating.js`.
+- Wrong answers also move a low number more than before. If beginners find that harsh, talk to the user.
+
+**Version 15.1 (2026-12-24).** The user asked whether the app could measure how long people take, their mistakes, and whether they enjoy it or really learn. Of three proposals (time and points per hour, reacting to guessing and tiredness, one tap after a lesson) they chose: "just do this one", the tap. So the end of a lesson asks how hard it was and whether it was fun (`feltBox` in `app/lesson.js`). It is saved as `lessons[id].felt = { level: ['easy' | 'right' | 'hard', day], fun: ['yes' | 'some' | 'no', day] }` and never moves the rating. Nothing shows or uses the answers yet: ask the user before building that, or time.
 
 **Version 15 (2026-12-24).** The user asked whether the AI lessons are okay. Our own reading found six wrong or unexplained places (repaired, pushed as `3db15b7`) and one large gap: between "Deep networks" and "Attention", and after it, lessons were missing. The user said "Okay lets fix it then". So there are five new AI lessons, each complete: first steps, film, tasks, sheet, worked problems, decision of a maker, sources, and a problem in the problem set of its unit.
 
@@ -82,7 +87,7 @@ Nothing is half done.
 - 56 games and 14 code missions with up to three stars, all reachable under Build, Games
 - One-page sheet for every lesson: at the end of the lesson, on the map, in the Library, on top of a question, and printable on one A4 page
 - Explanation cards in Discover: picture, three short lines, a comparison, then the question
-- One rating: the sum of all topics, 100 points each, from six kinds of thinking. It counts everything the app can check, only what is proven, and only what will be left in a month. 22 of the 100 points can only be won by designing something. With a check of itself, titles, history, a table of every topic by every kind of thinking, strengths and weaknesses, and how somebody learns
+- One rating on a scale like in chess, made from all topics, 0 to 100 each, from six kinds of thinking. It counts everything the app can check, only what is proven, and only what will be left in a month. 22 of the 100 points can only be won by designing something. With a check of itself, titles, history, a table of every topic by every kind of thinking, strengths and weaknesses, and how somebody learns
 - A coach that says what to do next, with points and minutes: recall, next lesson, mistakes, weak topics, gaps
 - A calendar of the days somebody learned
 - No points for right answers after leaving the window, no copying of questions, no pasting of code
@@ -127,7 +132,7 @@ Nothing is half done.
 - Nothing is locked. The app suggests an order.
 - Somebody who leaves the window keeps the question and only loses the points of a right answer. The doorbell must not feel like a punishment.
 - The rating also falls. The user asked for that, and only then does a rise mean something. Opening the app or finishing a lesson gives no points, only answers do.
-- The rating is a sum of topics and not a chess number. A chess number says how somebody compares with opponents, and here are none. A sum has a meaning of its own, grows with every lesson, needs breadth by itself, and can be split into subjects and kinds of thinking.
+- The rating looks like a chess number since version 16, but it is made from a sum of topics. A real chess number says how somebody compares with opponents, and here are none. A sum has a meaning of its own, grows with every lesson, needs breadth by itself, and can be split into subjects and kinds of thinking.
 - It counts from the careful end of what is likely. Too low is corrected by the next answers. Too high would tell people that they know something they do not.
 - It counts what will be left in a month and not what is there today. Only then can two people be compared who learned at different times, and only then does cramming bring nothing.
 - People who have the app compare their numbers, and nothing else. The user rejected duels, a level test and a comparison with people from studies on 2026-12-23. Do not bring them back.

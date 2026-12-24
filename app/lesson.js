@@ -5,7 +5,7 @@ import { shopById } from './content/workshops/index.js';
 import { icon } from './icons.js';
 import { sfx, sparks, soundsOn, setSounds } from './fx.js';
 import { state, rec, save, complete, addQuestion, key, today, answer } from './store.js';
-import { SKILLS, KINDS, tested, asked, knownOf, MONTH, titleOf } from './core/rating.js';
+import { SKILLS, KINDS, tested, asked, knownOf, MONTH, titleOf, scaled } from './core/rating.js';
 import { recallWorth } from './core/coach.js';
 import { deeper, courseName, lectureName } from './content/schools.js';
 import { choose } from './core/bank.js';
@@ -23,7 +23,7 @@ import { films } from './films.js';
 import checks from './content/checks.js';
 import { bank, poolOf } from './content/bank.js';
 import { sheet, coverButton, peek } from './sheet.js';
-import { chip, moved, points, bar, dial, turn, topicOf, pointsIn, knownIn, rating, nextLine, count, num, kindList } from './rank.js';
+import { chip, moved, points, bar, dial, turn, topicOf, pointsIn, knownIn, rating, sum, gain, nextLine, count, num, kindList } from './rank.js';
 import { photos } from './content/media.js';
 
 // Counts something for the rating and gives back what the footer shows: the points.
@@ -130,10 +130,10 @@ const feltBox = r => h('section', { class: 'felt', 'aria-label': 'How it felt' }
 
 // The end: what you can show now, what is still missing, the principle you take with you, and the whole lesson on one sheet.
 function ending(l, r) {
-  const i = lessons.indexOf(l), next = lessons[i + 1], open = STAGES.filter(s => !r.done[s.id] && s.id !== 'invent'), last = !next || next.unit !== l.unit, T = topicOf(l.id), now = pointsIn(l.id), know = knownIn(l.id), was = Math.min(100, r.was ?? 0), change = now - was, all = rating(), t = titleOf(all), learned = !!r.doneAt, quick = learned && open.length > 1;
+  const i = lessons.indexOf(l), next = lessons[i + 1], open = STAGES.filter(s => !r.done[s.id] && s.id !== 'invent'), last = !next || next.unit !== l.unit, T = topicOf(l.id), now = pointsIn(l.id), know = knownIn(l.id), was = Math.min(100, r.was ?? 0), all = rating(), change = all - scaled(sum() - (now - was)), t = titleOf(all), learned = !!r.doneAt, quick = learned && open.length > 1;
   r.was = now; save();
   const link = (text, href, cls = '') => h('a', { class: 'btn ' + cls, href }, text), card = ideaCard(l), page = sheet(l), knob = dial(l.id, { size: 132, from: was }), big = h('b', {}, num(all - change)); setTimeout(() => { sfx('win'); sparks(knob, 60); turn(knob, now); count(big, all - change, all, 900); }, 350);
-  const gap = KINDS.filter(k => k !== 'build').map(k => ({ k, miss: asked(k) * (1 - (T ? tested(T, k) : 0)) })).sort((a, b) => b.miss - a.miss)[0], back = T ? Math.round(recallWorth(T, today() + 1)) : 0, far = learned ? deeper(l.id, 2) : [];
+  const gap = KINDS.filter(k => k !== 'build').map(k => ({ k, miss: asked(k) * (1 - (T ? tested(T, k) : 0)) })).sort((a, b) => b.miss - a.miss)[0], back = T ? gain(recallWorth(T, today() + 1)) : 0, far = learned ? deeper(l.id, 2) : [];
   const shop = last && !state.shops[l.unit]?.doneAt && shopById[l.unit], on = main => shop ? link(`Workshop: ${shop.name}`, '#/workshop/' + l.unit, main ? 'primary main' : '') : last ? link(`Checkpoint: ${unitById[l.unit].name}`, '#/checkpoint/' + l.unit, main ? 'primary main' : '') : link(`Next: ${next.short}`, `#/lesson/${next.id}/1`, main ? 'primary main' : '');
   const say = !learned && !open.some(s => s.id === 'prove') && open.length > 1 ? 'Not proven yet. The lesson fills the gaps.' : !learned ? 'Good work. Some parts are still open.' : quick ? 'Proven. This lesson counts as learned.' : know >= 70 ? 'You really know this' : know >= 40 ? 'You can explain this now' : 'A first step. This topic needs another round.';
   return h('div', { class: 'ending' }, h('div', { class: 'endcard' },
