@@ -1,6 +1,6 @@
 // A small circuit simulator. It finds the voltage of every point so that at each one as much current arrives as leaves.
 // Points are numbers, and point 0 is ground. A part is { k, a, b, ... } and its current i counts from a to b.
-// k: R resistor (r), V source (e, r), C capacitor (c), L coil (l, r), D diode or solar cell (is, nv, ph), M transistor (d, g, s, vt, kp),
+// k: R resistor (r), V source (e, r), I pushes a fixed current (e) from a to b, C capacitor (c), L coil (l, r), D diode or solar cell (is, nv, ph), M transistor (d, g, s, vt, kp),
 // O amplifier (p, n, o, gain, lo, hi), K comparator (the same, but it only knows low and high).
 const LEAK = 1e-9, OUT = 1;
 export class Circuit {
@@ -15,6 +15,7 @@ export class Circuit {
       A.fill(0); b.fill(0); for (let i = 1; i < n; i++) A[i * n + i] = LEAK; let off = 0;
       for (const e of parts) {
         if (e.k === 'R') G(e.a, e.b, 1 / e.r);
+        else if (e.k === 'I') J(e.a, e.b, e.e);
         else if (e.k === 'V') { G(e.a, e.b, 1 / e.r); J(e.a, e.b, -e.e / e.r); }
         else if (e.k === 'C') { if (dt) { const g = e.c / dt * (this.smooth ? 2 : 1); G(e.a, e.b, g); J(e.a, e.b, -g * e.u - (this.smooth ? e.i : 0)); } }
         else if (e.k === 'L') { const k = dt / e.l / (this.smooth ? 2 : 1), m = 1 + e.r * k; if (dt) { G(e.a, e.b, k / m); J(e.a, e.b, (this.smooth ? e.i * (1 - e.r * k) + k * (e.u || 0) : e.i) / m); } else G(e.a, e.b, 1 / e.r); }
@@ -36,7 +37,7 @@ export class Circuit {
     this.v = x; this.t += dt;
     for (const e of parts) {
       const u = e.a === undefined ? 0 : x[e.a] - x[e.b];
-      if (e.k === 'R') e.i = u / e.r; else if (e.k === 'V') e.i = (u - e.e) / e.r; else if (e.k === 'C') { e.i = !dt ? 0 : this.smooth ? 2 * e.c * (u - e.u) / dt - e.i : e.c * (u - e.u) / dt; e.u = u; } else if (e.k === 'K') e.i = ((e.high ? e.hi : e.lo) - x[e.o]) / OUT; else if (e.k === 'L') { const k = dt / e.l / (this.smooth ? 2 : 1); e.i = !dt ? u / e.r : (this.smooth ? e.i * (1 - e.r * k) + k * ((e.u || 0) + u) : e.i + k * u) / (1 + e.r * k); e.u = u; }
+      if (e.k === 'R') e.i = u / e.r; else if (e.k === 'I') e.i = e.e; else if (e.k === 'V') e.i = (u - e.e) / e.r; else if (e.k === 'C') { e.i = !dt ? 0 : this.smooth ? 2 * e.c * (u - e.u) / dt - e.i : e.c * (u - e.u) / dt; e.u = u; } else if (e.k === 'K') e.i = ((e.high ? e.hi : e.lo) - x[e.o]) / OUT; else if (e.k === 'L') { const k = dt / e.l / (this.smooth ? 2 : 1); e.i = !dt ? u / e.r : (this.smooth ? e.i * (1 - e.r * k) + k * ((e.u || 0) + u) : e.i + k * u) / (1 + e.r * k); e.u = u; }
       else if (e.k === 'D') e.i = e.is * (Math.exp(Math.min(700, u / e.nv)) - 1) - (e.ph || 0);
       else if (e.k === 'M') { const turned = x[e.d] < x[e.s], s = turned ? e.d : e.s, o = x[e.g] - x[s] - e.vt, w = Math.abs(x[e.d] - x[e.s]), i = o <= 0 ? 0 : (w < o ? e.kp * (o * w - w * w / 2) : e.kp / 2 * o * o) * (1 + 0.01 * w); e.i = turned ? -i : i; }
     }

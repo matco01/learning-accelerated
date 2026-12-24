@@ -38,7 +38,7 @@ export function challenge(id, onLeave) {
   // One decision. It counts for the rating of the topic it belongs to, because it needs the same knowledge as a question.
   function decision(p, next) {
     const box = h('div', { class: 'shoptask' }), after = h('div'), done = (good, first = good) => {
-      r.plan[p.id] = good ? 1 : 0; const m = answer({ id: `${c.from}/plan-${c.id}-${p.id}`, lesson: c.from, skill: p.kind === 'number' ? 'numbers' : 'apply', d: 1150, guess: p.kind === 'number' ? 0 : p.kind === 'pick' ? 1 / 3 : 0.05, w: 0.7 }, first); moved(m); save(); sfx(good ? 'good' : 'bad');
+      r.plan[p.id] = good ? 1 : 0; const m = answer({ id: `${c.from}/plan-${c.id}-${p.id}`, lesson: c.from, skill: p.kind === 'number' ? 'numbers' : 'apply', d: 1150, guess: p.kind === 'number' ? 0 : p.kind === 'pick' ? 1 / 3 : 0.05, w: 0.7 }, first, { free: true }); moved(m); save(); sfx(good ? 'good' : 'bad');
       fill(after, h('div', { class: 'winbox shopwhy' + (good ? '' : ' off') }, icon(good ? 'check' : 'close'), h('div', {}, h('p', {}, points(m), ' ', inline(p.why)))), h('div', { class: 'endacts' }, btn(next ? 'Next decision' : 'Now design it', () => { sfx('tap'); render(true); }, 'primary main'))); after.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     };
     if (p.kind === 'pick') { const list = h('div', { class: 'opts' }, shuffle(p.o.map((o, i) => [o, i])).map(([o, i]) => h('button', { type: 'button', class: 'opt', 'data-i': i, onclick: e => { [...list.children].forEach(b => { b.disabled = true; if (+b.dataset.i === p.a) b.classList.add('right'); }); if (i !== p.a) e.currentTarget.classList.add('wrong'); done(i === p.a); } }, h('span', {}, o)))); fill(box, list); }

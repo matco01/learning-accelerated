@@ -1,6 +1,6 @@
 # Learn Accelerated: product plan
 
-Status: version 9 is built. New in it: help that follows the learner, problem sets, open challenges, and a score that rewards designing something of one's own. The unit Circuits is the first one that has all of it. This page describes the app as it is. `VISION.md` says what it should become, `LEARNING.md` how it teaches, `CURRICULUM.md` lists all lessons to come, and `TASKS.md` says what is next.
+Status: version 11 is built. New in it: the unit Circuits is complete, every lesson says what it is good for and which decision its inventor faced, most games show the real thing, there is a calendar of the days somebody learned, and answers looked up elsewhere bring no points. Circuits is the first unit that has everything. This page describes the app as it is. `VISION.md` says what it should become, `LEARNING.md` how it teaches, `CURRICULUM.md` lists all lessons to come, and `TASKS.md` says what is next.
 
 ## Goal
 
@@ -47,6 +47,14 @@ At the end the user sees how much of the topic they know today, how much of it w
 
 Whoever opens a finished stage again gets other questions.
 
+## Why somebody learns this
+
+Every lesson has an entry in `app/content/makers.js`, the learner's reason and the inventor's side of the topic:
+
+- **"After this you can ..."** on the first card: something one can do afterwards, not a topic.
+- **"In their place"** in the stage Invent: a real situation of the people who made it, with what they knew then, and a decision. Then what they did and what came of it, with a source. It counts for the rating as "use it".
+- **"Still open today"**: a question that nobody has solved well yet, and why it is worth a lot.
+
 ## Help that follows the learner
 
 The same help for everybody holds back one of two people: solved examples help beginners and slow down those who know more. So every topic has a help level.
@@ -65,7 +73,7 @@ It starts where the points of the topic say. Two problems right at the first try
 
 After the lessons of a unit come problems like in the homework of a university course: one for each lesson, mixed, and each needs ideas from several lessons. The learner sees as much of the way as the help level says. The numbers are new each time, and after a week the app suggests the next set.
 
-So far Circuits has one, with nine problems.
+So far Circuits has one, with 16 problems. A round takes seven of them.
 
 ## The workshop
 
@@ -115,6 +123,30 @@ How far it can be trusted: `tools/learners.mjs` simulates learners whose knowled
 
 Tried and left out: a forgetting speed for every single person. It sounds right, but it needs far more answers than anybody gives in the first months, and until then it made the numbers worse, not better. The margin contains it instead.
 
+## The days somebody learned
+
+A calendar with one square per day, on Home and under Rating, Memory. The more was learned on a day, the greener it is: `app/core/days.js` weighs a question as 1, a stage of a lesson as 3, a problem set or a checkpoint as 8, a workshop as 20 and an open challenge as 25. From 15, 45 and 90 on the green gets stronger. It says how much somebody worked, not how much they know, so it brings no points and there is no streak to lose.
+
+## Answers from somewhere else
+
+The score is worth nothing when an AI answers. What the app does about it, without a camera and without blaming anybody:
+
+- **Whoever leaves the window for more than four seconds while a question is open** gets no points for a right answer. A wrong one counts as always, or leaving would be a way out. The next question counts again. Games, workshops and challenges are free, because nobody can look those up. `app/focus.js` watches, `answer` in `store.js` decides.
+- **The text of a question cannot be marked and copied,** and code from outside cannot be pasted into the editor.
+- **It fades, and it comes back with other numbers.** Whoever looks everything up has to do that every week.
+
+What it cannot stop: a second phone, or somebody who changes the own save. In 49 studies, tests without supervision gave higher results by 0.20 standard deviations, less when the answers were hard to find on the internet ([Steger, Schroeders and Gnambs 2020](https://econtent.hogrefe.com/doi/10.1027/1015-5759/a000494)).
+
+## A score for a CV (idea of the user, not decided)
+
+The user would like the number to become a standard that people can put on a CV (2026-12-24). A number that everybody can write into the own save cannot do that. Three steps, each only when the one before works:
+
+1. **Show the work.** A page with the designs from the open challenges, the points per topic and the days. LinkedIn ended its skill tests and gave as the reason that employers prefer examples of applied skills ([LinkedIn](https://www.linkedin.com/help/learning/answer/a1690529)). Needs the published app.
+2. **A checked score.** The questions of one sitting come from a server with own numbers and a time limit, and a second sitting a month later has to agree. The CV gets a link with a date that anybody can open, and the number there fades as well. Needs a server and accounts.
+3. **Supervised.** A camera, an identity document and people who look at the recording, like the Duolingo English Test does. Costs money for each test and brings legal duties for personal data.
+
+This must not become the level test that the user rejected: nobody has to take it, and it does not change the rating in the app.
+
 ## Comparing with others
 
 The number says how much somebody really learned, and people who have the app compare exactly that. Nothing else: no quiz against each other and no comparison with people who do not use the app. The user decided this on 2026-12-23, after version 7 had both for one day.
@@ -152,18 +184,18 @@ Five places, on the left on a PC and at the bottom on a phone. Everything has ex
 
 | Place | What is there |
 |---|---|
-| **Home** | The best thing to do now on a dark stage: the topics that fade with a bar for each, what will be built, or a scene from the next lesson. Below: what comes after that with points and minutes, the people around you in the ranking, and a card for every subject |
+| **Home** | The best thing to do now on a dark stage: the topics that fade with a bar for each, what will be built, or a scene from the next lesson. Below: what comes after that with points and minutes, the people around you in the ranking, the calendar of your days, and a card for every subject |
 | **Learn** | The map of a subject, opened where you were last: a tree like a circuit board. A tap on a lesson shows its stages and what it builds on. Current flows where something is learned. After the lessons of a unit come the **problem set**, the **workshop**, the **open challenge** and the **checkpoint** (ten mixed questions, eight to pass, also the way to skip a unit) |
-| **Practice** | A round the coach puts together from a pool of about 2,700 kinds of questions, many with new numbers every time: what fades, what went wrong, what is missing most. Also one topic, one kind of thinking, all open mistakes, problem sets, and the Climb: harder with every right answer, over after three mistakes |
+| **Practice** | A round the coach puts together from a pool of about 3,200 kinds of questions, many with new numbers every time: what fades, what went wrong, what is missing most. Also one topic, one kind of thinking, all open mistakes, problem sets, and the Climb: harder with every right answer, over after three mistakes |
 | **Build** | Three tabs. **Projects:** the open challenges (a goal and limits, an own design, a test) and the workshops (one bigger thing per unit, step by step), each with its picture, points and time. **Games:** all games and code missions, up to three stars each: solving it, predicting right, the best solution. **Ideas:** three cards (a principle the user knows, a real problem, a twist), one sentence, and a first test aimed at the biggest worry |
-| **Rating** | Five tabs. **Overview:** the number, its history, what brings it up most, and the six kinds of thinking. **Topics:** every topic by every kind of thinking, one tap away from training exactly that. **Memory:** when each topic comes back, how somebody learns, and the principles collected. **Compare:** the own card, the list of all people one has a card of, and two people side by side. **How it works:** the rules, whether the number is true, and the studies |
+| **Rating** | Five tabs. **Overview:** the number, its history, what brings it up most, and the six kinds of thinking. **Topics:** every topic by every kind of thinking, one tap away from training exactly that. **Memory:** when each topic comes back, how somebody learns, the calendar, and the principles collected. **Compare:** the own card, the list of all people one has a card of, and two people side by side. **How it works:** the rules, whether the number is true, and the studies |
 | Library | One sheet for every lesson, a search over all words and formulas, and behind it the full text, photos, sources and videos. At the end 14 university courses, and which lessons prepare for each lecture |
 
 ## How it looks
 
 The user asked on 2026-12-24 for a professional look in which everything has a place that makes sense. The rules since then:
 
-- **A colour always means something.** Orange, green and violet are the subjects. Yellow is points, and nothing else. Black on light and yellow on dark is the main thing to do. Red and green in an answer are wrong and right.
+- **A colour always means something.** Orange, green and violet are the subjects. Yellow is points, and nothing else. Black on light and yellow on dark is the main thing to do. Red and green in an answer are wrong and right. The only other green is the calendar of the days, because the user asked for it like that.
 - **One loud thing per page.** At most one dark stage with one solid button. Everything else is a calm surface with a thin line, without shadows.
 - **Numbers of points** are yellow pills, or yellow on dark. The learner's own number is always at the same place: bottom left on a PC, top right on a phone and in every lesson.
 - **One typeface**, Instrument Sans, which the app brings along, so it looks the same everywhere. Films keep the narrow Barlow, because their drawings are made for it.
@@ -180,7 +212,7 @@ The user asked on 2026-12-24 for a professional look in which everything has a p
 
 ## Missions
 
-- **Games**: free, in the app, with the real mechanism and not a quiz in disguise.
+- **Games**: free, in the app, with the real mechanism and not a quiz in disguise. They look like the thing they are about: resistors have the colour rings of their value, a chip has cores that get hot, memory has rows of capacitors. The circuit board can switch between real parts and the diagram an engineer draws.
 - **Code**: free, written by hand in small pieces and checked by tests. They come after the games as expert missions and can be skipped, so that no lesson depends on being able to write code.
 - **Parts**: cheap components. Later.
 

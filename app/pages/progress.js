@@ -8,6 +8,7 @@ import { research } from '../content/studies.js';
 import { SKILLS, KINDS, TITLES, titleOf, bySkill, proven, asked, lasts, since, started, todayOf } from '../core/rating.js';
 import { dueDay, learning, profile } from '../core/coach.js';
 import { lineChart } from '../chart.js';
+import { daySquares } from '../calendar.js';
 import { rating, num, signed, bar, dial, lights, nextLine, topicOf, off } from '../rank.js';
 import { moves, moveRow, isDone, known, pageHead, buildHref, trainBuild } from '../subjects.js';
 import { challengesFor } from '../content/challenges/index.js';
@@ -64,9 +65,9 @@ function due() { // Which topics come back for recall on each of the next 14 day
   return h('figure', { class: 'chart' }, h('figcaption', {}, 'Topics that want to be recalled in the next two weeks'), h('div', { class: 'columns' }, days.map((d, i) => h('div', { class: 'slot', tabindex: 0, role: 'img', 'aria-label': text(i), onpointerenter: () => { tip.textContent = text(i); }, onfocus: () => { tip.textContent = text(i); } }, d.length && d.length === max ? h('b', {}, d.length) : null, h('i', { style: `height:${d.length / max * 100}%` }), h('span', {}, i === 0 ? 'Today' : i === 7 ? '1 week' : i === 13 ? '2 weeks' : '')))), tip);
 }
 function memory() {
-  const learned = lessons.filter(isDone), days = Array.from({ length: 14 }, (_, i) => !!state.log[today() - 13 + i]), on = days.filter(Boolean).length;
+  const learned = lessons.filter(isDone);
   return [h('section', {}, h('h2', {}, 'What comes back when'), due()), habits(),
-    h('section', {}, h('h2', {}, 'The last two weeks'), h('div', { class: 'daydots', role: 'img', 'aria-label': `You learned on ${on} of the last 14 days` }, days.map((d, i) => h('i', { class: `${d ? 'on' : ''} ${i === 13 ? 'today' : ''}` }))), h('p', { class: 'soft' }, `${on} of 14 days. Short and often beats long and rare, because every night in between helps you to remember.`)),
+    h('div', {}, daySquares(), h('p', { class: 'soft' }, 'Short and often beats long and rare, because every night in between helps you to remember.')),
     learned.length ? h('section', {}, h('h2', {}, `Principles you collected: ${learned.length}`), h('p', { class: 'soft' }, 'Each of them works in many other places too. That makes them useful for inventing.'), h('ul', { class: 'principlelist' }, learned.map(l => h('li', { class: l.track }, icon(l.id), h('span', {}, h('b', {}, l.play.idea.name), l.play.idea.rule))))) : null];
 }
 // Before every answer the app says to itself how likely it is right. If the number is true, both sides agree.
@@ -85,6 +86,7 @@ function how() {
     li('Why in a month?', 'Right after a lesson everybody knows a lot, and a week later much of it is gone. What stays is what you really have. So a recall brings points too, minute for minute about as many as a new lesson.'),
     li('Everything counts.', 'Questions, films, games, calculations, why-chains, workshops, designs. A hard question brings more than an easy one, and an answer without help more than one right after the explanation.'),
     li('Only what you show.', 'A new topic starts at 0. Six kinds of thinking belong to each one, so ten easy facts do not make a high number.'),
+    li('Only you.', 'If you leave the window while a question is open, a right answer no longer counts, and the texts of questions cannot be copied. That stops quick help from an AI. Against a second device no app can do anything. Such points only fool the one who collects them.'),
     li('How exact is it?', m ? `Yours is most likely between ${num(Math.max(0, rating() - m))} and ${num(rating() + m)}. The more you answer, the closer it gets.` : 'The more you answer, the closer it gets.'),
     li('Where it is rough.', 'We set the difficulty of our own questions by hand when we wrote them. After few answers the number is careful, so it is more often too low than too high.'))),
     truth(),

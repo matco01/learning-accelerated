@@ -36,7 +36,7 @@ export function map(id, open, onLeave) {
   const headPart = p => { const u = unitById[p.id], n = u.ids.filter(x => isDone(byId[x])).length; return h('div', { class: 'unithead', style: `top:${p.y}px` }, h('h2', {}, u.name, h('span', {}, `${n} of ${u.ids.length}`)), h('p', {}, u.about)); };
 
   function draw(w) {
-    const roomy = w > 520, p = plan(units, needs, { width: w, row: roomy ? 226 : 164, stations }), on = x => isDone(byId[x]), passed = u => !!state.units[u]?.passed;
+    const roomy = w > 520, p = plan(units, needs, { width: w, row: roomy ? 226 : 164, head: roomy ? 108 : 136, stations }), on = x => isDone(byId[x]), passed = u => !!state.units[u]?.passed;
     const wires = p.wires.map(q => {
       // Current flows where both ends are learned, and towards the lesson that comes next.
       const lit = { trunk: () => passed(q.unit), root: () => on(q.b), link: () => on(q.a) && on(q.b), gate: () => on(q.a) && passed(q.unit), bench: () => on(q.a) && finished(q.to), step: () => finished(q.from) && finished(q.to), exit: () => finished(q.from) && passed(q.unit) }[q.kind](), flows = !lit && (q.kind === 'gate' || q.kind === 'bench' ? on(q.a) : q.kind === 'exit' || q.kind === 'step' ? finished(q.from) : q.b === next?.id && q.kind !== 'trunk' && (!q.a || on(q.a)));

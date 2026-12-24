@@ -6,6 +6,7 @@ import { drillsOf } from '../app/core/bank.js';
 import { rng } from '../app/core/ai.js';
 import * as R from '../app/core/rating.js';
 import * as S from '../app/core/state.js';
+import { calendar, shadeOf, weekday, yearOf } from '../app/core/days.js';
 test('fresh problems: every lesson has some, and each has exactly one right answer among different options', () => {
   for (const l of lessons) {
     assert.ok(drillsOf(l).length, l.id + ' has no problems'); const seen = new Set();
@@ -48,4 +49,11 @@ test('a save from version 2: everything done in the lessons counts now, and the 
   // One day long there were duels, a level test and questions from studies. They go, and everything that was learned stays.
   const extra = structuredClone(w); Object.assign(extra, { duels: [], world: { x: [1, 20000] } }); extra.rating.level = []; extra.rating.topics.guessed = { ...R.blankTopic(20000), g: 1 }; assert.deepEqual(S.upgrade(extra, lessons, poolOf), w);
   const none = S.upgrade({ version: 2, lessons: {}, cards: {}, ideas: [], questions: [] }, lessons, poolOf); assert.equal(none.rating.n, 0); assert.equal(none.rating.before, undefined); assert.deepEqual(none, S.blank());
+});
+test('calendar: every day has its place, the shade follows the work, and days to come stay empty', () => {
+  const today = 20804 /* a Thursday */, s = S.blank(); s.log = { [today]: { drills: 3 }, [today - 1]: { drills: 40, stages: 7 }, [today - 2]: { drills: 90, stages: 14 }, [today - 400]: { drills: 5 }, [today - 8]: { recall: 16 } };
+  s.lessons.atoms = { done: {}, doneAt: new Date((today - 1) * 864e5 + 4e7).toISOString() }; s.rating.days = [[today - 1, 50, 40, 55, -5]];
+  const c = calendar(s, today, 53), flat = c.flat(); assert.equal(c.length, 53); assert.ok(c.every(w => w.length === 7)); assert.equal(flat.filter(Boolean).at(-1).day, today); assert.equal(flat.indexOf(null), flat.filter(Boolean).length, 'only days to come are empty, and they are at the end');
+  assert.ok(flat.filter(Boolean).every((d, i) => d.day === flat[0].day + i && weekday(d.day) === i % 7)); assert.equal(new Date(flat[0].day * 864e5).getUTCDay(), 1, 'the first row is Monday');
+  const of = d => flat.find(x => x?.day === d); assert.deepEqual([of(today).shade, of(today - 1).shade, of(today - 2).shade, of(today - 3).shade, of(today - 8).shade], [1, 3, 4, 0, 2]); assert.deepEqual(of(today - 1).lessons, ['atoms']); assert.equal(of(today - 1).won, 55); assert.deepEqual(yearOf(s, today), { days: 4, answers: 133 }); assert.equal(shadeOf(undefined), 0);
 });

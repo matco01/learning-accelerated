@@ -6,7 +6,7 @@ export default {
 ...extra('checks'),
 atoms: [
   M('Who carries which charge?', [['Proton', 'plus'], ['Electron', 'minus'], ['Neutron', 'none']], 'Three parts, and everything you can touch is made of them.'),
-  P('An atom has 8 protons and 10 electrons. What is its charge?', ['−2', '0', '+2'], 0, 'Two more minus than plus. This is an oxygen ion, as found in rust and in sand.'),
+  P('An atom has 8 protons and 10 electrons. What is its charge?', ['−2', '0', '+2'], 0, 'Two more minus than plus. This is an oxygen ion, as found in rust.'),
   N('Sodium has 11 electrons. How many sit in its outer shell?', 0, 8, 1, '', '2 + 8 = 10, and one is left over. It gives that one away very easily.'),
   S('Can the outer electrons wander?', ['They wander', 'They are tied down'], [['Copper', 0], ['Diamond', 1], ['Glass', 1], ['Iron', 0]], 'That is the whole difference between a wire and its plastic coat.'),
 ],
@@ -36,9 +36,9 @@ electricity: [
 ],
 silicon: [
   S('Large or small band gap?', ['Easy to free electrons', 'Nearly impossible'], [['Germanium (0.67 eV)', 0], ['Silicon dioxide (9 eV)', 1], ['Silicon (1.12 eV)', 0], ['Glass', 1]], 'Silicon sits in the useful range: controllable, but calm at room temperature.'),
-  N('You replace one silicon atom in a million. How many times better does it conduct?', 1, 100000000, 5000000, 'times', 'Around five million times more free electrons, because pure silicon has so very few.', true),
+  N('You replace one silicon atom in a million. How many times more free electrons does it have then?', 1, 100000000, 5000000, 'times', 'Around five million times more, because pure silicon has so very few of its own.', true),
   P('You connect plus to the N side of a diode. What happens at the border?', ['The empty zone gets wider and nothing flows', 'Current flows', 'The diode turns into a resistor'], 0, 'Plus pulls the electrons away from the border. The zone without carriers grows.'),
-  O('Put the way from beach to chip in order.', ['Sand', 'Raw silicon', 'Purified silicon', 'One large crystal', 'Thin wafers'], 'It is the purest material that people make in large amounts.'),
+  O('Put the way from beach to chip in order.', ['Sand', 'Raw silicon', 'Purified silicon', 'One large crystal', 'Thin wafers'], 'It is one of the purest materials that people make in large amounts.'),
 ],
 transistor: [
   M('Which part does what?', [['Source', 'electrons come from here'], ['Drain', 'electrons go here'], ['Gate', 'controls without touching'], ['Channel', 'appears and disappears']], 'Four parts, and nothing in them moves except electrons.'),
@@ -143,7 +143,7 @@ learning: [
 ],
 embeddings: [
   P('Why does a language model find it hard to count the letters in "strawberry"?', ['It never learned how to count', 'It sees a few pieces, not letters', 'The word is too rare in its texts'], 1, 'It receives token numbers. The letters are hidden inside them.'),
-  P('Paris − France + Italy lands near ...', ['Rome', 'Pizza', 'Berlin'], 0, 'The step from a country to its capital is a direction on the map.'),
+  P('Paris − France + Italy lands near ...', ['Rome', 'Madrid', 'Berlin'], 0, 'The step from a country to its capital is a direction on the map.'),
   M('What does the similarity say?', [['1', 'same direction'], ['0', 'nothing in common'], ['−1', 'opposite']], 'You will write this calculation yourself in a moment.'),
   O('How do you answer questions from your own documents?', ['Turn every paragraph into numbers', 'Turn the question into numbers', 'Find the nearest paragraphs', 'Give them to the model with the question'], 'This is RAG. A small model with the right text can beat a large one without it.'),
 ],

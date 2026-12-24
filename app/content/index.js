@@ -4,6 +4,7 @@ import ai from './ai.js';
 import base from './foundations.js';
 import play from './play.js';
 import newer from './lessons/index.js';
+import makers from './makers.js';
 // The subjects. Each one has its own map, rating and colour (a class with the id in style.css).
 // ground is written below the first lesson of the map. A new subject needs an entry here, units below, and its lessons.
 export const tracks = [
@@ -14,26 +15,31 @@ export const tracks = [
 const all = Object.fromEntries([...Object.values(base), ...hardware, ...software, ...ai, ...newer].map(l => [l.id, l]));
 // The way through the app, from the bottom up. Every unit ends with a checkpoint.
 export const units = [
-  { id: 'matter', track: 'hardware', name: 'Matter', about: 'What the world is made of, and what makes it move', ids: ['atoms', 'electricity', 'bands', 'silicon', 'diodes'] },
-  { id: 'circuits', track: 'hardware', name: 'Circuits', about: 'What a handful of simple parts can do when you connect them the right way', ids: ['branches', 'capacitor', 'coils', 'filters', 'amplifier', 'supply'] },
-  { id: 'switches', track: 'hardware', name: 'Switches', about: 'From one switch to a circuit that calculates', ids: ['transistor', 'bits', 'gates', 'adder'] },
-  { id: 'machine', track: 'hardware', name: 'The machine', about: 'Memory, processor, and why it cannot simply go faster', ids: ['memory', 'cpu', 'hierarchy', 'limits'] },
-  { id: 'programs', track: 'software', name: 'Programs', about: 'Telling the machine what to do, and doing it well', ids: ['program', 'code', 'variables', 'algorithms'] },
-  { id: 'systems', track: 'software', name: 'Systems', about: 'Many programs, many machines, and nobody loses data', ids: ['os', 'networks', 'databases', 'security'] },
-  { id: 'learning', track: 'ai', name: 'Learning machines', about: 'How numbers find a rule that nobody wrote down', ids: ['patterns', 'model', 'learning', 'networks-deep'] },
-  { id: 'language', track: 'ai', name: 'Language', about: 'How meaning becomes numbers, and numbers become text', ids: ['embeddings', 'attention', 'generation'] },
-  { id: 'real', track: 'ai', name: 'AI in real life', about: 'From a text predictor to something useful at home', ids: ['assistant', 'running'] },
+  { id: 'matter', track: 'hardware', name: 'Matter', about: 'At the end you know why one material conducts and another does not, and you design a solar light that switches itself on', ids: ['atoms', 'electricity', 'bands', 'silicon', 'diodes'] },
+  { id: 'circuits', track: 'hardware', name: 'Circuits', about: 'At the end you can take any circuit apart, calculate it before you build it, and design one of your own', ids: ['branches', 'nodes', 'overlay', 'blackbox', 'capacitor', 'coils', 'ringing', 'filters', 'impedance', 'meters', 'amplifier', 'heat', 'supply'] },
+  { id: 'switches', track: 'hardware', name: 'Switches', about: 'At the end you can turn any rule into a circuit, and build one that calculates', ids: ['transistor', 'bits', 'gates', 'adder'] },
+  { id: 'machine', track: 'hardware', name: 'The machine', about: 'At the end you can follow a program through the chip, and say what holds it back', ids: ['memory', 'cpu', 'hierarchy', 'limits'] },
+  { id: 'programs', track: 'software', name: 'Programs', about: 'At the end you can write a program, find its mistakes, and tell whether it will still work with a million entries', ids: ['program', 'code', 'variables', 'algorithms'] },
+  { id: 'systems', track: 'software', name: 'Systems', about: 'At the end you know how many programs and machines share their work, and how nothing gets lost or stolen', ids: ['os', 'networks', 'databases', 'security'] },
+  { id: 'learning', track: 'ai', name: 'Learning machines', about: 'At the end you can train a small network, calculate each step yourself, and see when it only learns by heart', ids: ['patterns', 'model', 'learning', 'networks-deep'] },
+  { id: 'language', track: 'ai', name: 'Language', about: 'At the end you can follow a sentence through a language model, number by number', ids: ['embeddings', 'attention', 'generation'] },
+  { id: 'real', track: 'ai', name: 'AI in real life', about: 'At the end you know how to make a model useful, and what runs on your own machine', ids: ['assistant', 'running'] },
 ];
 // What each lesson builds on. This makes the tree of a map, and the hint "builds on" of a lesson. Lessons of other subjects are fine.
 // Within a unit a lesson must come after everything it needs. Nothing is locked because of this.
 export const needs = {
   atoms: [], electricity: ['atoms'], bands: ['electricity'], silicon: ['bands'], diodes: ['silicon'],
   branches: ['electricity'],
+  nodes: ['branches'], overlay: ['nodes'], blackbox: ['overlay'],
   capacitor: ['branches'],
   coils: ['branches'],
+  ringing: ['capacitor', 'coils'],
   filters: ['capacitor', 'coils'],
-  amplifier: ['branches', 'diodes'],
-  supply: ['filters', 'amplifier'],
+  impedance: ['ringing', 'filters'],
+  meters: ['blackbox'],
+  amplifier: ['blackbox', 'diodes'],
+  heat: ['impedance'],
+  supply: ['filters', 'amplifier', 'heat'],
   transistor: ['silicon'], bits: ['electricity'], gates: ['transistor', 'bits'], adder: ['gates'],
   memory: ['gates'], cpu: ['adder', 'memory'], hierarchy: ['cpu', 'memory'], limits: ['transistor', 'cpu'],
   program: ['cpu'], code: ['program'], variables: ['program', 'memory'], algorithms: ['code', 'variables'],
@@ -42,7 +48,7 @@ export const needs = {
   embeddings: ['networks-deep'], attention: ['embeddings'], generation: ['attention'],
   assistant: ['generation'], running: ['generation', 'hierarchy'],
 };
-export const lessons = units.flatMap(u => u.ids.map(id => { const l = all[id], p = play[id] || l.play; return { ...l, unit: u.id, play: p, builds: [...(p.games || []), ...l.builds] }; }));
+export const lessons = units.flatMap(u => u.ids.map(id => { const l = all[id], p = play[id] || l.play; return { ...l, unit: u.id, play: p, maker: l.maker || makers[id], builds: [...(p.games || []), ...l.builds] }; }));
 export const byId = Object.fromEntries(lessons.map(l => [l.id, l]));
 export const trackById = Object.fromEntries(tracks.map(t => [t.id, t]));
 export const unitsOf = track => units.filter(u => u.track === track);

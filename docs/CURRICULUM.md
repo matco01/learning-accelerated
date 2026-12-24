@@ -2,17 +2,17 @@
 
 Second version, December 2026. The first one had 164 lessons, was mostly written first and compared with university courses afterwards. This one goes the other way round: **take the courses, find their core ideas and typical problems, and build every unit so that the learner can solve these problems at the end.**
 
-Built so far: 36 lessons and 2 workshops. **Bold** lessons exist already.
+Built so far: 43 lessons and 2 workshops. **Bold** lessons exist already.
 
 ## The size
 
 | | Units | Lessons | Built |
 |---|---|---|---|
 | Maths, shared by all three | 5 | 48 | 0 |
-| Hardware | 18 | 164 | 19 |
+| Hardware | 18 | 164 | 26 |
 | Software | 13 | 151 | 8 |
 | AI | 12 | 109 | 9 |
-| **Together** | **48** | **472** | **36** |
+| **Together** | **48** | **472** | **43** |
 
 The time, without recall. A lesson takes about 18 minutes, a problem set 40, a first build 30 and an open challenge 45:
 
@@ -165,16 +165,16 @@ First build: a shield that protects a chip. Challenge: a wireless charger with a
 From: MIT 6.002, lectures 1 to 3, 12 to 18 and 22, and its labs 1 and 3.
 You can then: replace a box of ten parts by two; say how long a circuit rings; choose parts for a filter of a given frequency.
 - **Rows and branches**: How do voltage and current share themselves out in any circuit?
-- Any circuit step by step: Which method never fails?
-- One source at a time: How do you cut a circuit with several sources into simple ones?
-- Any circuit made simple: How do you calculate a circuit that you cannot look into?
+- **Any circuit step by step:** Which method never fails?
+- **One source at a time:** How do you cut a circuit with several sources into simple ones?
+- **Any circuit made simple:** How do you calculate a circuit that you cannot look into?
 - **Capacitors**: How does a circuit store charge, and how long does it take?
 - **Coils and magnets**: How does current make motion, and motion make current?
-- Ringing: Why does a circuit overshoot, and how do you calm it down?
+- **Ringing:** Why does a circuit overshoot, and how do you calm it down?
 - **Waves and filters**: How do you separate fast from slow?
-- Resistance for waves: How does one number replace a whole wave?
-- Power and heat: Where does the energy go, and what gets hot?
-- Measuring without disturbing: Why does every meter change what it measures?
+- **Resistance for waves:** How does one number replace a whole wave?
+- **Power and heat:** Where does the energy go, and what gets hot?
+- **Measuring without disturbing:** Why does every meter change what it measures?
 
 First build (exists): a lamp that switches on at dusk. Challenge: the same lamp with at most six parts that runs twice as long.
 
@@ -847,7 +847,7 @@ The lists of lectures or readings of these courses were read in December 2026, a
 
 ## What changes for the lessons that exist
 
-- All 36 lessons keep their ids, and all progress stays.
+- All lessons keep their ids, and all progress stays.
 - Nearly all of them stay the first or the overview lesson of their idea. Later lessons take over the details.
 - Units get new names and a new order, for example "Rows and branches" stays in Circuits, and "Transistor" moves from Switches to "Inside the devices". The checkpoints that were passed have to be carried over.
 - The five lessons that the comparison with the courses had suggested are part of this list now.
@@ -857,7 +857,7 @@ The lists of lectures or readings of these courses were read in December 2026, a
 One unit at a time, finished, tested and tried out by the user before the next. The first two show whether the recipe works, before it is used 48 times.
 
 1. **The engine:** help levels, problem sets, open challenges and the new score, see `VISION.md`. Built.
-2. **H3 Circuits, the new way.** Six lessons, the workshop, the problem set and three open challenges exist, and seven lessons are to come. The simulator exists, too, and the user knows it. So it shows best what the new parts bring.
+2. **H3 Circuits, the new way.** Complete since version 11: thirteen lessons, the workshop, 16 problems and three open challenges. The user tries it before the next unit.
 3. **H8 Logic,** the first unit built completely from its courses, together with the maths it needs.
 4. The verdict of the user, and what the numbers say after two weeks.
 5. Then one unit from each subject in turn, or one subject to the end, as the user likes.

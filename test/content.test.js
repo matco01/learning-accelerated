@@ -42,13 +42,18 @@ test('the short, playable form of every lesson is complete', () => {
   }
   assert.ok(PROBLEMS.length >= 20 && TWISTS.length >= 12); for (const r of RISKS) assert.ok(r.ask && r.tests.length === 3); distinct(PROBLEMS, 'problems'); distinct(TWISTS, 'twists');
 });
+test('every lesson says what it is good for, how an inventor thought, and what is still open', () => {
+  const whos = new Set();
+  for (const l of lessons) { const m = l.maker; assert.ok(m, l.id + ': no maker'); for (const k of ['can', 'who', 'was', 'q', 'y', 'open']) assert.ok(m[k]?.length > 8 || k === 'who' && m[k], `${l.id}: maker.${k}`); assert.ok(!/[.!?]$/.test(m.can) && m.can[0] === m.can[0].toLowerCase(), l.id + ': can ends the sentence "After this you can ..."');
+    assert.match(m.who, /\d{4}/, l.id + ': a person and a year'); assert.ok(!whos.has(m.who), 'twice: ' + m.who); whos.add(m.who); assert.ok(m.q.endsWith('?') && m.o.length === 3 && new Set(m.o).size === 3, l.id + ': a decision with three ways'); const [a, ...rest] = m.o.map(x => x.length); assert.ok(a <= 1.45 * Math.max(...rest) && a >= 0.6 * Math.min(...rest), `${l.id}: the length gives the answer away`); assert.ok(m.was.length < 330 && m.y.length < 330 && m.open.length < 260, `${l.id}: too long for one screen (${m.was.length}, ${m.y.length}, ${m.open.length})`); assert.ok(m.src[0] && /^https:/.test(m.src[1]), l.id + ': no source'); }
+});
 test('every part of the text has a task that can be solved', () => {
   for (const l of lessons) {
     const list = checks[l.id]; assert.equal(list?.length, l.study.length, l.id + ': one task per part');
     for (const c of list) {
       const at = `${l.id}: ${c.q}`; assert.ok(c.q && c.y, at);
       if (c.type === 'pick') { assert.ok(c.o.length >= 2 && c.o[c.a], at); distinct(c.o, at); }
-      else if (c.type === 'num') assert.ok(c.a >= c.min && c.a <= c.max && (!c.log || c.min > 0), at);
+      else if (c.type === 'num') assert.ok(c.a >= c.min && c.a <= c.max && (!c.log || c.min > 0) && (c.log || Math.abs(Math.round(c.a) - c.a) <= (c.max - c.min) * 0.06), at + ': the slider only knows whole numbers');
       else if (c.type === 'order') assert.equal(new Set(c.items).size, c.items.length, at);
       else if (c.type === 'match') { assert.equal(new Set(c.pairs.map(p => p[1])).size, c.pairs.length, at); assert.ok(c.pairs.length <= 4, at + ': only four colours'); }
       else if (c.type === 'sort') assert.ok(c.items.every(i => c.bins[i[1]]) && new Set(c.items.map(i => i[1])).size === c.bins.length, at);

@@ -37,6 +37,7 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `app/content/problems/` | The problem set of a unit: problems that need several lessons at once, one file per unit |
 | `app/content/challenges/` | **Open challenges**: a goal and limits, no steps. One file each. The top of `index.js` explains every field, `kit.js` has prices and value lists |
 | `app/content/` | The older lessons, spread over several files. `index.js` lists the subjects (`tracks`), units, the order, and `needs`: what builds on what, which makes the tree of each map |
+| `app/content/makers.js` | Why somebody learns this, by lesson id: what they can do afterwards, a decision of the people who made it (with source), and what is still open today. The top of the file explains each field |
 | `app/content/play.js` | What makes a lesson playable: guess, wrong answers, cause chain, principle, predictions. The top of the file explains each field |
 | `app/content/checks.js` | Tasks by lesson id, one per study section in the same order: `pick, num, order, match, sort` |
 | `app/content/bank-hardware.js`, `bank-software.js`, `bank-ai.js` | The facts of every lesson, once: short explanations, words, formulas, facts, mistakes, cases. The explanation cards, the sheet and the question pool are all built from them. The top of `bank-hardware.js` explains each field |
@@ -55,7 +56,10 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `app/core/compare.js` | Cards for other people who have the app: write, read, let their numbers fade, and rank them |
 | `app/core/circuit.js`, `app/core/board.js` | The circuit simulator (`response` measures a circuit at one frequency, exactly and at once), and the circuit board on top of it: parts, and every level with its checks and one solution |
 | `app/core/physics.js`, `app/core/shops.js` | Rules of the games about crystals, motors and voltage; progress in the workshops |
-| `app/symbols.js` | Circuit symbols and moving current, for films and the board |
+| `app/symbols.js`, `app/parts.js`, `app/core/rings.js` | Circuit symbols and moving current, for films and the board; the same parts as they really look; the colour rings of a resistor from its value |
+| `app/sims/views.js` | Drawings that several games share: a chip, memory, the cut through a transistor, a voltage converter, heat |
+| `app/core/days.js`, `app/calendar.js` | The calendar: how much was done on a day, and how it is drawn |
+| `app/focus.js` | Notices that somebody left the window while a question was open. `answer` in `store.js` then counts no right answer, unless it is called with `free` |
 | `app/keypad.js`, `app/work.js` | Typing numbers with a finger; problems with as much help as the learner needs, for the lessons and the problem sets |
 | `app/ideaform.js` | One sentence, the worry about it, and its test: for the Invent stage and the workshops |
 | `app/sims/` | Games. Each is `name(root, ctx)`, calls `ctx.done(best, tip)` when solved (`best` is false when a better solution exists), and may return a cleanup function. `kit.js` has levels and shared parts, `index.js` registers them |
@@ -78,6 +82,7 @@ There are no packages to install. Keep it that way unless there is a strong reas
 - `docs/CURRICULUM.md` is the list of all lessons. It says what a unit consists of. Build one unit at a time, and let the user try it before the next one.
 - Before writing a unit, read the lectures **and the problem sets** of its course, and build the unit backwards from the problems a student has to solve. Write every problem and text new: material of MIT OpenCourseWare may not be used commercially.
 - A new lesson is one file in `app/content/lessons/`. Copy the structure of `coils.js`. It covers **one** idea in four ways: why, how much, where it breaks, and build. `test/content.test.js` checks that it is complete.
+- Every new lesson has an entry in `makers.js`. A story about real people needs a source that says it, and well-known stories are often wrong.
 - Every new lesson has worked examples (`work`), a game on its own mechanism, and `more` with the sources of its facts.
 - Every unit has a problem set: at least one problem for each lesson, each with four steps or more and ideas from two lessons or more. `test/challenges.test.js` calculates every result in a second way, so a new problem needs an entry there.
 - Every unit has at least one open challenge: a goal, 3 to 5 limits, more than one way that works, and a best design we know. The test tries the best design with the numbers of many rounds. Look for a cheaper one with a search before you call it the best.
@@ -85,12 +90,12 @@ There are no packages to install. Keep it that way unless there is a strong reas
 - Text markup: `**bold**`, `[[code]]`, blank line for a new paragraph, `- ` for lists.
 - Check facts and numbers against a source. Say so when something is uncertain or disputed.
 - Every why chain ends in `law`, `tradeoff`, `convention` or `unknown`.
-- Every mission must be solvable, and a test must prove it. A level of the circuit board only needs an entry in `LEVELS` with `cases` and `sol`: the tests and the browser test solve it by themselves. A new game needs its rules in `app/core/games.js`, a test there, and a solution in `test/browser.mjs`.
+- Every mission must be solvable, and a test must prove it. A level of the circuit board only needs an entry in `LEVELS` with `cases` and `sol`: the tests and the browser test solve it by themselves. `names` and `units` give parts other names when a circuit stands for something else, such as heat. A new game needs its rules in `app/core/games.js`, a test there, and a solution in `test/browser.mjs`.
 - Wrong answers are mistakes that people really make, and about as long as the right one, so that length gives nothing away. In `play.js` the right answer to a why comes first; the app shuffles.
 - Everything on the sheet can be asked, and everything asked is on the sheet. So a new fact goes into the bank file of its track and nowhere else. `test/bank.test.js` checks that every lesson has enough of everything.
 - Every lesson has fresh problems and harder ones (`drills` and `hard` in its file, older lessons in `drills.js` and `hard.js`), with exactly one right answer and a difficulty between 700 and 1800.
 - A printed sheet fits on one A4 page. A test checks it.
-- Everything the app can check goes through `answer` in `store.js` and moves the rating. A new kind of card needs a kind of thinking, a difficulty, the chance of guessing it, and how much it says about the learner. If it is not a question from the pool, that goes into `moments.js`.
+- Everything the app can check goes through `answer` in `store.js` and moves the rating. Something that nobody can look up, such as a game, passes `free: true`. A new kind of card needs a kind of thinking, a difficulty, the chance of guessing it, and how much it says about the learner. If it is not a question from the pool, that goes into `moments.js`.
 - A new lesson goes into the lectures in `schools.js` that it prepares for. A test names lessons without a lecture.
 - Never change a lesson `id` or the order of its `cards` or `study` sections: saved progress refers to them. Add new ones at the end, and a task in `checks.js` for every new section.
 - On a lesson screen: one thing to do and a few sentences at most. Longer text belongs in the Library.
@@ -109,7 +114,7 @@ The map, start page, tabs, rating, practice and library follow by themselves. Th
 
 `docs/PLAN.md`, "How it looks", has the reasons.
 
-- A colour means something: subject colours for subjects, yellow (`--pt`) only for points, `--good` and `--bad` only for right and wrong.
+- A colour means something: subject colours for subjects, yellow (`--pt`) only for points, `--good` and `--bad` only for right and wrong. The calendar has its own greens, `--d1` to `--d4`, because the user asked for it.
 - One dark stage and one main button (`btn primary main`) per page at most. Everything else is quiet: `var(--panel)` with `var(--shadow)`, which is a thin line.
 - A new page belongs to one of the five places. Do not add a sixth to the menu: a phone has no room for it.
 - Big numbers use the normal digits. `tabular-nums` is only for tables, because these digits are narrow in our font.

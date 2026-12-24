@@ -1,5 +1,6 @@
 // Progress in memory, and saving it.
 import { dayNumber } from './core/review.js';
+import { wasAway } from './focus.js';
 import { blank, upgrade, merge, isState, record, finishStage, key, addLog, addDrill } from './core/state.js';
 import { rate } from './core/rating.js';
 import { remember } from './core/bank.js';
@@ -49,9 +50,12 @@ const FRESH = /\/(calc|match|sort|only|work|help)/, REMEMBERED = 0.5, FORGET = 2
 export const worth = (id, day = today()) => { const old = state.asked[id]; return old && !FRESH.test(id) ? 1 - REMEMBERED * 0.5 ** ((day - old[2]) / FORGET) : 1; };
 // Everything the app can check goes through here: questions, predictions, games, calculations. good: true, false or a share between 0 and 1.
 // w: how much it says about the learner. Returns the change of the rating, or null when the same thing was already answered today:
-// its answer is still fresh, so it says nothing. again: it is a second try, which counts a little. check: a question without any help, so the rating checks itself with it.
-export function answer(t, good, { guess = t.guess, w = t.w ?? 1, again = false, check = false } = {}) {
+// its answer is still fresh, so it says nothing. free: it does not matter whether somebody left the window in between, as for games. again: it is a second try, which counts a little. check: a question without any help, so the rating checks itself with it.
+let skipped = false; export const notCounted = () => { const was = skipped; skipped = false; return was; };
+export function answer(t, good, { guess = t.guess, w = t.w ?? 1, again = false, check = false, free = false } = {}) {
   const day = today(), score = Number(good), old = state.asked[t.id], known = !again && old?.[2] === day && !FRESH.test(t.id);
+  // Whoever looked something up can still answer, but a right answer then counts nothing. A wrong one counts as always, or leaving would be a way out.
+  skipped = !free && !known && score >= 0.5 && wasAway(); if (skipped) { addDrill(state, t.lesson, true); log('drills'); return null; }
   const moved = known ? null : rate(state, { lesson: t.lesson, skill: t.skill, d: t.d, guess, w: again ? w : w * worth(t.id, day), cold: !studied(t.lesson), check }, score, day);
   remember(state, t.id, score >= 0.5, day); addDrill(state, t.lesson, score >= 0.5); log('drills'); return moved;
 }

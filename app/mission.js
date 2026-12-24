@@ -24,7 +24,7 @@ export const missionCard = (l, b, { again = false, onwin = () => {} } = {}) => a
     const done = (bonus = true, tip = 'There is an even better solution.') => {
       if (over) return; over = true; const said1 = p && p.a !== null && d.pick !== undefined, pred = !said1 || d.pick === p.a, n = 1 + (pred ? 1 : 0) + (bonus ? 1 : 0), before = state.stars[k] || 0, code = b.kind === 'code', guess = said1 && predicted(l, k, p.o.length); state.stars[k] = Math.max(before, n); d.done = true;
       // The prediction counts once. Solving the game shows that you can build it, and the best solution shows more.
-      const m = together([guess && !state.asked[guess.id] && answer(guess, pred), answer(solved(l, k, code), true), bonus && !code && answer(best(l, k), true)]); moved(m); save(); onwin(n);
+      const m = together([guess && !state.asked[guess.id] && answer(guess, pred, { free: true }), answer(solved(l, k, code), true, { free: true }), bonus && !code && answer(best(l, k), true, { free: true })]); moved(m); save(); onwin(n);
       setTimeout(() => { sfx('win'); sparks(place); }, 150); fill(root.querySelector('.missionhead'), h('h1', {}, b.title), stars(state.stars[k]));
       const said = p && d.pick !== undefined && p.a !== null ? (d.pick === p.a ? 'Your prediction was right.' : `You predicted "${p.o[d.pick]}". It was "${p.o[p.a]}". Remember this one.`) : '';
       api.result(true, `Mission complete: ${n} of 3 stars`, `${said}${bonus ? '' : ' ' + tip}`.trim(), null, undefined, { points: points(m) }); fill(won, h('div', { class: 'donebox' }, icon('check'), 'Mission complete. You can keep playing, or go on.')); root.querySelector('.donebox').scrollIntoView({ block: 'nearest' });

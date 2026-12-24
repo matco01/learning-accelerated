@@ -27,6 +27,7 @@ function full(l) {
   return [h('p', { class: 'intro' }, inline(l.answer)),
     l.study.map((s, i) => h('section', {}, h('h2', {}, s.h), rich(s.t), pics(i))),
     h('section', {}, h('h2', {}, 'All the way down'), h('ol', { class: 'whylist' }, l.whys.map(w => h('li', {}, h('b', {}, w.q), rich(w.a)))), h('p', {}, h('b', {}, `The ground: ${LABELS[l.end].name.toLowerCase()}. `), inline(l.endNote))),
+    h('section', {}, h('h2', {}, `In their place: ${l.maker.who}`), h('p', {}, l.maker.was, ' ', l.maker.q, ' ', h('b', {}, l.maker.o[0] + '.')), h('p', {}, l.maker.y), h('p', {}, h('b', {}, 'Still open today. '), l.maker.open), h('p', {}, h('a', { href: l.maker.src[1], target: '_blank', rel: 'noopener noreferrer' }, l.maker.src[0]))),
     videos[l.id] || l.more?.length ? h('section', {}, h('h2', {}, 'Go further'), videos[l.id] ? outside(videos[l.id]) : null, l.more?.length ? h('ul', {}, l.more.map(m => h('li', {}, m.u ? h('a', { href: m.u, target: '_blank', rel: 'noopener noreferrer' }, m.t) : m.t))) : null) : null];
 }
 export function notes(id, view) {

@@ -6,7 +6,7 @@ const fix = (x, n) => Number(x.toFixed(n)), nights = d => 500 / (20 * d.hours), 
 const looks = p => 116 * Math.cbrt(p / 100) - 16, resistorOf = (x, id, from) => x.boards?.[id]?.parts.filter(p => p.t === 'resistor' && p.v >= from).at(-1)?.v;
 
 export default {
-  id: 'circuits', name: 'A lamp for dusk', time: 'About 45 minutes', from: 'amplifier', uses: ['branches', 'capacitor', 'coils', 'filters', 'amplifier', 'supply'],
+  id: 'circuits', name: 'A lamp for dusk', time: 'About 45 minutes', from: 'amplifier', uses: ['branches', 'nodes', 'overlay', 'blackbox', 'capacitor', 'coils', 'ringing', 'filters', 'impedance', 'meters', 'amplifier', 'heat', 'supply'],
   about: 'A garden lamp that notices on its own when it gets dark, does not flicker, and gets through a month with one battery.',
   steps: [
     { id: 'hours', kind: 'set', name: 'What should it do?', key: 'hours', label: 'Hours per night', min: 2, max: 12, step: 1, start: 5, show: v => `${v} h`, say: 'It comes on at dusk and runs on a 9-volt battery. How many hours should it shine each night?', button: 'Plan it like this',

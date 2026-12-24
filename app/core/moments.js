@@ -8,6 +8,8 @@ export const SURENESS = { 25: 0.15, 50: 0.5, 75: 0.8, 95: 1 };
 export const guessed = (l, sure) => of(l, 'guess', 'causes', 1000, 1 / l.play.guess.o.length, SURENESS[sure] ?? 0.5);
 export const scene = (l, i, options) => of(l, 'scene' + i, 'facts', 820, 1 / options, 0.6);
 export const ground = l => of(l, 'ground', 'causes', 1080, 0.25, 0.6);
+// The decision of an inventor. Nobody can know it for sure, but whoever understood the lesson sees which way makes sense.
+export const maker = l => of(l, 'maker', 'apply', 1120, 1 / l.maker.o.length, 0.6);
 export const trap = l => of(l, 'trap', 'errors', 1000, 0.25, W.trap);
 // A calculation with help. level 1: only the last step is missing. level 2: everything after the first step. It counts by the share of steps that were right at once.
 export const helped = (l, k, d = 1200, level = 2) => of(l, 'help' + k, 'numbers', d - (level === 1 ? 250 : 150), 0, level === 1 ? 0.4 : 0.6);

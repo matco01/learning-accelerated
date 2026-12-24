@@ -1,6 +1,6 @@
 // Shows the rating: the number at the top, what an answer was worth, and a dial for each topic.
 import { h, s, calm } from './ui.js';
-import { state, today } from './store.js';
+import { state, today, notCounted } from './store.js';
 import { SKILLS, KINDS, titleOf, total, pointsOf, todayOf, knownOf, partsOf, levelOf, since, margin, started } from './core/rating.js';
 import { roots, ROOTS, isDue } from './core/coach.js';
 import { challengesFor } from './content/challenges/index.js';
@@ -21,7 +21,7 @@ export function moved(m) {
 export function together(list) { const all = list.filter(Boolean); return all.length ? { good: true, before: all[0].before, after: all.at(-1).after, change: all.at(-1).after - all[0].before, exact: all.reduce((a, m) => a + m.exact, 0), topic: { id: all[0].topic.id, before: all[0].topic.before, after: all.at(-1).topic.after }, skill: all[0].skill } : null; }
 export const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
 // What an answer was worth. A right answer to something easy can be worth less than one point.
-export function points(m) { if (!m) return null; const small = !m.change && Math.abs(m.exact) >= 0.05, t = small ? signed(Number(m.exact.toFixed(1))) : signed(m.change), up = m.change || m.exact; return h('span', { class: 'points ' + (up > 0.04 ? 'up' : up < -0.04 ? 'down' : ''), 'aria-label': `Rating ${t}` }, t); }
+export function points(m) { if (!m) return notCounted() ? h('span', { class: 'awaynote' }, 'Only practice, because you left the window') : null; const small = !m.change && Math.abs(m.exact) >= 0.05, t = small ? signed(Number(m.exact.toFixed(1))) : signed(m.change), up = m.change || m.exact; return h('span', { class: 'points ' + (up > 0.04 ? 'up' : up < -0.04 ? 'down' : ''), 'aria-label': `Rating ${t}` }, t); }
 export const bar = (part, cls = '') => h('span', { class: 'rbar ' + cls, 'aria-hidden': 'true' }, h('i', { style: `width:${Math.round(Math.max(0, Math.min(1, part)) * 100)}%` }));
 
 // The dial of a topic: how many of its 100 points are yours, which means what is left in a month. The pale part is there today as well, but will fade without a recall.

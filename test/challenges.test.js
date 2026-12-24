@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as D from '../app/core/designs.js';
 import { mergeDesign } from '../app/core/designs.js';
 import * as H from '../app/core/help.js';
+import { response } from '../app/core/circuit.js';
 import { fits, covers, free, Sim, tones } from '../app/core/board.js';
 import { challenges, challengesFor } from '../app/content/challenges/index.js';
 import { problems } from '../app/content/problems/index.js';
@@ -79,6 +80,13 @@ test('problem sets: one problem for each lesson, each needs several steps and id
     dial: q => { const [, f, L] = q.match(/to ([\d.]+) kHz.*? ([\d.]+) µH/).map(Number); return 1e18 / ((2 * Math.PI * f * 1e3) ** 2 * L); },
     noise: q => { const [U, F, R, C] = q.match(/[\d.]+(?= (?:mV|Hz|kΩ|nF))/g).map(Number), w = 2 * Math.PI * F * R * C * 1e-6; return U / Math.hypot(1, w); },
     gulp: q => { const [L, U, t, C] = q.match(/[\d.]+(?= (?:µH|V|µs|µF))/g).map(Number); return U * t / Math.sqrt(L * C); },
+    knot: q => { const [U, a, W, b, c] = q.match(/[\d.]+(?= (?:V|kΩ))/g).map(Number), at = (E, R, S) => E * (S * c / (S + c)) / (R + S * c / (S + c)), V = at(U, a, b) + at(W, b, a); return V * V / c; },
+    steps: q => { const [U] = q.match(/[\d.]+(?= V)/g).map(Number), [, a, b, c] = q.match(/through (\d+), (\d+) and (\d+)/).map(Number), L = Number(q.match(/device of (\d+)/)[1]), k = Number(q.match(/number (\d)/)[1]), f = [[a, k >> 2 & 1], [b, k >> 1 & 1], [c, k & 1]].map(([R, on], i) => [{ t: 'source', at: `${i},1,v`, v: on * U, n: 'S' + i }, { t: 'device', at: `${i},0,v`, v: R * 1000 }]).flat(); return new Sim({ id: 'x', cols: 5, rows: 3, fixed: [...f, { t: 'device', at: '3,0,v', v: L * 1000, n: 'out' }], wires: ['0,0 3,0', '0,2 3,2 3,1'], tools: {}, ground: [0, 2] }).settle().V('out'); },
+    across: q => { const [U, a, b, c, d, m] = q.match(/[\d.]+(?= (?:V|kΩ))/g).map(Number), dev = (at, v, n) => ({ t: 'device', at, v: v * 1000, n }); return new Sim({ id: 'x', cols: 4, rows: 3, fixed: [{ t: 'source', at: '0,0,v', v: U, n: 'S' }, dev('1,0,v', a), dev('1,1,v', b), dev('2,0,v', c), dev('2,1,v', d), dev('1,1,h', m, 'M')], wires: ['0,0 2,0', '0,1 0,2 2,2'], tools: {} }).settle().I('M') * 1000; },
+    calmer: q => { const [L, C, s] = q.match(/[\d.]+(?= (?:nH|pF|Ω))/g).map(Number); return 2 * L * 1e-9 / Math.sqrt(L * 1e-9 * C * 1e-12) - s; },
+    share: q => { const [R, C, f, U] = q.match(/[\d.]+(?= (?:Ω|µF|Hz|V))/g).map(Number), s = new Sim({ id: 'x', cols: 3, rows: 2, fixed: [{ t: 'source', at: '0,0,v', v: 1, ohm: 1e-4, n: 'S' }, { t: 'capacitor', at: '0,0,h', v: C * 1e-6 }, { t: 'speaker', at: '1,0,v', v: R, n: 'out' }], wires: ['0,1 1,1'], tools: {} }), o = s.rec('out'); return U * response(s.c, s.rec('S').el, f, o.a, o.b); },
+    throttle: q => { const [C, V, f, l, th, air] = q.match(/[\d.]+(?= (?:nF|V|GHz|W|°C))/g).map(Number); return air + th * (l + f * 1e9 * C * 1e-9 * V ** 2); },
+    peek: q => { const [U, i, a, b] = q.match(/[\d.]+(?= (?:V|kΩ))/g).map(Number), seen = U / (i + a + b) * (a + b); return (1 - seen / U) * 100; },
     heat: q => { const [, U] = q.match(/gets ([\d.]+) V/).map(Number); return 100 * U / (U + 1.4); },
   };
   for (const [u, list] of Object.entries(problems)) {

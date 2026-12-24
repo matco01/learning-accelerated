@@ -45,14 +45,14 @@ export function workshop(id, onLeave) {
       const finish = m => { pad.lock(); go.remove(); solved(h('p', {}, h('b', {}, full()), ' ', points(m))); };
       const check = () => {
         const good = close(pad.value, a, step.tol), first = !tries.tries++ && !tries.shown; let m = null;
-        if (first) { m = answer({ id: `${step.skillAt}/shop-${step.id}`, lesson: step.skillAt, skill: 'numbers', d: step.d, guess: 0, w: tries.hints > 1 ? 0.5 : 1 }, good); moved(m); }
+        if (first) { m = answer({ id: `${step.skillAt}/shop-${step.id}`, lesson: step.skillAt, skill: 'numbers', d: step.d, guess: 0, w: tries.hints > 1 ? 0.5 : 1 }, good, { free: true }); moved(m); }
         if (good) return finish(m); sfx('bad'); const what = diagnose(pad.value, a);
         fill(msg, /^Too/.test(what) ? tries.tries > 2 && tries.hints < 3 ? 'Not yet. A hint helps more than another try.' : `Not yet. ${what}` : what); pad.clear(); save();
       };
       box.onkeydown = e => { if (e.key === 'Enter' && !go.disabled && go.isConnected && e.target.tagName !== 'BUTTON') check(); }; const enter = e => { if (e.key === 'Enter' && !go.disabled && go.isConnected && (document.activeElement === document.body || document.activeElement?.id === 'main')) { e.preventDefault(); check(); } }; document.addEventListener('keydown', enter); stops.push(() => document.removeEventListener('keydown', enter));
       show = ['Show me the result', () => { pad.set(say(a).replace(/,/g, '')); sfx('step'); finish(null); }]; fill(box, h('p', { class: 'shopq' }, inline(val(step.q, s.d))), pad.el, msg, h('div', { class: 'endacts' }, go)); hints();
     } else if (step.kind === 'sim') {
-      const own = (s.sims[step.id] ||= {}), start = () => { box.replaceChildren(); const stop = mountSim(box, step.sim(s.d), own, () => { step.take(s.d, own); const from = step.look?.at(-1) || step.skillAt || w.from, m = tries.shown ? null : answer({ id: `${from}/shop-${step.id}`, lesson: from, skill: 'build', d: 1250, guess: 0, w: tries.hints > 1 ? 0.5 : 1 }, true); moved(m); solved(m ? h('p', {}, h('b', {}, 'Built'), ' ', points(m)) : null); }); stops.push(stop); };
+      const own = (s.sims[step.id] ||= {}), start = () => { box.replaceChildren(); const stop = mountSim(box, step.sim(s.d), own, () => { step.take(s.d, own); const from = step.look?.at(-1) || step.skillAt || w.from, m = tries.shown ? null : answer({ id: `${from}/shop-${step.id}`, lesson: from, skill: 'build', d: 1250, guess: 0, w: tries.hints > 1 ? 0.5 : 1 }, true, { free: true }); moved(m); solved(m ? h('p', {}, h('b', {}, 'Built'), ' ', points(m)) : null); }); stops.push(stop); };
       start(); if (step.sol) show = ['Place the parts for me', () => { const [level, parts] = step.sol(s.d); own.boards = { ...own.boards, [level]: { ...own.boards?.[level], parts: structuredClone(parts), knobs: {} } }; save(); halt(); start(); hints(); sfx('flip'); }]; hints();
     } else {
       const d = (s.d.own ||= {}), form = ideaFields(d, ready => { keep.disabled = !ready; save(); }), keep = btn('Save the idea', () => { form.save(w.from, step.breaks(s.d)); s.d.idea = d.idea.trim(); delete s.d.own; sfx('good'); solved(); }, 'primary main', { disabled: !form.ready() });

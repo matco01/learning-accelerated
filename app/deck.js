@@ -3,6 +3,7 @@
 import { h, fill, inline, rich, btn } from './ui.js';
 import { icon } from './icons.js';
 import { sfx } from './fx.js';
+import { newQuestion } from './focus.js';
 export function deck({ cards, start = 0, onmove = () => {}, onfinish = () => {} }) {
   let at = start, leave = [], action = null, list = [...cards];
   const bar = h('i'), body = h('div', { class: 'deckbody', tabindex: '-1' }), note = h('div', { class: 'note', role: 'status' }), acts = h('div', { class: 'acts' }), foot = h('footer', { class: 'deckfoot' }, h('div', { class: 'footin' }, note, acts));
@@ -25,7 +26,7 @@ export function deck({ cards, start = 0, onmove = () => {}, onfinish = () => {} 
     },
   };
   const progress = () => { const p = Math.round(at / list.length * 100); bar.style.width = p + '%'; bar.parentNode.setAttribute('aria-valuenow', p); };
-  function show() { clean(); api.hush(); api.wait(); onmove(at); progress(); body.className = 'deckbody'; const c = list[at](api); fill(body, c); void body.offsetWidth; body.classList.add('enter'); el.closest('.scroller')?.scrollTo(0, 0); window.scrollTo(0, 0); body.focus({ preventScroll: true }); }
+  function show() { newQuestion(); clean(); api.hush(); api.wait(); onmove(at); progress(); body.className = 'deckbody'; const c = list[at](api); fill(body, c); void body.offsetWidth; body.classList.add('enter'); el.closest('.scroller')?.scrollTo(0, 0); window.scrollTo(0, 0); body.focus({ preventScroll: true }); }
   const onkey = e => {
     if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return; const t = e.target, typing = /^(TEXTAREA|INPUT|SELECT)$/.test(t.tagName) && t.type !== 'range';
     if (e.key === 'Enter' && !typing && (t.tagName !== 'BUTTON' || t.disabled) && t.tagName !== 'A' && !t.closest('svg') && action) { e.preventDefault(); action(); }

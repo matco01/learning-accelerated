@@ -28,6 +28,7 @@ export function sheet(l, { note = true } = {}) {
       h('div', {},
         part('Remember', 'facts', h('ul', {}, b.facts.map(f => h('li', {}, f)))),
         h('div', { class: 'idealine' }, h('b', {}, l.play.idea.name), h('span', {}, dot(l.play.idea.rule) + ' ' + l.play.idea.seen)),
+        h('div', { class: 'groundline' }, h('b', {}, l.maker.who), h('span', {}, dot(l.maker.o[0]))),
         h('div', { class: 'groundline' }, h('b', {}, `At the bottom: ${end.name.toLowerCase()}`), h('span', {}, inline(l.endNote))))),
     mine);
   el.addEventListener('click', e => { const x = e.target.closest('.hid'); if (x && el.classList.contains('covered')) x.classList.toggle('shown'); });

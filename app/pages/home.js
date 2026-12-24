@@ -11,6 +11,7 @@ import { preview, screen, loop } from '../film.js';
 import { rating, num, signed, nowIn, pointsIn } from '../rank.js';
 import { known, isDone, moves, moveRow, subjectCard, ROUND } from '../subjects.js';
 import { everyone } from './compare.js';
+import { daySquares } from '../calendar.js';
 // The topics that want to be recalled today.
 export const due = () => toRecall(state, today(), known().map(l => l.id));
 
@@ -46,5 +47,6 @@ export function home(onLeave) {
     list.length ? stage(list[0], fresh, onLeave) : null, state.rating.was ? changed() : null, fresh ? steps() : null,
     fresh ? null : h('div', { class: 'homecols' + (then.length ? '' : ' one') }, then.length ? h('section', { class: 'after-that' }, head('Up next'), h('ol', { class: 'moves' }, then.map(m => moveRow(m)))) : null,
       h('section', {}, head('People', state.friends.length ? h('a', { href: '#/compare' }, 'Compare') : null), people())),
+    fresh ? null : daySquares(),
     h('section', { class: 'subjects', 'aria-label': 'Subjects' }, h('h2', {}, fresh ? 'Or start with the subject you like' : 'Subjects'), h('div', { class: 'subjectlist' }, tracks.map(t => subjectCard(t)))));
 }

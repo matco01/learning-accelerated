@@ -4,18 +4,22 @@
 
 On 2026-12-23 the user agreed to the vision in `docs/VISION.md` and said: "commit and push and then lets do these things". The three big changes are being built, with Circuits as the first unit.
 
-**Built, version 10 (2026-12-24), the new look.** The user said: "lets rly work on the ui and ux so it looks like proffesional app and its appeling and makes sense where everything sits and is easy and intiutive while looking rly rly good".
+**Built, version 11 (2026-12-24).** The user said: "lets fix it so we are ar actually prestige university level with the cirixulum and making sense why learning the innovator aspect of things", and then asked for a calendar like the one of GitHub, games that look like the real thing, something against cheating with AI, and a score for a CV.
 
-- **Five places instead of seven names:** Home, Learn, Practice, Build, Rating. Library and settings are apart. Arcade and Forge are now Build, Games and Build, Ideas. The open challenges and workshops have their own page, Build, Projects. Comparing is a tab of Rating. All old addresses still work.
-- **New colours, type, logo and lesson header.** The rules are in `docs/PLAN.md`, "How it looks", and in `CLAUDE.md`.
-- Nothing about learning or points changed.
-- **An old flaw in saving is fixed.** When a save was still on its way, `push()` in `store.js` was over before the newest progress was stored, so the settings said "Done" too early. Nothing was lost. The browser test checks it now, under "saving while saving".
+- **Circuits is complete:** seven new lessons (Any circuit step by step, One source at a time, Any circuit made simple, Ringing, Resistance for waves, Power and heat, Measuring without disturbing), 13 new levels of the circuit board and 7 new problems.
+- **Every lesson says why:** what one can do afterwards, a real decision of its inventors, and what is still open. `app/content/makers.js`.
+- **Mistakes in older lessons were corrected.** Their numbers were checked, but not every sentence.
+- **Games:** the circuit board shows real parts or the diagram, and twelve more games were drawn again.
+- **Calendar** on Home and under Rating, Memory.
+- **Against looking things up:** `docs/PLAN.md`, "Answers from somewhere else".
+- The score for a CV is only a proposal: `docs/PLAN.md`, "A score for a CV". The user has to decide.
 
-**Before that, version 9:** the score with 22 of 100 points for designing, help levels, three open challenges and a problem set in Circuits. The user has not said yet how they like these.
+**Before that, version 10:** five places, new colours, type and logo. Version 9: 22 of 100 points for designing, help levels, open challenges, problem set. The user liked the look and has not said yet how they like the challenges.
 
 Nothing is half done.
 
-- **Next step:** the user tries the new look. Then the seven missing lessons of Circuits: Any circuit step by step, One source at a time, Any circuit made simple, Ringing, Resistance for waves, Power and heat, Measuring without disturbing.
+- **Next step:** the user tries Circuits. Then bring the 28 older lessons to the same level, one unit at a time: they have no worked examples with numbers, only one source each on average, and no problem set. Switches first, because it follows Circuits.
+- **Decide with the user:** the score for a CV, and publishing, which it needs first.
 - **Ask the user after they tried it:** Is a challenge too hard or too easy as the first thing without steps? Do the problem sets feel like the right amount of help?
 - Units other than Circuits have no challenge yet, so their topics can bring at most 78 points until then. "How it works" says so.
 - The difficulties of the challenges and of the nine problems are estimates. So are the shares 60, 30 and 10 and the 21, 60 and 120 days.
@@ -30,41 +34,43 @@ Nothing is half done.
 - To get it onto the phone, the owner of the repository has to switch on GitHub Pages once: Settings, Pages, Source: GitHub Actions. Then every push to `main` publishes to https://matco01.github.io/learning-accelerated/, and Chrome on the phone offers to install it. Until that is done, the step "Publish the phone version" on GitHub fails, and nothing else is affected.
 - Not tried out on a real phone. Tested in Edge as a 360 by 740 phone with touch, Android-like fonts, installing, starting without internet and updating. Look first at: the narrator voice, vibration, full screen of the films, sending a card with the share menu, sending the progress file.
 - Progress on PC and phone are separate. Settings, "Your progress on several devices" puts them together with a file.
-- The 8 lessons of version 5 name their sources under `more`. The older ones were written from memory. The texts of Atoms, Electricity and Silicon were read again on 2026-12-23, the bank files and all other older lessons were not checked one by one. Treat a doubtful number there as unverified.
+- The 8 lessons of version 5 name their sources under `more`. The older ones were written from memory. Their texts and facts were read again on 2026-12-24 and mistakes corrected, but not every number was compared with a source. Treat a doubtful number there as unverified.
 - The share of light per colour in the workshop "A light in your colour" is read off a chart and rounded, not taken from a table.
 - Old test runs left 61 folders `learn-test-XXXXXX` (six random characters) in the temp folder of Windows. They are safe to delete, but only with the OK of the user, who has not answered yet.
 
 ## Done
 
-- 36 lessons in 9 units: hardware 19, software 8, AI 9
+- 43 lessons in 9 units: hardware 26, software 8, AI 9
 - 14 university courses with 281 lectures, and 7 studies about learning, each with its source
 - 2 workshops: a light in a colour of your own, and a garden lamp that switches on at dusk. Several steps, nothing to choose from, three hints per step, saved in between, with a data sheet at the end
-- 3 open challenges and a problem set, all in Circuits, with other numbers for everybody and every round
-- Circuit board: 25 levels with a real simulator, a scope, burnt LEDs and short circuits
+- 3 open challenges and a set of 16 problems, all in Circuits, with other numbers for everybody and every round
+- Circuit board: 38 levels with a real simulator, drawn with real parts or as a diagram, a scope, burnt LEDs and short circuits
 - Problems with a keypad and five levels of help, from a solved example to a new situation without hints
 - Home with the best thing to do now, what comes after, the people around you, and a card per subject. A tree map for each subject that shows what builds on what
 - Android app: installable, offline, with its own icon, updates, and progress stored on the phone. Built and published by GitHub
 - Every page, game and film laid out for a narrow screen and fingers, also with the phone on its side
 - Settings: colours, sound, narrator, vibration, installing, and putting the progress of two devices together
 - Seven stages: guess, discover, play, dig, teach, invent, prove. No typing needed except for one sentence per idea. Whoever knows a topic can prove it without the lesson
-- 39 games and 9 code missions with up to three stars, all reachable under Build, Games
+- 46 games and 9 code missions with up to three stars, all reachable under Build, Games
 - One-page sheet for every lesson: at the end of the lesson, on the map, in the Library, on top of a question, and printable on one A4 page
 - Explanation cards in Discover: picture, three short lines, a comparison, then the question
 - One rating: the sum of all topics, 100 points each, from six kinds of thinking. It counts everything the app can check, only what is proven, and only what will be left in a month. 22 of the 100 points can only be won by designing something. With a check of itself, titles, history, a table of every topic by every kind of thinking, strengths and weaknesses, and how somebody learns
 - A coach that says what to do next, with points and minutes: recall, next lesson, mistakes, weak topics, gaps
+- A calendar of the days somebody learned
+- No points for right answers after leaving the window, no copying of questions, no pasting of code
 - Comparing with others who have the app: a card as a short text, a list ranked by the number, and two people side by side
 - Simulated learners that show whether the rating tells the truth
-- Pool of about 2,700 kinds of questions, chosen to fit the learner, and other questions when a stage is repeated
+- Pool of about 3,200 kinds of questions, chosen to fit the learner, and other questions when a stage is repeated
 - Practice: a round the coach puts together, one topic, one kind of thinking, open mistakes, the Climb, and a checkpoint for every unit
-- 36 principles, and Build, Ideas, which combines them with 24 real problems and 16 twists
+- 43 principles, and Build, Ideas, which combines them with 24 real problems and 16 twists
 - Library with sheets, a search over words and formulas, and the full text, photos, sources and videos
 - Design for light and dark
 - Old saves are converted when they are opened, and a test proves that nothing is lost
 
 ## Next, most useful first
 
-1. The verdict of the user on version 9.
-2. The seven new lessons of Circuits.
+1. The verdict of the user on version 11.
+2. The older lessons at the level of Circuits, unit by unit: Switches, Matter, The machine, then Software and AI.
 3. The rest of the engine: "How sure are you?" everywhere, and using is recalling. `docs/LEARNING.md`, part 4, has the full list. Run `tools/learners.mjs` before and after.
 4. Loading one unit at a time instead of all lessons at the start, and folded units on the map. Before the third new unit.
 5. Logic, the first unit built completely from its courses, see the end of `docs/CURRICULUM.md`.
@@ -91,6 +97,7 @@ Nothing is half done.
 - The full texts moved to the Library instead of being deleted: good for looking up, bad for learning.
 - Code missions are optional expert missions after the games, and also under Build, Games, so that a lesson never needs coding skill.
 - Nothing is locked. The app suggests an order.
+- Somebody who leaves the window keeps the question and only loses the points of a right answer. The doorbell must not feel like a punishment.
 - The rating also falls. The user asked for that, and only then does a rise mean something. Opening the app or finishing a lesson gives no points, only answers do.
 - The rating is a sum of topics and not a chess number. A chess number says how somebody compares with opponents, and here are none. A sum has a meaning of its own, grows with every lesson, needs breadth by itself, and can be split into subjects and kinds of thinking.
 - It counts from the careful end of what is likely. Too low is corrected by the next answers. Too high would tell people that they know something they do not.

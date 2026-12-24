@@ -28,12 +28,13 @@ import { photos } from './content/media.js';
 const worth = (item, good, opts) => { const m = answer(item, good, opts); moved(m); return { points: points(m) }; };
 const inPool = (l, id) => poolOf(l).find(t => t.id === `${l.id}/${id}`);
 
+const canLine = (l, start) => h('p', { class: 'canline' }, icon('target'), h('span', {}, start, h('b', {}, l.maker.can), '.'));
 const guessCard = (l, r) => api => {
   const g = l.play.guess, pic = preview(films[l.id][0]), sure = h('div', { class: 'sure', hidden: true }); api.onleave(pic.stop); api.actions();
   const box = options(g.o, null, i => { r.guess = g.o[i]; r.pick = i; r.grade = i === g.a ? 'right' : i === g.near ? 'partly' : 'wrong'; r.revealed = true; save(); sfx('tap'); sure.hidden = false; sure.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); sure.querySelector('button').focus({ preventScroll: true }); }, { mix: true });
   fill(sure, h('h2', { class: 'ask small' }, 'How sure are you?'), h('div', { class: 'surerow' }, [[25, 'Just guessing'], [50, 'Half sure'], [75, 'Fairly sure'], [95, 'Certain']].map(([v, t]) => h('button', { type: 'button', class: 'chip', onclick: () => { r.confidence = v; save(); api.next(); } }, t))));
   const skip = Object.values(r.done).some(Boolean) ? null : h('a', { class: 'link skiplink', href: `#/lesson/${l.id}/7` }, 'I know this topic already');
-  return h('div', { class: 'guesscard' }, h('div', { class: 'heroscreen' }, pic.el), h('h1', { class: 'ask' }, l.title), h('p', { class: 'hook' }, inline(l.hook)), box, sure, skip);
+  return h('div', { class: 'guesscard' }, h('div', { class: 'heroscreen' }, pic.el), h('h1', { class: 'ask' }, l.title), h('p', { class: 'hook' }, inline(l.hook)), canLine(l, 'After this you can '), box, sure, skip);
 };
 // A right guess was knowledge from before the lesson. It counts by how sure it was. A wrong one costs nothing: nobody can know what comes next.
 const revealCard = (l, r) => api => { const g = l.play.guess, good = r.grade === 'right', item = M.guessed(l, r.confidence), won = good && !state.asked[item.id] ? worth(item, true) : null; if (won) api.result(true, 'You had it from the start', null, null, undefined, won); else api.ok(); return h('div', { class: 'qcard reveal' }, h('p', { class: 'eyebrow' }, 'Back to your guess'), h('h1', { class: 'ask' }, l.title), r.guess ? h('div', { class: 'verdict ' + (good ? 'right' : r.grade === 'partly' ? 'half' : 'wrong') }, icon(good ? 'check' : r.grade === 'partly' ? 'discover' : 'close'), h('div', {}, h('span', { class: 'soft' }, `You said, ${({ 25: 'just guessing', 50: 'half sure', 75: 'fairly sure', 95: 'certain' })[r.confidence] || 'unsure'}`), h('b', {}, r.guess))) : null, good ? null : h('div', { class: 'verdict right' }, icon('check'), h('div', {}, h('span', { class: 'soft' }, r.grade === 'partly' ? 'Partly right. Better:' : 'Now you know better'), h('b', {}, g.o[g.a]))), h('p', { class: 'full' }, inline(l.answer))); };
@@ -87,9 +88,15 @@ const sayCard = (l, r) => api => {
 };
 const teach = (l, r) => [r.done.teach ? ask(picker(l, t => t.skill === 'causes'), { eyebrow: () => 'What leads to what?' }) : taskCard({ type: 'order', q: 'Tell the story from cause to effect.', items: l.play.chain, y: 'If you can tell it as a chain, you understand it. If you only know the words, you do not.' }, {}, good => worth(inPool(l, 'chain'), good, { w: M.W.chain })), lieCard(l, r.done.teach), sayCard(l, r)];
 
+// Standing where an inventor stood, before anybody knew the answer. Then what came of it, and what is still open today.
+const makerCard = l => api => {
+  const m = l.maker, root = h('div', { class: 'qcard makercard' }), tell = (good, opts) => { root.append(h('div', { class: 'stillopen' }, h('b', {}, 'Still open today'), h('p', {}, m.open), h('a', { class: 'link', href: m.src[1], target: '_blank', rel: 'noopener noreferrer' }, m.src[0]))); api.result(good, good ? 'That is what happened' : opts.open ? 'This is what happened' : 'It went another way', m.y, null, undefined, opts); };
+  const box = options(m.o, 0, i => tell(i === 0, worth(M.maker(l), i === 0)), { mix: true }); honest(api, box, () => tell(false, { ...worth(M.maker(l), false, { w: 0.3 }), open: true }));
+  fill(root, h('p', { class: 'eyebrow' }, `In their place: ${m.who}`), h('p', { class: 'hook' }, m.was), h('h1', { class: 'ask' }, m.q), box); return root;
+};
 function invent(l, r) {
   const d = (r.idea ||= {}), root = h('div', { class: 'qcard' });
-  return [api => { api.actions(btn('Skip for now', api.next, 'quiet'));
+  return [makerCard(l), api => { api.actions(btn('Skip for now', api.next, 'quiet'));
     const choose = () => { fill(root, h('p', { class: 'eyebrow' }, 'Break something'), h('h1', { class: 'ask' }, 'Everybody assumes one of these. Pick one and imagine it is wrong.'), h('div', { class: 'opts two' }, l.challenges.map((c, i) => h('button', { type: 'button', class: 'opt tall', 'data-key': String(i + 1), onclick: () => { d.pick = i; save(); sfx('flip'); think(); } }, h('s', {}, c.assume), h('span', {}, c.ask))))); };
     const think = () => {
       const c = l.challenges[d.pick], end = () => { r.challenged = true; r.idea = {}; save(); api.next(); };
@@ -122,6 +129,7 @@ function ending(l, r) {
     h('div', { class: 'outcome' }, h('div', { class: 'outtop' }, knob, h('div', {}, h('p', { class: 'eyebrow' }, l.short), h('h1', { class: 'ask' }, say), h('p', { class: 'soft' }, know ? `Of 100 questions about it, from easy to hard, you would know about ${know} today, and ${knownOf(T, today(), MONTH)} in a month if you never came back.` : 'Nothing is proven yet. Look at the sheet below and try again.'))),
       kindList(l.id, learned ? gap.k : null),
       h('div', { class: 'outrate' }, h('span', {}, 'Your rating'), big, change ? h('span', { class: 'points ' + (change > 0 ? 'up' : 'down') }, (change > 0 ? '+' : '−') + Math.abs(change)) : null, h('span', { class: 'soft' }, t.name), bar(t.part), h('span', { class: 'soft' }, nextLine(t)))),
+    learned ? canLine(l, 'You can now ') : null,
     learned ? h('div', { class: 'after' }, h('div', {}, h('b', {}, `Most is missing at "${SKILLS[gap.k].name}"`), h('p', { class: 'soft' }, SKILLS[gap.k].about), link('Ten questions on that', `#/practice/${l.id}/${gap.k}`, 'small')), back > 1 ? h('div', {}, h('b', {}, `Tomorrow it brings +${back} more`), h('p', { class: 'soft' }, 'Two minutes of recall after one night, and it lasts much longer. The app reminds you.')) : null,
       far.length ? h('div', {}, h('b', {}, 'Go deeper at a university'), h('p', { class: 'soft' }, 'These lectures start from the idea you have now, and add the mathematics. They are free.'), h('ul', { class: 'farlist' }, far.map(x => h('li', {}, h('a', { href: x.lecture.url, target: '_blank', rel: 'noopener noreferrer' }, `${courseName(x.course)}, ${lectureName(x.course, x.lecture)}`))))) : null) : null,
     h('p', { class: 'eyebrow' }, 'A principle you can take anywhere'), card),
