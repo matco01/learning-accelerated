@@ -24,7 +24,7 @@ export const missionCard = (l, b, { again = false, onwin = () => {} } = {}) => a
     const done = (bonus = true, tip = 'There is an even better solution.') => {
       if (over) return; over = true; const said1 = p && p.a !== null && d.pick !== undefined, pred = !said1 || d.pick === p.a, n = 1 + (pred ? 1 : 0) + (bonus ? 1 : 0), before = state.stars[k] || 0, code = b.kind === 'code', guess = said1 && predicted(l, k, p.o.length); state.stars[k] = Math.max(before, n); d.done = true;
       // The prediction counts once. Solving the game shows that you can build it, and the best solution shows more.
-      const m = together([guess && !state.asked[guess.id] && answer(guess, pred, { free: true }), answer(solved(l, k, code), true, { free: true }), bonus && !code && answer(best(l, k), true, { free: true })]); moved(m); save(); onwin(n);
+      const m = together([guess && !state.asked[guess.id] && answer(guess, pred, { free: true }), answer(solved(l, k, code, b.d), true, { free: true }), bonus && !code && answer(best(l, k), true, { free: true })]); moved(m); save(); onwin(n);
       setTimeout(() => { sfx('win'); sparks(place); }, 150); fill(root.querySelector('.missionhead'), h('h1', {}, b.title), stars(state.stars[k]));
       const said = p && d.pick !== undefined && p.a !== null ? (d.pick === p.a ? 'Your prediction was right.' : `You predicted "${p.o[d.pick]}". It was "${p.o[p.a]}". Remember this one.`) : '';
       api.result(true, `Mission complete: ${n} of 3 stars`, `${said}${bonus ? '' : ' ' + tip}`.trim(), null, undefined, { points: points(m) }); fill(won, h('div', { class: 'donebox' }, icon('check'), 'Mission complete. You can keep playing, or go on.')); root.querySelector('.donebox').scrollIntoView({ block: 'nearest' });
@@ -33,7 +33,7 @@ export const missionCard = (l, b, { again = false, onwin = () => {} } = {}) => a
   };
   if (d.started || !p) play();
   else {
-    api.actions(skip); fill(root, h('div', { class: 'briefing' }, h('span', { class: 'badge' }, icon(b.kind === 'code' ? 'code' : 'play')), h('p', { class: 'eyebrow' }, b.kind === 'code' ? 'Expert mission: write real code' : 'Mission'), h('h1', { class: 'ask' }, b.title), h('p', { class: 'goal' }, inline(b.goal)),
+    api.actions(skip); fill(root, h('div', { class: 'briefing' }, h('span', { class: 'badge' }, icon(b.kind === 'code' ? 'code' : 'play')), h('p', { class: 'eyebrow' }, b.kind === 'code' ? b.d ? 'Mission: write a line of code' : 'Expert mission: write real code' : 'Mission'), h('h1', { class: 'ask' }, b.title), h('p', { class: 'goal' }, inline(b.goal)),
       h('div', { class: 'predict' }, h('h2', { class: 'ask small' }, inline(p.q || b.predict)), h('p', { class: 'soft' }, p.a === null ? 'Choose one. There is no wrong answer here.' : 'Predict first. You will find out by playing.'), h('div', { class: 'opts' }, shuffle(p.o.map((o, i) => [o, i])).map(([o, i], n) => h('button', { type: 'button', class: 'opt', 'data-key': String(n + 1), 'data-i': String(i), onclick: () => { d.pick = i; d.predict = o; d.started = true; save(); sfx('tap'); play(); } }, h('kbd', { 'aria-hidden': 'true' }, String(n + 1)), h('span', {}, o)))))));
   }
   return root;

@@ -14,7 +14,8 @@ import { lessons } from '../app/content/index.js';
 const people = ['a1', 'b2', 'c3', 'd4', 'e5', 'f6', 'g7', 'h8'], rounds = id => people.flatMap(p => [1, 2, 3].map(nr => D.numbers(challengeById[id], p, nr))), near = (a, b, tol, text) => assert.ok(Math.abs(a - b) <= tol * Math.abs(b), `${text}: ${a} and ${b}`);
 const passes = (c, v, d) => D.judge(c, v, c.measure(v, d), {}).ok;
 
-test('every topic outside Circuits has a challenge', () => { const open = lessons.filter(l => l.unit !== 'circuits' && !challengesFor(l.id).length).map(l => l.id); assert.deepEqual(open, []); });
+// The first two are only the letters of the alphabet: nothing can be designed with them alone.
+test('every topic outside Circuits has a challenge', () => { const open = lessons.filter(l => l.unit !== 'circuits' && !['lines', 'functions'].includes(l.id) && !challengesFor(l.id).length).map(l => l.id); assert.deepEqual(open, []); });
 test('kits: the best design only uses what can be chosen, and the start does not work', () => {
   for (const c of challenges.filter(c => c.bench)) {
     const v = D.numbers(c, 'someone', 1), start = c.start ? c.start(v) : c.bench === 'blocks' ? [] : { gates: [], wires: {} }; for (const v of people.map(p => D.numbers(c, p, 1))) assert.ok(!passes(c, v, c.start ? c.start(v) : start), `${c.id}: the start already works`); assert.ok(c.describe(c.known(v), v)); if (c.bench !== 'kit') continue;

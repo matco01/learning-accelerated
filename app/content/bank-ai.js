@@ -17,7 +17,7 @@ patterns: {
 },
 model: {
   steps: [
-    { l: ['A neuron multiplies each input by a weight and adds everything up.', 'A large weight means: this input matters. A negative one means: this speaks against it.', 'The sum goes through a bend. Below a threshold: silence. Above: it fires.'], k: 'Like deciding whether to go out: friends +3, rain −2, tired −1. Above zero you go.' },
+    { l: ['A neuron multiplies each input by a weight and adds everything up.', 'A large weight means: this input matters. A negative one means: this speaks against it.', 'Last comes a bend: below zero, the neuron stays silent. Above zero, it passes the sum on.'], k: 'Like deciding whether to go out: friends +3, rain −2, tired −1. Above zero you go.' },
     { l: ['Many neurons side by side that see the same inputs form a layer.', 'Their weights make a table. One layer is one big multiplication of a table.', 'Millions of small sums that do not depend on each other. Exactly what a GPU is good at.'], k: 'Like a jury: everyone hears the same case, and each one weighs it differently.' },
     { l: ['"8 billion parameters" means 8 billion such numbers. At 2 bytes each, that is 16 GB.', 'There is no list of facts inside. You cannot search the file for "Paris".', 'Each fact is spread over many numbers, and each number serves many facts.'], k: 'Like a melody in an orchestra: it is in no single instrument.' },
     { l: ['Training sets the numbers. It takes huge effort and happens rarely.', 'Using the model only calculates with finished numbers. They do not change.', 'It seems to remember your chat because the whole chat is given to it again each time.'], k: 'Like an actor with no memory who reads the whole script again before every line.' },

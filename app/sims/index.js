@@ -6,4 +6,5 @@ import * as base from './foundations.js';
 import * as games from './games.js';
 import { board } from './board.js';
 import * as physics from './physics.js';
-export const sims = { ...hw, ...sw, ...ai, ...base, ...games, gatelab, board, ...physics };
+import { reader } from './reader.js';
+export const sims = { ...hw, ...sw, ...ai, ...base, ...games, gatelab, board, ...physics, reader };

@@ -4,6 +4,89 @@ const near = (a, b) => typeof a === 'number' && Math.abs(a - b) < 1e-6;
 const t = (name, ok, got, want) => ({ name, ok, got: got === undefined ? 'undefined' : JSON.stringify(got), want: want === undefined ? '' : JSON.stringify(want) });
 
 export const missions = {
+  // The first ones: a line or two, for somebody who has just learned what it means.
+  total: {
+    fn: 'total',
+    starter: `// The app puts values into price, amount and delivery.
+// The lines with "function" and "return" are only the wrapping.
+function total(price, amount, delivery) {
+  let sum = 0;
+
+  // your line here: put the cost of the whole purchase into sum
+
+  return sum;
+}`,
+    hints: ['The line begins with sum = and the calculation stands on the right.', 'price times amount is written price * amount. The delivery is added once.', 'sum = price * amount + delivery;'],
+    solution: 'function total(price,amount,delivery){let sum=0;sum=price*amount+delivery;return sum;}',
+    check(f) { return [['3 shirts at 20, delivery 5', [20, 3, 5], 65], ['1 book at 12, no delivery', [12, 1, 0], 12], ['10 pens at 2, delivery 4', [2, 10, 4], 24]].map(([n, a, w]) => { const g = f(...a); return t(n, near(g, w), g, w); }); },
+  },
+  ticket: {
+    fn: 'ticket',
+    starter: `// The app puts values into age and price.
+// Under 6 years: free (0).
+// Under 18 years: half the price.
+// Everybody else: the full price.
+function ticket(age, price) {
+  let cost = price;
+
+  // your lines here
+
+  return cost;
+}`,
+    hints: ['You need two questions: if (...) { } else if (...) { }. The full price already lies in cost.', 'The first question is age < 6. In its block, put 0 into cost.', 'if (age < 6) { cost = 0; } else if (age < 18) { cost = price / 2; }'],
+    solution: 'function ticket(age,price){let cost=price;if(age<6){cost=0;}else if(age<18){cost=price/2;}return cost;}',
+    check(f) { return [['a child of 3', [3, 10], 0], ['exactly 6 years: half', [6, 10], 5], ['17 years: half', [17, 10], 5], ['exactly 18 years: full', [18, 10], 10], ['40 years, another price', [40, 24], 24]].map(([n, a, w]) => { const g = f(...a); return t(n, near(g, w), g, w); }); },
+  },
+  weeks: {
+    fn: 'weeks',
+    starter: `// How many weeks until there is enough money for the goal?
+// Every week, perWeek is saved.
+// Every fourth week, a bonus comes on top.
+function weeks(goal, perWeek, bonus) {
+  let money = 0;
+  let week = 0;
+
+  while (money < goal && week < 10000) {
+    week = week + 1;
+
+    // your lines here: what happens to money in this week?
+
+  }
+  return week;
+}`,
+    hints: ['First the part of every week: put money + perWeek back into money.', 'The fourth, eighth and twelfth week can be divided by 4 with nothing left over: week % 4 === 0. The sign % gives what is left over.', 'money = money + perWeek; and then if (week % 4 === 0) { money = money + bonus; }'],
+    solution: 'function weeks(goal,perWeek,bonus){let money=0;let week=0;while(money<goal&&week<10000){week=week+1;money=money+perWeek;if(week%4===0){money=money+bonus;}}return week;}',
+    check(f) { return [['60 with 20 a week', [60, 20, 0], 3], ['90 with 20 a week: no half weeks', [90, 20, 0], 5], ['100 with 20 a week and a bonus of 20', [100, 20, 20], 4], ['300 with 25 a week and a bonus of 50', [300, 25, 50], 8], ['nothing to save for', [0, 20, 5], 0]].map(([n, a, w]) => { const g = f(...a); return t(n, g === w, g, w); }); },
+  },
+  shipping: {
+    fn: 'shipping',
+    starter: `// Write a whole function called shipping.
+// It gets two values: weight (in kilograms) and express (true or false).
+// A parcel costs 4, plus 2 for each kilogram.
+// With express, it costs twice as much in all.
+// Give the cost back with return.
+
+`,
+    hints: ['The first line is function shipping(weight, express) { and the last one is }', 'Inside, first calculate: let cost = 4 + 2 * weight;', 'if (express) { cost = cost * 2; } and then return cost;'],
+    solution: 'function shipping(weight,express){let cost=4+2*weight;if(express){cost=cost*2;}return cost;}',
+    check(f) { return [['3 kilograms', [3, false], 10], ['3 kilograms, express', [3, true], 20], ['a letter that weighs nothing', [0, false], 4], ['half a kilogram, express', [0.5, true], 10]].map(([n, a, w]) => { const g = f(...a); return t(n, near(g, w), g, w); }); },
+  },
+  longest: {
+    fn: 'longest',
+    starter: `// words is a list of words, such as ['tree', 'elephant', 'sun'].
+// Give back the longest word. Every word has a length too: word.length
+// If two are equally long, the first one counts.
+function longest(words) {
+  let best = words[0];
+
+  // your loop here
+
+  return best;
+}`,
+    hints: ['Go through the list: for (const word of words) { }', 'Inside, ask whether this word is longer than the best so far: word.length > best.length', 'for (const word of words) { if (word.length > best.length) { best = word; } }'],
+    solution: 'function longest(words){let best=words[0];for(const word of words){if(word.length>best.length){best=word;}}return best;}',
+    check(f) { return [['tree, elephant, sun', ['tree', 'elephant', 'sun'], 'elephant'], ['the longest at the end', ['a', 'bb', 'ccc'], 'ccc'], ['two of the same length: the first', ['red', 'dog', 'at'], 'red'], ['a single word', ['alone'], 'alone']].map(([n, a, w]) => { const g = f(a); return t(n, g === w, g, w); }); },
+  },
   reverse: {
     fn: 'reversed',
     starter: `// Return a new list with the items in reverse order.

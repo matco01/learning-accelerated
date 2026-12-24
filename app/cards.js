@@ -7,6 +7,8 @@ import { answer } from './store.js';
 import { byId } from './content/index.js';
 import { bank } from './content/bank.js';
 import { picOf, peek } from './sheet.js';
+import { runner, codeLines } from './walker.js';
+import { withWords } from './words.js';
 import { moved, points } from './rank.js';
 import { brief } from './deck.js';
 const head = (eyebrow, q) => [eyebrow ? h('p', { class: 'eyebrow' }, eyebrow) : null, h('h1', { class: 'ask' }, inline(q))];
@@ -67,8 +69,24 @@ export const truthCard = (c, { eyebrow, more } = {}, onresult = () => {}) => api
 // One section explained: a picture, three short lines one after the other, and what it is like.
 export const explainCard = (l, j) => api => {
   const s = bank[l.id].steps[j], scene = picOf(l, j), pic = scene && preview(scene), list = h('ul', { class: 'lines' }), like = h('p', { class: 'likeline' }); let n = 0; if (pic) api.onleave(pic.stop);
-  const more = () => { list.append(h('li', {}, inline(s.l[n]))); n++; if (n === s.l.length) { like.textContent = s.k; list.classList.add('all'); api.ok('Got it'); } else api.cta('Next', () => { sfx('step'); more(); }); };
+  const more = () => { list.append(withWords(h('li', {}, inline(s.l[n])), l, j)); n++; if (n === s.l.length) { like.textContent = s.k; list.classList.add('all'); api.ok('Got it'); } else api.cta('Next', () => { sfx('step'); more(); }); };
   more(); return h('div', { class: 'explain' + (pic ? '' : ' nopic') }, h('h1', { class: 'ask' }, l.study[j].h), pic ? h('div', { class: 'explainpic' }, pic.el) : null, list, like);
+};
+
+// A small first step: one idea in one to three sentences, one example, one easy question on the same card. Whoever knows it only taps.
+// c is an entry of content/basics.js or of the field basics of a lesson. The top of basics.js explains it.
+const example = (c, api) => {
+  if (c.draw) { const pic = preview({ say: '', d: c.d || 4, draw: c.draw }); api.onleave(pic.stop); return h('div', { class: 'explainpic' }, pic.el); }
+  if (c.eq) return h('p', { class: 'eqline' }, [c.eq].flat().map(t => h('span', {}, inline(t))));
+  if (c.row) return h('dl', { class: 'rowline' }, c.row.map(([a, b]) => h('div', {}, h('dt', {}, inline(a)), h('dd', {}, inline(b)))));
+  if (c.bars) { const top = Math.max(...c.bars.map(b => b[1])); return h('ul', { class: 'barline' }, c.bars.map(([t, v, s]) => h('li', {}, h('span', {}, t), h('i', { style: `width:${Math.max(1, v / top * 100)}%` }), h('b', {}, s ?? String(v))))); }
+  return null;
+};
+export const basicCard = (l, c, onresult = () => {}, again = false) => api => {
+  const spot = h('div'), show = run => { const r = runner(c.code, { hint: c.guess ? '' : undefined }); api.onleave(r.stop); fill(spot, r.el); if (run) r.play(); };
+  if (c.code) c.guess ? fill(spot, h('div', { class: 'cw' }, h('div', { class: 'cw-code' }, codeLines(c.code)))) : show(); else fill(spot, example(c, api));
+  const box = options(c.o, c.a, i => { const good = i === c.a, extra = onresult(good); if (c.code && c.guess) show(true); api.result(good, good ? 'Right' : 'Not quite', c.y, null, undefined, extra || {}); }, { mix: true });
+  return h('div', { class: 'qcard basic' }, h('p', { class: 'eyebrow' }, again ? 'Once more' : 'Step by step'), h('h1', { class: 'ask' }, inline(c.h)), withWords(h('p', { class: 'basictext' }, inline(c.t)), l), spot, h('h2', { class: 'ask small' }, inline(c.q)), box);
 };
 
 // A rated question from the pool. pick() is called when the card is shown, so that it can depend on the answers before.

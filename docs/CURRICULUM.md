@@ -2,7 +2,7 @@
 
 Second version, December 2026. The first one had 164 lessons, was mostly written first and compared with university courses afterwards. This one goes the other way round: **take the courses, find their core ideas and typical problems, and build every unit so that the learner can solve these problems at the end.**
 
-Built so far: 43 lessons and 2 workshops. **Bold** lessons exist already.
+Built so far: 48 lessons and 2 workshops. **Bold** lessons exist already.
 
 ## The size
 
@@ -10,9 +10,9 @@ Built so far: 43 lessons and 2 workshops. **Bold** lessons exist already.
 |---|---|---|---|
 | Maths, shared by all three | 5 | 48 | 0 |
 | Hardware | 18 | 164 | 26 |
-| Software | 13 | 151 | 8 |
+| Software | 13 | 154 | 13 |
 | AI | 12 | 109 | 9 |
-| **Together** | **48** | **472** | **43** |
+| **Together** | **48** | **475** | **48** |
 
 The time, without recall. A lesson takes about 18 minutes, a problem set 40, a first build 30 and an open challenge 45:
 
@@ -20,7 +20,7 @@ The time, without recall. A lesson takes about 18 minutes, a problem set 40, a f
 |---|---|---|---|
 | Maths | 14 h | 10 h | 24 h |
 | Hardware | 49 h | 34 h | 84 h |
-| Software | 45 h | 25 h | 70 h |
+| Software | 46 h | 25 h | 71 h |
 | AI | 33 h | 23 h | 56 h |
 | **Everything** | 142 h | 92 h | **about 230 h** |
 
@@ -29,7 +29,7 @@ So one subject is about 60 to 80 hours, or half an hour a day for four to six mo
 ## What every unit consists of
 
 1. **The goal first.** The last problem and the last build are shown at the start.
-2. **Lessons.** One idea each, taught as described in `LEARNING.md`.
+2. **Lessons.** One idea each, taught as described in `LEARNING.md`. Each starts from zero: every word and every sign is explained before it is used, in small first steps.
 3. **The problem set.** Eight to twelve typical problems, mixed, without saying which method is needed. They count under "Work it out" and "Use it".
 4. **The deep set.** Four to six problems as hard as in an exam of the course. Optional, and only for these the last points of a topic can be won.
 5. **The first build.** Step by step, checked by the app.
@@ -409,15 +409,18 @@ Capstone: a device of your own, with the problem, the numbers, the circuit, the 
 Goal: write, read and take apart programs, choose the right structure for a problem, and build a system that is quick, safe and loses nothing.
 
 ### S1. Programming
-From: Berkeley CS61A, lectures 1 to 25, Harvard CS50x, weeks 0 to 6.
+From: MIT 6.100L (for people who have never programmed), lectures 1 to 11, Berkeley CS61A, lectures 1 to 25, Harvard CS50x, weeks 0 to 6.
 You can then: write a function that solves a puzzle by calling itself; say what a program prints without running it; find a bug in five steps.
 - **Programs**: What is a program, really?
-- Decisions and loops: How do you know that a loop ends, and with the right result?
-- Functions: How do you give a thought a name and reuse it?
+- **Lines of code**: How can x = x + 1 make sense?
+- **Decisions**: How does a machine without opinions decide something?
+- **Loops**: How do three lines do a million steps?
+- **Functions**: How do you teach a computer a new word?
+- **Lists**: How does a program handle a thousand things at once?
 - **Program memory**: Where do your variables actually live?
 - Who sees which name: Why can two variables have the same name?
 - Functions as values: What if a function can hand you another function?
-- Lists and maps: Which container fits which data?
+- Maps and sets: Which container fits which data?
 - Text: Why is an emoji longer than a letter?
 - Recursion: How can a function solve a problem by calling itself?
 - Many ways at once: How do you try all possibilities without getting lost?
@@ -857,7 +860,7 @@ The lists of lectures or readings of these courses were read in December 2026, a
 One unit at a time, finished, tested and tried out by the user before the next. The first two show whether the recipe works, before it is used 48 times.
 
 1. **The engine:** help levels, problem sets, open challenges and the new score, see `VISION.md`. Built.
-2. **H3 Circuits, the new way.** Complete since version 11: thirteen lessons, the workshop, 16 problems and three open challenges. The user tries it before the next unit. Since version 12 the older lessons have the same depth, and every unit has a problem set. Since version 13 every unit has an open challenge. Workshops for the units other than Matter and Circuits are still to come.
+2. **H3 Circuits, the new way.** Complete since version 11: thirteen lessons, the workshop, 16 problems and three open challenges. The user tries it before the next unit. Since version 12 the older lessons have the same depth, and every unit has a problem set. Since version 13 every unit has an open challenge. Since version 14 every lesson starts from zero, and Software has the five lessons about reading and writing code that were missing. Workshops for the units other than Matter and Circuits are still to come.
 3. **H8 Logic,** the first unit built completely from its courses, together with the maths it needs.
 4. The verdict of the user, and what the numbers say after two weeks.
 5. Then one unit from each subject in turn, or one subject to the end, as the user likes.

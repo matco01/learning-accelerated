@@ -4,7 +4,14 @@
 
 On 2026-12-23 the user agreed to the vision in `docs/VISION.md` and said: "commit and push and then lets do these things". The three big changes are being built, with Circuits as the first unit.
 
-**Built, version 13 (2026-12-24).** The user asked for an honest rating of the app, heard "6 of 10, and weakest at making inventors", and said: "lets make it better".
+**Built, version 14 (2026-12-24).** The user tried the software lessons and said: the look is nearly perfect, but "the coding lessons is kinda fast and i dont think it fully explains some stuff and i think this is a case in more lessons we should asume that the person doesnt know anything". Two causes were found, and both are repaired:
+
+- **Five lessons were missing.** The map went from "What is a program" straight to memory, algorithms and compilers. New, right after the first lesson: Lines of code, Decisions, Loops, Functions, Lists. Each is complete: film, tasks, sheet, worked problems, a game ("Lamps by code"), one line of code to write, its decision of a maker, and new problems in the problem set of Programs.
+- **Nearly every lesson used words before they were explained.** Now all 48 lessons have small first steps (`basics`), 218 in all: one idea, one example, one easy question, right before it is needed. Words with a dotted line show their meaning when they are tapped.
+- **A code viewer** (`app/walker.js`) goes through a program line by line and shows what lies in each box.
+- The rule for all future lessons stands in `CLAUDE.md`: every lesson starts from zero.
+
+**Version 13.** The user asked for an honest rating of the app, heard "6 of 10, and weakest at making inventors", and said: "lets make it better".
 
 - **11 new open challenges, 14 in all,** so every unit has at least one: a solar cell, one stroke of a digit, sensors that vote, a whole chip, a cleaning robot for rooms it has never seen, a place for a lot of data, a shop that survives when machines die, the smallest network, what "it" means, names that do not exist, and an assistant that knows the papers.
 - **Four new workbenches** besides the circuit board (`app/sims/open.js`): a kit of choices, logic gates, a program of blocks, and a table of numbers. Everything is really calculated: the network really learns, the robot really drives, the queue in front of the shop is a formula that a test compares with 60,000 visitors.
@@ -19,8 +26,11 @@ On 2026-12-23 the user agreed to the vision in `docs/VISION.md` and said: "commi
 
 Nothing is half done.
 
-- **Next step:** the user tries two or three of the new challenges, best "More from the sun" and one from Software or AI. Then what they found too hard, too easy or unclear.
-- **Decide with the user:** the score for a CV, and publishing, which it needs first.
+- **Next step:** the user tries "Lines of code" and one older lesson of their choice. Is the tempo right now? Is anything still unexplained? Are the small steps too many or too easy? Only then the next unit.
+- **Only read by us:** the first steps were written and checked by the one who wrote the lessons. Whether somebody who knows nothing can really follow, only such a person can say. Best: a friend of the user tries one lesson, and the user watches where they stop.
+- "Lines of code" and "Functions" are not part of an open challenge yet, so they can bring at most 78 points, like the seven topics in Circuits.
+- The user has not said yet how they like the open challenges of version 13.
+- **Decide with the user:** the score for a CV, and when others may join.
 - **Ask the user after they tried it:** Is a challenge too hard or too easy as the first thing without steps? Do the problem sets feel like the right amount of help?
 - Seven topics in Circuits have no challenge yet (nodes, overlay, blackbox, ringing, impedance, meters, heat), so they can bring at most 78 points. "How it works" says so.
 - **Assumptions in the new challenges,** said openly under "Good to know" in each: prices, error rates of language models, days to write a program, how fast perovskite ages, times of gates. The directions are right, the numbers are rounded or guessed. An expert should look at them before anybody else learns with the app.
@@ -32,8 +42,8 @@ Nothing is half done.
 - The rating was tuned with simulated learners, `node tools/learners.mjs`. Their abilities and their forgetting are assumptions. After some weeks compare with real answers: `asked` has every question with how often it was asked and right, `rating.first` and `rating.back` the first answers in new topics and those after days away.
 - The difficulties of the questions are estimates, too, and can be corrected with the same data.
 - Comparing trusts people: whoever changes the own save can send any card. The checksum only finds text that was cut off.
-- The user does not want to publish the phone app yet. The curriculum comes first.
-- To get it onto the phone, the owner of the repository has to switch on GitHub Pages once: Settings, Pages, Source: GitHub Actions. Then every push to `main` publishes to https://matco01.github.io/learning-accelerated/, and Chrome on the phone offers to install it. Until that is done, the step "Publish the phone version" on GitHub fails, and nothing else is affected.
+- **The phone version is online** since 2026-12-24, because the user switched on GitHub Pages: https://matco01.github.io/learning-accelerated/. Every push to `main` updates it. It is only for the user so far, and anybody with the address can open it.
+- Installing: open the address in Chrome on the phone and choose "Install app". The progress on the phone starts empty. The file in the settings brings it over from the PC.
 - Not tried out on a real phone. Tested in Edge as a 360 by 740 phone with touch, Android-like fonts, installing, starting without internet and updating. Look first at: the narrator voice, vibration, full screen of the films, sending a card with the share menu, sending the progress file.
 - Progress on PC and phone are separate. Settings, "Your progress on several devices" puts them together with a file.
 - Every lesson names sources under `more`. The older ones were first written from memory. Their texts were read again on 2026-12-24 and mistakes corrected, and the numbers of the new problems that looked doubtful were compared with a source, but not every number. Treat a doubtful one as unverified.
@@ -42,10 +52,10 @@ Nothing is half done.
 
 ## Done
 
-- 43 lessons in 9 units: hardware 26, software 8, AI 9
-- 14 university courses with 281 lectures, and 7 studies about learning, each with its source
+- 48 lessons in 9 units: hardware 26, software 13, AI 9. Each starts from zero, with 218 small first steps in all
+- 15 university courses with 307 lectures, and 8 studies about learning, each with its source
 - 2 workshops: a light in a colour of your own, and a garden lamp that switches on at dusk. Several steps, nothing to choose from, three hints per step, saved in between, with a data sheet at the end
-- 14 open challenges, at least one in every unit, and a problem set for each of the 9 units, 51 problems in all, with other numbers for everybody and every round
+- 14 open challenges, at least one in every unit, and a problem set for each of the 9 units, 56 problems in all, with other numbers for everybody and every round
 - Two worked problems or more in every lesson
 - Circuit board: 38 levels with a real simulator, drawn with real parts or as a diagram, a scope, burnt LEDs and short circuits
 - Problems with a keypad and five levels of help, from a solved example to a new situation without hints
@@ -54,7 +64,7 @@ Nothing is half done.
 - Every page, game and film laid out for a narrow screen and fingers, also with the phone on its side
 - Settings: colours, sound, narrator, vibration, installing, and putting the progress of two devices together
 - Seven stages: guess, discover, play, dig, teach, invent, prove. No typing needed except for one sentence per idea. Whoever knows a topic can prove it without the lesson
-- 46 games and 9 code missions with up to three stars, all reachable under Build, Games
+- 51 games and 14 code missions with up to three stars, all reachable under Build, Games
 - One-page sheet for every lesson: at the end of the lesson, on the map, in the Library, on top of a question, and printable on one A4 page
 - Explanation cards in Discover: picture, three short lines, a comparison, then the question
 - One rating: the sum of all topics, 100 points each, from six kinds of thinking. It counts everything the app can check, only what is proven, and only what will be left in a month. 22 of the 100 points can only be won by designing something. With a check of itself, titles, history, a table of every topic by every kind of thinking, strengths and weaknesses, and how somebody learns
@@ -63,9 +73,9 @@ Nothing is half done.
 - No points for right answers after leaving the window, no copying of questions, no pasting of code
 - Comparing with others who have the app: a card as a short text, a list ranked by the number, and two people side by side
 - Simulated learners that show whether the rating tells the truth
-- Pool of about 3,200 kinds of questions, chosen to fit the learner, and other questions when a stage is repeated
+- Pool of about 3,600 kinds of questions, chosen to fit the learner, and other questions when a stage is repeated
 - Practice: a round the coach puts together, one topic, one kind of thinking, open mistakes, the Climb, and a checkpoint for every unit
-- 43 principles, and Build, Ideas, which combines them with 24 real problems and 16 twists
+- 48 principles, and Build, Ideas, which combines them with 24 real problems and 16 twists
 - Library with sheets, a search over words and formulas, and the full text, photos, sources and videos
 - Design for light and dark
 - Old saves are converted when they are opened, and a test proves that nothing is lost
@@ -79,7 +89,7 @@ Nothing is half done.
 5. Logic, the first unit built completely from its courses, see the end of `docs/CURRICULUM.md`.
 6. Check the bank files and the older lesson texts against sources, always for the unit that is built next.
 7. Better films. The user finds them the weakest part.
-8. The list of everybody that fills itself and installing on the phone, as soon as the user wants to publish.
+8. The list of everybody that fills itself, as soon as others use the app.
 9. More subjects, to prove that the app can grow. `CLAUDE.md` says how. The user chooses which.
 10. Missions with real parts, with a shopping list.
 

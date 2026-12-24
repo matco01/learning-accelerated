@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { walk } from '../app/core/steps.js';
 import * as D from '../app/core/designs.js';
 import { mergeDesign } from '../app/core/designs.js';
 import * as H from '../app/core/help.js';
@@ -107,6 +108,11 @@ test('problem sets: one problem for each lesson, each needs several steps and id
     fetch: q => { const [, p] = q.match(/pJ\. (\d+)%/).map(Number); return 460 / (640 - 6.35 * p + 4.6); },
     crew: q => { const [V, W] = q.match(/[\d.]+(?= V)/g).map(Number), [, n] = q.match(/take (\d+) cores/).map(Number), [, p] = q.match(/(\d+)% of the job/).map(Number); return 1 / (2 * (100 - p) + 2 * p / n) * 100 / (n * W * W / V / V / 2); },
     // Programs
+    till: q => Number(walk([...q.matchAll(/\[\[(.*?)\]\]/g)].slice(0, 5).map(m => m[1]).join('\n') + '\nprint(sum)').out[0]),
+    fares: q => { const [, n] = q.match(/to (\d+), both/).map(Number), [, k, a, b] = q.match(/divided by (\d+), it adds (\d+) .*?adds (\d+)/).map(Number); let c = 0; for (let i = 1; i <= n; i++) c += i % k ? b : a; return c; },
+    stairs: q => { const [, n] = q.match(/up to (\d+)/).map(Number), [t, p] = q.match(/\d+(?= ms)/g).map(Number); let ms = 0; for (let i = 1; i <= n; i++) { for (let j = 0; j < i; j++) ms += t; ms += p; } return ms / 1000; },
+    nested: q => { const [, a, b, c, t] = q.match(/prints (\d+) lines.*?row (\d+) times.*?block (\d+) times.*?takes (\d+) ms/).map(Number); let n = 0; const row = () => { n += a; }, block = () => { n++; for (let i = 0; i < b; i++) row(); }; for (let i = 0; i < c; i++) block(); return (n + 2) * t; },
+    above: q => { const L = JSON.parse(q.match(/\[\[(\[.*?\])\]\]/)[1]), [, k] = q.match(/sum times (\d+)/).map(Number), m = L.reduce((a, x) => a + x, 0) / L.length; let s = 0; for (const x of L) if (x > m) s += x; return s * k; },
     pairs: q => { const [, n] = q.match(/has (\d+) balls/).map(Number), [, k] = q.match(/takes (\d+) steps/).map(Number), [, c] = q.match(/about (\d) times/).map(Number); let s = 0; for (let i = 0; i < c * n; i++) s += c * n - 1 - i; return s * k / 1e6; },
     engine: q => { const [, e, N] = q.match(/\[\[(.*?)\]\] (\d+) million/), [, k] = q.match(/needs (\d+) ns/).map(Number), [, T] = q.match(/needs ([\d.]+) s /).map(Number); return e.match(/[a-z+*-]/g).length * k * N / 1000 / (T + 2 * N / 1000); },
     table: q => { const [, at] = q.match(/address (\d+)/).map(Number), [, w, s] = q.match(/has (\d+) entries of (\d) bytes/).map(Number), [, y, x] = q.match(/row (\d+), column (\d+)/).map(Number); let a = at; for (let i = 0; i < y; i++) for (let j = 0; j < w; j++) a += s; for (let j = 0; j < x; j++) a += s; return a; },

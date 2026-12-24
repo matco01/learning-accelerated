@@ -59,6 +59,7 @@ One question drives everything: **what brings this person the most knowledge tha
 | Step | What the learner does | Why | Left out when |
 |---|---|---|---|
 | 0. Ground | Recalls in 2 minutes what the topic builds on | Without it the rest does not stick | It is fresh |
+| 0b. Words | Gets every new word and sign in a small step of its own, with an example and an easy question, right before it is needed | An explanation full of new words cannot be followed | |
 | 1. Goal | Sees the real problem the topic solves, and tries it for at most 4 minutes | Curiosity, and the gap becomes visible | The basics are missing. Then the goal is only shown |
 | 2. Compare | Gets two or three cases and finds what they have in common | Leads to the principle, not to the surface | |
 | 3. Principle | Gets the idea in a moving picture and three short lines. The usual wrong idea is named | Now the explanation has something to answer | |
@@ -68,7 +69,7 @@ One question drives everything: **what brings this person the most knowledge tha
 | 7. Elsewhere | Meets the same principle in another field | Makes knowledge usable for new things | |
 | 8. Prove | Answers without help, all kinds of thinking | Shows what is really there | |
 
-Today's seven stages already have steps 1, 3, 5, 6 and 8. Step 0, step 2 and step 7 are new. Step 4 follows the learner since version 9.
+Today's seven stages already have steps 1, 3, 5, 6 and 8. Step 0, step 2 and step 7 are new. Step 4 follows the learner since version 9, and step 0b is in every lesson since version 14.
 
 **Help levels** (our setting, built in `app/core/help.js`):
 
@@ -168,6 +169,9 @@ Before that, every change runs through the simulated learners in `tools/learners
 
 | Result | What the app does with it | Trust, and limits |
 |---|---|---|
+| Knowing the names and the parts before the explanation helps: 0.85 in the middle (Mayer, "pre-training principle", in the Cambridge Handbook of Multimedia Learning) | Small first steps in every lesson, `basics` | Medium. Mostly short lessons in a laboratory, and mainly for beginners |
+| Classes that first predicted and explored programs, and wrote their own only later, did better in the test than classes taught as usual ([Sentance and others 2019](https://core.ac.uk/download/201007016.pdf), 13 schools, 493 pupils aged 11 to 14) | Predict, watch line by line, change, then write | Medium. One study, with one age group |
+| Beginners who learned to go through code line by line, and to write down what is in each variable, did 15 percent better at such problems ([Xie and others 2018](https://faculty.washington.edu/ajko/papers/Xie2018TracingStrategies.pdf)) | The code viewer shows the line, what it does, and every box | Low. Only 24 students. So the app asks for a prediction first, because only watching does little |
 | Beginners learn better with much help (0.51), people who know the topic better with little (0.43 in the other direction) ([Tetzlaff and others 2025](https://doi.org/10.1016/j.learninstruc.2025.102142), 60 studies, 5,924 people) | Help levels that change with every answer. **The most important thing the app still lacks** | Strong. Less clear for young children and for languages |
 | Solved examples help in maths by 0.48. Correct ones alone help more than wrong ones or a mix. Asking for explanations at the same time made the effect smaller ([Barbieri and others 2023](https://link.springer.com/content/pdf/10.1007/s10648-023-09745-1.pdf)) | First correct examples. "Find the mistake" and "explain why" come later, not on top | Strong for school maths |
 | Explaining to oneself: 0.55 ([Bisra and others 2018](https://doi.org/10.1007/s10648-018-9434-x), 64 reports) | Why-chains, "Say why" as a kind of thinking | Strong. Mostly students |

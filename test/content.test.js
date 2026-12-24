@@ -5,6 +5,7 @@ import { lessons, tracks, units, LABELS, cardsOf } from '../app/content/index.js
 import { missions } from '../app/core/missions.js';
 import { LEVELS } from '../app/core/logic.js';
 import { LEVELS as BOARD } from '../app/core/board.js';
+import { SETS } from '../app/core/reader.js';
 import { hasIcon } from '../app/icons.js';
 import { key, STAGES } from '../app/core/state.js';
 import checks from '../app/content/checks.js';
@@ -13,14 +14,14 @@ import { photos, videos } from '../app/content/media.js';
 const read = p => fs.readFileSync(new URL('../app/' + p, import.meta.url), 'utf8');
 const distinct = (list, at) => assert.equal(new Set(list).size, list.length, at + ': two options are the same');
 test('every lesson is complete and points to things that exist', () => {
-  const simSource = ['hardware', 'software', 'ai', 'gatelab', 'foundations', 'games', 'board', 'physics'].map(f => read(`sims/${f}.js`)).join('\n'), ids = new Set();
+  const simSource = ['hardware', 'software', 'ai', 'gatelab', 'foundations', 'games', 'board', 'physics', 'reader'].map(f => read(`sims/${f}.js`)).join('\n'), ids = new Set();
   for (const l of lessons) {
     assert.ok(!ids.has(l.id), 'duplicate ' + l.id); ids.add(l.id);
     assert.ok(tracks.some(t => t.id === l.track) && LABELS[l.end], l.id);
     for (const k of ['short', 'title', 'hook', 'answer', 'endNote']) assert.ok(l[k]?.length > 3, `${l.id}.${k}`);
     assert.ok(l.whys.length >= 5 && l.study.length >= 3 && l.cards.length >= 4 && l.challenges.length === 2 && l.builds.length && l.explain.points.length >= 4 && l.trap.wrong && l.trap.right, l.id);
     for (const j of l.explain.jargon) assert.equal(j, j.toLowerCase(), l.id);
-    for (const b of l.builds) { assert.ok(b.title && b.goal, l.id); if (b.kind === 'code') assert.ok(missions[b.id], b.id); else assert.ok(new RegExp(`export (function|const) ${b.id}\\b`).test(simSource), `${l.id}: there is no game ${b.id}`); for (const v of b.levels || []) assert.ok(b.id === 'board' ? BOARD[v] : LEVELS.some(x => x.id === v), v); }
+    for (const b of l.builds) { assert.ok(b.title && b.goal, l.id); if (b.kind === 'code') assert.ok(missions[b.id], b.id); else assert.ok(new RegExp(`export (function|const) ${b.id}\\b`).test(simSource), `${l.id}: there is no game ${b.id}`); for (const v of b.levels || []) assert.ok(b.id === 'reader' ? SETS[v] : b.id === 'board' ? BOARD[v] : LEVELS.some(x => x.id === v), v); }
     assert.ok(l.builds.some(b => b.kind === 'sim'), l.id + ' has no game'); assert.ok(hasIcon(l.id), l.id + ' has no icon');
     const text = ['short', 'title', 'hook', 'answer', 'whys', 'endNote', 'study', 'trap', 'explain', 'challenges', 'cards'].map(k => JSON.stringify(l[k])).join('\n'); assert.equal((text.match(/\*\*/g) || []).length % 2, 0, 'unbalanced ** in ' + l.id); assert.equal(text.split('[[').length, text.split(']]').length, 'unbalanced [[ in ' + l.id);
   }

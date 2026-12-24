@@ -13,7 +13,9 @@ import { STAGES, PROVEN } from './core/state.js';
 import * as M from './core/moments.js';
 import { LABELS, lessons, unitById } from './content/index.js';
 import { deck, brief } from './deck.js';
-import { taskCard, sceneCard, photoCard, options, explainCard, ask, honest } from './cards.js';
+import { taskCard, sceneCard, photoCard, options, explainCard, ask, honest, basicCard } from './cards.js';
+import { withWords } from './words.js';
+import { basicsOf } from './content/basics.js';
 import { missionCard } from './mission.js';
 import { workRun } from './work.js';
 import { preview } from './film.js';
@@ -34,7 +36,7 @@ const guessCard = (l, r) => api => {
   const box = options(g.o, null, i => { r.guess = g.o[i]; r.pick = i; r.grade = i === g.a ? 'right' : i === g.near ? 'partly' : 'wrong'; r.revealed = true; save(); sfx('tap'); sure.hidden = false; sure.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); sure.querySelector('button').focus({ preventScroll: true }); }, { mix: true });
   fill(sure, h('h2', { class: 'ask small' }, 'How sure are you?'), h('div', { class: 'surerow' }, [[25, 'Just guessing'], [50, 'Half sure'], [75, 'Fairly sure'], [95, 'Certain']].map(([v, t]) => h('button', { type: 'button', class: 'chip', onclick: () => { r.confidence = v; save(); api.next(); } }, t))));
   const skip = Object.values(r.done).some(Boolean) ? null : h('a', { class: 'link skiplink', href: `#/lesson/${l.id}/7` }, 'I know this topic already');
-  return h('div', { class: 'guesscard' }, h('div', { class: 'heroscreen' }, pic.el), h('h1', { class: 'ask' }, l.title), h('p', { class: 'hook' }, inline(l.hook)), canLine(l, 'After this you can '), box, sure, skip);
+  return h('div', { class: 'guesscard' }, h('div', { class: 'heroscreen' }, pic.el), h('h1', { class: 'ask' }, l.title), withWords(h('p', { class: 'hook' }, inline(l.hook)), l, 0), canLine(l, 'After this you can '), box, sure, skip);
 };
 // A right guess was knowledge from before the lesson. It counts by how sure it was. A wrong one costs nothing: nobody can know what comes next.
 const revealCard = (l, r) => api => { const g = l.play.guess, good = r.grade === 'right', item = M.guessed(l, r.confidence), won = good && !state.asked[item.id] ? worth(item, true) : null; if (won) api.result(true, 'You had it from the start', null, null, undefined, won); else api.ok(); return h('div', { class: 'qcard reveal' }, h('p', { class: 'eyebrow' }, 'Back to your guess'), h('h1', { class: 'ask' }, l.title), r.guess ? h('div', { class: 'verdict ' + (good ? 'right' : r.grade === 'partly' ? 'half' : 'wrong') }, icon(good ? 'check' : r.grade === 'partly' ? 'discover' : 'close'), h('div', {}, h('span', { class: 'soft' }, `You said, ${({ 25: 'just guessing', 50: 'half sure', 75: 'fairly sure', 95: 'certain' })[r.confidence] || 'unsure'}`), h('b', {}, r.guess))) : null, good ? null : h('div', { class: 'verdict right' }, icon('check'), h('div', {}, h('span', { class: 'soft' }, r.grade === 'partly' ? 'Partly right. Better:' : 'Now you know better'), h('b', {}, g.o[g.a]))), h('p', { class: 'full' }, inline(l.answer))); };
@@ -48,9 +50,11 @@ function discover(l, r) {
   const told = j => b.steps.slice(0, j + 1).flatMap(s => s.l).join(' ').toLowerCase(), used = [], easier = j => { const text = told(j), i = b.terms.findIndex(([w], i) => !used.includes(i) && text.includes(w.toLowerCase())); if (i < 0) return null; used.push(i); return ask(() => inPool(l, 'word' + i), { w: 0.7, eyebrow: () => 'An easier one first' }); };
   const first = j => ask(back ? other : () => inPool(l, 'task' + j), { w: M.W.task, eyebrow: () => back ? 'A new question' : null, after: (good, t, m, api) => { if (!good && !back) { if (!miss.includes(j)) miss.push(j); const step = easier(j); if (step) api.then(step); } save(); } });
   const second = j => taskCard(tasks[j], { eyebrow: 'Second try', more: () => [h('h3', {}, l.study[j].h), rich(l.study[j].t)] }, good => { const k = miss.indexOf(j); if (good && k >= 0) miss.splice(k, 1); save(); return worth(inPool(l, 'task' + j), good, { w: M.W.retry, again: true }); });
-  scenes.forEach((s, i) => { list.push(sceneCard(s, `${l.short}: scene ${i + 1}`, good => worth(M.scene(l, i, s.options.length), good))); at.forEach((x, j) => { if (Math.min(x, scenes.length - 1) === i) { list.push(explainCard(l, j), first(j)); (photos[l.id] || []).filter(p => p.at === j).forEach(p => list.push(photoCard(p))); } }); });
+  // Small first steps, before the scene that needs them (at), right after it (after), or before the explanation of a section (sec). Missed ones come once more at the end.
+  const small = basicsOf(l), lost = [], step = (c, again) => { const i = small.indexOf(c); return basicCard(l, c, good => { if (!good && !again) lost.push(c); return worth(M.basic(l, i, c.o.length), good, again ? { w: M.W.retry, again: true } : {}); }, again); }, steps = f => small.filter(f).forEach(c => list.push(step(c)));
+  scenes.forEach((s, i) => { steps(c => c.at === i); list.push(sceneCard(s, `${l.short}: scene ${i + 1}`, good => worth(M.scene(l, i, s.options.length), good))); steps(c => c.after === i); at.forEach((x, j) => { if (Math.min(x, scenes.length - 1) === i) { steps(c => c.sec === j); list.push(explainCard(l, j), first(j)); (photos[l.id] || []).filter(p => p.at === j).forEach(p => list.push(photoCard(p))); } }); });
   // Missed tasks come back before the lesson moves on.
-  list.push(api => { const again = [...miss]; api.add(...again.map(second), revealCard(l, r)); if (!again.length) { queueMicrotask(api.next); return h('div'); } api.ok('Try again'); return h('div', { class: 'qcard center' }, h('span', { class: 'badge' }, icon('replay')), h('h1', { class: 'ask' }, again.length === 1 ? 'One more look at the one you missed' : `One more look at the ${again.length} you missed`), h('p', { class: 'soft' }, 'Getting it right the second time is what makes it stick.')); });
+  list.push(api => { const again = [...lost, ...miss]; api.add(...lost.map(c => step(c, true)), ...miss.map(second), revealCard(l, r)); if (!again.length) { queueMicrotask(api.next); return h('div'); } api.ok('Try again'); return h('div', { class: 'qcard center' }, h('span', { class: 'badge' }, icon('replay')), h('h1', { class: 'ask' }, again.length === 1 ? 'One more look at the one you missed' : `One more look at the ${again.length} you missed`), h('p', { class: 'soft' }, 'Getting it right the second time is what makes it stick.')); });
   return list;
 }
 // First the numbers by hand, then the games. Whoever comes back gets one problem instead of the whole way there.

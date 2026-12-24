@@ -41,7 +41,7 @@ const PIC = (g, shape, x, y, w, t, col = 'sig') => {
 };
 
 export default {
-  id: 'store', unit: 'programs', bench: 'kit', name: 'A place for everything', time: '30 to 45 minutes', from: 'algorithms', uses: ['code', 'variables', 'algorithms'],
+  id: 'store', unit: 'programs', bench: 'kit', name: 'A place for everything', time: '30 to 45 minutes', from: 'code', uses: ['lists', 'variables', 'algorithms', 'code'],
   about: 'A program has to keep a large collection and find things in it, thousands of times a second. Decide how it lies in memory, and in what kind of language.',
   make: r => {
     // The limits come from a design that nobody sees, in a language chosen by chance. So they can surely be kept, and sometimes the simplest language is enough.

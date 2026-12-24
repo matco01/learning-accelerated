@@ -33,6 +33,8 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `.github/workflows/pages.yml` | Tests, builds and publishes the phone version on GitHub Pages after every push to `main` |
 | `app/app.webmanifest`, `app/icons/`, `app/fonts/` | Name, icons and shortcuts of the installed app, and the fonts: Instrument Sans for everything, Barlow for films, Kalam for handwriting |
 | `app/content/lessons/` | **New lessons: one file each**, with text, film, tasks, facts, problems, worked examples, icon and sources. `index.js` lists them |
+| `app/content/basics.js`, `basics-hardware.js`, `basics-circuits.js`, `basics-software.js`, `basics-ai.js` | **The small first steps** of each lesson: one word or idea, one example, one easy question, right before the lesson needs it. The top of `basics.js` explains each field. New lessons keep theirs in their own file, as `basics` |
+| `app/content/words.js`, `app/words.js` | Words that can be tapped in an explanation: the terms of all lessons below, and a list of general words. `PLAIN` are words that never get a line |
 | `app/content/workshops/` | What is built at the end of a unit, step by step. The top of `index.js` explains each kind of step |
 | `app/content/problems/` | The problem set of a unit: problems that need several lessons at once, one file per unit |
 | `app/content/challenges/` | **Open challenges**: a goal and limits, no steps. One file each. The top of `index.js` explains every field, `kit.js` has prices and value lists, `gates.js` what the two challenges with gates share. `bench` says what it is built on: the circuit board if it is missing, else `kit`, `gates`, `blocks` or `table` from `app/sims/open.js` |
@@ -58,6 +60,8 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `app/core/circuit.js`, `app/core/board.js` | The circuit simulator (`response` measures a circuit at one frequency, exactly and at once), and the circuit board on top of it: parts, and every level with its checks and one solution |
 | `app/sims/open.js` | The workbenches of the open challenges besides the circuit board |
 | `app/core/sweep.js`, `app/core/tiny.js`, `app/core/naming.js` | What three open challenges run: a robot that cleans rooms, a tiny network that really learns, a machine that invents names |
+| `app/core/steps.js`, `app/walker.js` | Goes through a small program line by line: what each line does, what lies in each variable, which lamps are on. `walk` calculates, `runner` shows it. Knows only the parts of JavaScript that the first lessons teach, and a test compares it with real JavaScript |
+| `app/core/reader.js`, `app/sims/reader.js` | The game "Lamps by code", with one set of six levels for each of the five first coding lessons: predict, fill gaps, put in order, find the mistake |
 | `app/core/physics.js`, `app/core/shops.js` | Rules of the games about crystals, motors and voltage; progress in the workshops |
 | `app/symbols.js`, `app/parts.js`, `app/core/rings.js` | Circuit symbols and moving current, for films and the board; the same parts as they really look; the colour rings of a resistor from its value |
 | `app/sims/views.js` | Drawings that several games share: a chip, memory, the cut through a transistor, a voltage converter, heat |
@@ -84,6 +88,8 @@ There are no packages to install. Keep it that way unless there is a strong reas
 
 - `docs/CURRICULUM.md` is the list of all lessons. It says what a unit consists of. Build one unit at a time, and let the user try it before the next one.
 - Before writing a unit, read the lectures **and the problem sets** of its course, and build the unit backwards from the problems a student has to solve. Write every problem and text new: material of MIT OpenCourseWare may not be used commercially.
+- **Every lesson starts from zero.** No word, sign or unit is used before it was explained, in this lesson or in one that it needs. That happens in `basics`: three to eight small steps, each with one idea, an example and a question that is easy, so that nobody is bored who knows it already. Read a new lesson once as somebody who knows nothing, card by card, before you call it done.
+- Code is read before it is written: go through it, predict, fill gaps, repair, then write. `screen.js` has the drawings for films about code.
 - A new lesson is one file in `app/content/lessons/`. Copy the structure of `coils.js`. It covers **one** idea in four ways: why, how much, where it breaks, and build. `test/content.test.js` checks that it is complete.
 - Every new lesson has an entry in `makers.js`. A story about real people needs a source that says it, and well-known stories are often wrong.
 - Every lesson has two worked examples or more (`work`). The question asks for the result of the last step, because with little help nothing else is typed, and every step is needed for it. Every new lesson also has a game on its own mechanism, and `more` with the sources of its facts.

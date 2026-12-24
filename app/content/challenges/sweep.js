@@ -13,7 +13,7 @@ const best = memo((set, things, battery, max, gentle) => { let top = null; for (
 const has = (list, t) => list.some(b => b.t === t || b.b && has(b.b, t)), say = { f: 'step', l: 'turn left', r: 'turn right', if: 'if a wall is ahead', cl: 'if ahead is clean already', co: 'half of the times' }, tell = list => list.map(b => b.b ? `${say[b.t]} [${tell(b.b)}]` : say[b.t]).join(', '), percent = x => `${Math.round(x)}%`;
 
 export default {
-  id: 'sweep', unit: 'programs', bench: 'blocks', name: 'Rooms it has never seen', time: '30 to 45 minutes', from: 'algorithms', uses: ['program', 'algorithms'],
+  id: 'sweep', unit: 'programs', bench: 'blocks', name: 'Rooms it has never seen', time: '30 to 45 minutes', from: 'loops', uses: ['program', 'choices', 'loops'],
   about: 'A cleaning robot, a handful of blocks, and rooms with furniture that nobody has told it about. Write one short program that works in all of them.',
   make: r => { const v = { set: 1 + Math.floor(r() * 9), things: pick(r, [2, 3, 4]), battery: pick(r, [2.5, 3, 4]), max: pick(r, [6, 8, 10]), gentle: pick(r, [4, 6, 8]) }, m = bestOf(v)[1]; return { ...v, need: Math.floor(m.clean * 0.86), low: Math.floor(m.worst * 0.75) }; },
   goal: v => `Write a program with at most ${v.max} blocks that cleans ${ROOMS} different rooms. You see ${SHOWN} of them, the others only appear in the test.`,

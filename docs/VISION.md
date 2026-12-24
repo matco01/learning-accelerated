@@ -24,7 +24,7 @@ What we take from Duolingo: starting without a hurdle, and always knowing what c
 
 **Now:** first the course, then its core ideas, then its typical problems. A unit is good when the learner can solve these problems at the end.
 
-- The new list in `CURRICULUM.md`: 48 units with 472 lessons instead of 25 with 164, from 34 courses instead of 14.
+- The new list in `CURRICULUM.md`: 48 units with 475 lessons instead of 25 with 164, from 34 courses instead of 14.
 - Every unit gets a problem set with typical problems. They get harder by taking the help away. Every unit that exists has one since version 12.
 - Maths comes at the moment it is needed to build something. It has its own map, shared by all three subjects.
 - Before a unit is written, the lectures and problem sets of its course are read, not only the list of titles.
@@ -86,16 +86,16 @@ Everybody's score changed with this. The app stores what somebody can do and not
 `LEARNING.md` has the whole algorithm in five loops, from a single question to an invention, with about 45 studies behind it. Its three most important new parts:
 
 1. **Help that follows the learner.** Beginners get solved examples, advanced learners get hard problems without help. The same help for everybody holds back one of the two.
-2. **Using is recalling.** A solved problem also refreshes the older topics it needs. Only so can somebody keep 472 topics alive in a few minutes a day.
+2. **Using is recalling.** A solved problem also refreshes the older topics it needs. Only so can somebody keep 475 topics alive in a few minutes a day.
 3. **The app tests itself.** It measures what is left after 7, 30 and 90 days, and what an hour of learning really brings.
 
 ## Will the app get too big?
 
 No. The films are drawn by code instead of being stored as videos, and the questions make their own numbers.
 
-| | Today, 43 lessons | Everything, 472 lessons (estimate) |
+| | Today, 48 lessons | Everything, 475 lessons (estimate) |
 |---|---|---|
-| Lessons, films, questions, games | 0.9 MB | 12 to 19 MB (25 to 40 KB each) |
+| Lessons, films, questions, games | 1.2 MB | 12 to 19 MB (25 to 40 KB each) |
 | The app itself, fonts, icons | 0.7 MB | 1 to 2 MB |
 | Photos | 5 MB (27 photos, 190 KB each) | about 40 MB (one per lesson, 80 KB each) |
 | **Together** | **about 7 MB** | **about 60 MB, and 20 MB without photos** |
@@ -110,7 +110,7 @@ Three rules keep it that way:
 
 What really becomes tight, long before the space does:
 
-- **The start.** Today the app loads all lessons at once. With 472 it has to load one unit at a time. This comes before the third new unit.
+- **The start.** Today the app loads all lessons at once. With 475 it has to load one unit at a time. This comes before the third new unit.
 - **The saved progress.** It grows to an estimated 1 to 2 MB, and the browser keeps [5](https://web.dev/articles/storage-for-the-web) to [10 MB](https://developer.mozilla.org/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) in the place we use. That is enough for now, but the second copy should move elsewhere.
 - **The work.** Every lesson needs its facts checked, a film, a game and good problems. That is the real limit, so quality decides the tempo: one unit at a time.
 
@@ -128,4 +128,4 @@ Decided by the user on 2026-12-23:
 
 - No duels, no level test, no comparison with people who do not have the app.
 - No AI in the app, because every use would cost money.
-- No publishing until the user says so.
+- The phone version is online for the user. Nobody else is invited until the user says so.

@@ -126,7 +126,7 @@ export default [
 },
 {
   id: 'databases', track: 'software', short: 'Databases', title: 'How does a database find one row in a billion?',
-  hook: 'You know roughly how databases work. So here is the harder part: how do they answer in milliseconds, and how do they not lose your money when the power fails halfway through a payment?',
+  hook: 'A bank keeps a billion payments, and shows you yours in a few thousandths of a second. And if the power fails halfway through a payment, no money gets lost. How do both of these work?',
   answer: 'They keep an index: a separate, sorted, tree-shaped structure that leads to a row in about four or five steps. For safety they first write what they are about to do into a log. After a crash they read the log and finish or undo the work, so a payment happens fully or not at all.',
   whys: [
     { q: 'Why not just read through all rows?', a: 'A billion rows of 100 bytes are 100 GB. Even an SSD at 5 GB/s would need 20 seconds, for every single question.' },
