@@ -1,6 +1,6 @@
 # Learn Accelerated: product plan
 
-Status: version 11 is built. New in it: the unit Circuits is complete, every lesson says what it is good for and which decision its inventor faced, most games show the real thing, there is a calendar of the days somebody learned, and answers looked up elsewhere bring no points. Circuits is the first unit that has everything. This page describes the app as it is. `VISION.md` says what it should become, `LEARNING.md` how it teaches, `CURRICULUM.md` lists all lessons to come, and `TASKS.md` says what is next.
+Status: version 12 is built. New in it: the 28 older lessons are at the depth of Circuits, with two worked problems each, numbers and limits in the text, and sources from university courses, and every unit has a problem set. Circuits is still the only unit that has everything: the others have no open challenge, and only Matter has a workshop besides it. This page describes the app as it is. `VISION.md` says what it should become, `LEARNING.md` how it teaches, `CURRICULUM.md` lists all lessons to come, and `TASKS.md` says what is next.
 
 ## Goal
 
@@ -73,7 +73,7 @@ It starts where the points of the topic say. Two problems right at the first try
 
 After the lessons of a unit come problems like in the homework of a university course: one for each lesson, mixed, and each needs ideas from several lessons. The learner sees as much of the way as the help level says. The numbers are new each time, and after a week the app suggests the next set.
 
-So far Circuits has one, with 16 problems. A round takes seven of them.
+Every unit has one: 51 problems in all, 16 of them in Circuits. A round takes one problem for each lesson, but four at least and seven at most. A long text shows the situation in normal type and only the question large.
 
 ## The workshop
 

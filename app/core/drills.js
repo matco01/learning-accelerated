@@ -3,7 +3,7 @@
 import { run, assemble } from './machine.js';
 import { rng } from './ai.js';
 export const int = (r, a, b) => a + Math.floor(r() * (b - a + 1)); export const pick = (r, list) => list[Math.floor(r() * list.length)];
-export const nice = x => { if (!isFinite(x)) return String(x); if (x !== 0 && Math.abs(x) < 0.001) return x.toExponential(1); const v = Number(x.toPrecision(4)); return Math.abs(v) >= 10000 ? Math.round(v).toLocaleString('en') : String(v); };
+export const nice = x => { if (!isFinite(x)) return String(x); if (Number.isInteger(x)) return Math.abs(x) >= 10000 ? x.toLocaleString('en') : String(x); if (x !== 0 && Math.abs(x) < 0.001) return x.toExponential(1); const v = Number(x.toPrecision(4)); return Math.abs(v) >= 10000 ? Math.round(v).toLocaleString('en') : String(v); };
 // Wrong options come from typical mistakes. If too few are different, more are made up around the right value.
 export function make(r, q, right, wrong, y, { unit = '', pre } = {}) {
   const f = v => typeof v === 'number' ? (nice(v) + ' ' + unit).trim() : v, good = f(right), seen = new Set([good]), rest = [];

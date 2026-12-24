@@ -4,25 +4,25 @@
 
 On 2026-12-23 the user agreed to the vision in `docs/VISION.md` and said: "commit and push and then lets do these things". The three big changes are being built, with Circuits as the first unit.
 
-**Built, version 11 (2026-12-24).** The user said: "lets fix it so we are ar actually prestige university level with the cirixulum and making sense why learning the innovator aspect of things", and then asked for a calendar like the one of GitHub, games that look like the real thing, something against cheating with AI, and a score for a CV.
+**Built, version 12 (2026-12-24).** The user said about the older lessons: "bring the older lessons to the standard we have".
 
-- **Circuits is complete:** seven new lessons (Any circuit step by step, One source at a time, Any circuit made simple, Ringing, Resistance for waves, Power and heat, Measuring without disturbing), 13 new levels of the circuit board and 7 new problems.
-- **Every lesson says why:** what one can do afterwards, a real decision of its inventors, and what is still open. `app/content/makers.js`.
-- **Mistakes in older lessons were corrected.** Their numbers were checked, but not every sentence.
-- **Games:** the circuit board shows real parts or the diagram, and twelve more games were drawn again.
-- **Calendar** on Home and under Rating, Memory.
-- **Against looking things up:** `docs/PLAN.md`, "Answers from somewhere else".
-- The score for a CV is only a proposal: `docs/PLAN.md`, "A score for a CV". The user has to decide.
+- **Two worked problems for each of the 28 older lessons,** with new numbers every time: `app/content/worked/`.
+- **Numbers and limits in their texts,** and a second or third source, mostly university courses. The lesson about code has a fourth section now.
+- **A problem set for every unit:** 35 new problems, 51 in all. A test calculates every result in a second way.
+- **Long problems are easier to read:** the situation in normal type, only the question large.
+- Whole numbers are shown exactly, such as 65,536 and not 65,540.
 
-**Before that, version 10:** five places, new colours, type and logo. Version 9: 22 of 100 points for designing, help levels, open challenges, problem set. The user liked the look and has not said yet how they like the challenges.
+**Before that, version 11:** Circuits complete with seven new lessons, `makers.js` says why every lesson matters, games that look like the real thing, the calendar, no points for answers looked up elsewhere (`docs/PLAN.md`, "Answers from somewhere else"), and a proposal for a CV score that the user has to decide (`docs/PLAN.md`, "A score for a CV").
+
+**Version 10:** five places, new colours, type and logo. Version 9: 22 of 100 points for designing, help levels, open challenges, problem set. The user liked the look and has not said yet how they like the challenges.
 
 Nothing is half done.
 
-- **Next step:** the user tries Circuits. Then bring the 28 older lessons to the same level, one unit at a time: they have no worked examples with numbers, only one source each on average, and no problem set. Switches first, because it follows Circuits.
+- **Next step:** the user tries a problem set and a worked problem outside Circuits. Then open challenges and workshops for the other units, beginning with Switches: without them a topic there stops at 78 points.
 - **Decide with the user:** the score for a CV, and publishing, which it needs first.
 - **Ask the user after they tried it:** Is a challenge too hard or too easy as the first thing without steps? Do the problem sets feel like the right amount of help?
 - Units other than Circuits have no challenge yet, so their topics can bring at most 78 points until then. "How it works" says so.
-- The difficulties of the challenges and of the nine problems are estimates. So are the shares 60, 30 and 10 and the 21, 60 and 120 days.
+- The difficulties of the challenges and of all worked and mixed problems are estimates. So are the shares 60, 30 and 10 and the 21, 60 and 120 days.
 - The best known designs come from searches over many designs, not from a proof. If somebody beats one, the app says so, and the search was not good enough.
 - **Lesson from version 7:** ask before building a feature that the user did not mention. "Comparable with other people" meant people who have the app.
 - **To decide with the user:** a list of everybody that fills itself. It needs a published app and a free account that only the user can make, see `docs/PLAN.md`, "Comparing with others".
@@ -34,7 +34,7 @@ Nothing is half done.
 - To get it onto the phone, the owner of the repository has to switch on GitHub Pages once: Settings, Pages, Source: GitHub Actions. Then every push to `main` publishes to https://matco01.github.io/learning-accelerated/, and Chrome on the phone offers to install it. Until that is done, the step "Publish the phone version" on GitHub fails, and nothing else is affected.
 - Not tried out on a real phone. Tested in Edge as a 360 by 740 phone with touch, Android-like fonts, installing, starting without internet and updating. Look first at: the narrator voice, vibration, full screen of the films, sending a card with the share menu, sending the progress file.
 - Progress on PC and phone are separate. Settings, "Your progress on several devices" puts them together with a file.
-- The 8 lessons of version 5 name their sources under `more`. The older ones were written from memory. Their texts and facts were read again on 2026-12-24 and mistakes corrected, but not every number was compared with a source. Treat a doubtful number there as unverified.
+- Every lesson names sources under `more`. The older ones were first written from memory. Their texts were read again on 2026-12-24 and mistakes corrected, and the numbers of the new problems that looked doubtful were compared with a source, but not every number. Treat a doubtful one as unverified.
 - The share of light per colour in the workshop "A light in your colour" is read off a chart and rounded, not taken from a table.
 - Old test runs left 61 folders `learn-test-XXXXXX` (six random characters) in the temp folder of Windows. They are safe to delete, but only with the OK of the user, who has not answered yet.
 
@@ -43,7 +43,8 @@ Nothing is half done.
 - 43 lessons in 9 units: hardware 26, software 8, AI 9
 - 14 university courses with 281 lectures, and 7 studies about learning, each with its source
 - 2 workshops: a light in a colour of your own, and a garden lamp that switches on at dusk. Several steps, nothing to choose from, three hints per step, saved in between, with a data sheet at the end
-- 3 open challenges and a set of 16 problems, all in Circuits, with other numbers for everybody and every round
+- 3 open challenges, all in Circuits, and a problem set for each of the 9 units, 51 problems in all, with other numbers for everybody and every round
+- Two worked problems or more in every lesson
 - Circuit board: 38 levels with a real simulator, drawn with real parts or as a diagram, a scope, burnt LEDs and short circuits
 - Problems with a keypad and five levels of help, from a solved example to a new situation without hints
 - Home with the best thing to do now, what comes after, the people around you, and a card per subject. A tree map for each subject that shows what builds on what
@@ -69,8 +70,8 @@ Nothing is half done.
 
 ## Next, most useful first
 
-1. The verdict of the user on version 11.
-2. The older lessons at the level of Circuits, unit by unit: Switches, Matter, The machine, then Software and AI.
+1. The verdict of the user on version 12.
+2. Open challenges and workshops for the other units: Switches, The machine, then Software and AI. Matter has its workshop already.
 3. The rest of the engine: "How sure are you?" everywhere, and using is recalling. `docs/LEARNING.md`, part 4, has the full list. Run `tools/learners.mjs` before and after.
 4. Loading one unit at a time instead of all lessons at the start, and folded units on the map. Before the third new unit.
 5. Logic, the first unit built completely from its courses, see the end of `docs/CURRICULUM.md`.

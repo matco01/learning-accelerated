@@ -15,7 +15,9 @@ const helpIn = id => helpOf(state, id, knownIn(id), today());
 const dots = l => h('p', { class: 'helpdots' }, h('span', { 'aria-hidden': 'true' }, HELP.map((_, i) => h('i', { class: i <= l ? 'on' : '' }))), HELP[l].say);
 // A number and its unit stay on one line.
 const tight = q => q.replace(/(\d) (?=[munpkMGµ]?(?:Ω|V|A|W|F|H|Hz|J|s|m|%)(?:[\s,.?!:;)]|$))/g, '$1\u00a0');
-const card = (l, level, name, q, ...kids) => h('div', { class: 'qcard workcard', 'data-help': level }, h('p', { class: 'eyebrow' }, name ? `${l.short}: ${name}` : l.short), dots(level), h('h1', { class: 'ask' }, inline(tight(q))), kids);
+// A problem of several sentences: first the situation, then the question on its own in large type. Whatever follows the question belongs to the situation.
+export const parts = q => { const all = q.split(/(?<=[.?!])\s+(?=[A-Z\d])/), n = all.findLastIndex(s => s.endsWith('?')); return n < 0 || q.length < 110 ? ['', q] : [all.filter((_, i) => i !== n).join(' '), all[n]]; };
+const card = (l, level, name, q, ...kids) => { const [given, asked] = parts(tight(q)); return h('div', { class: 'qcard workcard', 'data-help': level }, h('p', { class: 'eyebrow' }, name ? `${l.short}: ${name}` : l.short), dots(level), given ? h('p', { class: 'given' }, inline(given)) : null, h('h1', { class: 'ask' }, inline(asked)), kids); };
 // What is wrong with a number, as far as the number itself shows it.
 export const diagnose = (v, a) => { const near = [10, 100, 1000, 1e6].find(q => close(v / a, q, 0.05) || close(v / a, 1 / q, 0.05)); return near ? `The digits are right, but you are off by a factor of ${near.toLocaleString('en')}. Look at the units.` : close(v, 1 / a, 0.03) ? 'Upside down: you divided the wrong way round.' : close(v, -a, 0.03) ? 'Right size, wrong sign.' : v > a ? 'Too much.' : 'Too little.'; };
 // A hard problem from the pool as an open one: the answer is typed instead of chosen. Some answers are words, and then it stays a choice.

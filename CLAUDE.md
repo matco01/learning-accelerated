@@ -36,7 +36,8 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `app/content/workshops/` | What is built at the end of a unit, step by step. The top of `index.js` explains each kind of step |
 | `app/content/problems/` | The problem set of a unit: problems that need several lessons at once, one file per unit |
 | `app/content/challenges/` | **Open challenges**: a goal and limits, no steps. One file each. The top of `index.js` explains every field, `kit.js` has prices and value lists |
-| `app/content/` | The older lessons, spread over several files. `index.js` lists the subjects (`tracks`), units, the order, and `needs`: what builds on what, which makes the tree of each map |
+| `app/content/worked/` | The worked problems of the 28 older lessons, by lesson id. A new lesson has its own in `work` |
+| `app/content/` | The older lessons, spread over several files: `foundations.js`, `hardware.js`, `software.js`, `ai.js`. `index.js` lists the subjects (`tracks`), units, the order, and `needs`: what builds on what, which makes the tree of each map |
 | `app/content/makers.js` | Why somebody learns this, by lesson id: what they can do afterwards, a decision of the people who made it (with source), and what is still open today. The top of the file explains each field |
 | `app/content/play.js` | What makes a lesson playable: guess, wrong answers, cause chain, principle, predictions. The top of the file explains each field |
 | `app/content/checks.js` | Tasks by lesson id, one per study section in the same order: `pick, num, order, match, sort` |
@@ -83,8 +84,8 @@ There are no packages to install. Keep it that way unless there is a strong reas
 - Before writing a unit, read the lectures **and the problem sets** of its course, and build the unit backwards from the problems a student has to solve. Write every problem and text new: material of MIT OpenCourseWare may not be used commercially.
 - A new lesson is one file in `app/content/lessons/`. Copy the structure of `coils.js`. It covers **one** idea in four ways: why, how much, where it breaks, and build. `test/content.test.js` checks that it is complete.
 - Every new lesson has an entry in `makers.js`. A story about real people needs a source that says it, and well-known stories are often wrong.
-- Every new lesson has worked examples (`work`), a game on its own mechanism, and `more` with the sources of its facts.
-- Every unit has a problem set: at least one problem for each lesson, each with four steps or more and ideas from two lessons or more. `test/challenges.test.js` calculates every result in a second way, so a new problem needs an entry there.
+- Every lesson has two worked examples or more (`work`). The question asks for the result of the last step, because with little help nothing else is typed, and every step is needed for it. Every new lesson also has a game on its own mechanism, and `more` with the sources of its facts.
+- Every unit has a problem set: at least one problem for each lesson, or two in a unit with fewer than four lessons, each with four steps or more and ideas from two lessons or more. `test/challenges.test.js` calculates every result in a second way, so a new problem needs an entry there.
 - Every unit has at least one open challenge: a goal, 3 to 5 limits, more than one way that works, and a best design we know. The test tries the best design with the numbers of many rounds. Look for a cheaper one with a search before you call it the best.
 - Every unit ends with a workshop: 30 to 60 minutes, nothing to choose from, checked by the app, with three hints per step. `test/workshops.test.js` tries every decision a learner can make.
 - Text markup: `**bold**`, `[[code]]`, blank line for a new paragraph, `- ` for lists.

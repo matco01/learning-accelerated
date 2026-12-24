@@ -5,6 +5,9 @@ import base from './foundations.js';
 import play from './play.js';
 import newer from './lessons/index.js';
 import makers from './makers.js';
+import workedHardware from './worked/hardware.js';
+import workedSoftware from './worked/software.js';
+import workedAi from './worked/ai.js';
 // The subjects. Each one has its own map, rating and colour (a class with the id in style.css).
 // ground is written below the first lesson of the map. A new subject needs an entry here, units below, and its lessons.
 export const tracks = [
@@ -12,6 +15,7 @@ export const tracks = [
   { id: 'software', name: 'Software', icon: 'code', about: 'From one instruction to systems that never lose data', ground: 'You start here, with one instruction' },
   { id: 'ai', name: 'AI', icon: 'networks-deep', about: 'From a line through some dots to a model on your own machine', ground: 'You start here, with a line through some dots' },
 ];
+const worked = { ...workedHardware, ...workedSoftware, ...workedAi };
 const all = Object.fromEntries([...Object.values(base), ...hardware, ...software, ...ai, ...newer].map(l => [l.id, l]));
 // The way through the app, from the bottom up. Every unit ends with a checkpoint.
 export const units = [
@@ -48,7 +52,7 @@ export const needs = {
   embeddings: ['networks-deep'], attention: ['embeddings'], generation: ['attention'],
   assistant: ['generation'], running: ['generation', 'hierarchy'],
 };
-export const lessons = units.flatMap(u => u.ids.map(id => { const l = all[id], p = play[id] || l.play; return { ...l, unit: u.id, play: p, maker: l.maker || makers[id], builds: [...(p.games || []), ...l.builds] }; }));
+export const lessons = units.flatMap(u => u.ids.map(id => { const l = all[id], p = play[id] || l.play; return { ...l, unit: u.id, play: p, maker: l.maker || makers[id], work: l.work || worked[id], builds: [...(p.games || []), ...l.builds] }; }));
 export const byId = Object.fromEntries(lessons.map(l => [l.id, l]));
 export const trackById = Object.fromEntries(tracks.map(t => [t.id, t]));
 export const unitsOf = track => units.filter(u => u.track === track);

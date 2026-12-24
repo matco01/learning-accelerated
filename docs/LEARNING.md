@@ -221,7 +221,7 @@ Before that, every change runs through the simulated learners in `tools/learners
 
 ## 4. What is missing in the app
 
-Built in version 9: help levels (1), open challenges with the eight decisions and points for a good design (2), and mixed problem sets (3), these two for Circuits only.
+Built in version 9: help levels (1), open challenges with the eight decisions and points for a good design (2), and mixed problem sets (3), these two for Circuits only. Since version 12 every unit has a problem set, and every lesson has worked problems.
 
 The most useful of the rest first.
 

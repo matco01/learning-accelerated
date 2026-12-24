@@ -86,6 +86,7 @@ code: [
   O('What does a compiler do, in order?', ['Cut the text into tokens', 'Build a tree', 'Check that it makes sense', 'Improve it', 'Write instructions'], 'You will see this live in the build step.'),
   P('Your app is strangely slow and your code looks fine. Where do you look?', ['At the same code, more carefully', 'One layer below: database, memory, network', 'You buy a faster computer'], 1, 'Layers hide details, and they hide causes too.'),
   P('What is the main difference between a compiler and an AI that writes code?', ['The compiler is exact, the AI guesses what you mean', 'The compiler needs the internet, the AI does not', 'There is none, both translate line by line'], 0, 'So with AI you must be able to check the result. That is why you write code by hand here.'),
+  N('Translating a program takes 2 seconds and saves 100 nanoseconds at every step. After how many million steps was it worth it?', 0, 40, 20, 'million', '2 s / 100 ns = 20 million. Below that, interpreting is finished first.'),
 ],
 variables: [
   P('a = [1, 2]; b = a; What was copied?', ['The whole list with both numbers', 'The address of the list', 'Only the first number'], 1, 'Both names now lead to the same place.'),

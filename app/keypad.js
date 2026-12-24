@@ -11,4 +11,5 @@ export function keypad({ unit = '', label = 'Your answer', minus = false, onchan
 }
 // Rounded answers count: 3 percent either way, unless the task says otherwise.
 export const close = (v, a, tol = 0.03) => Math.abs(v - a) <= Math.abs(a) * tol + 1e-9;
-export const say = v => { if (v !== 0 && Math.abs(v) < 0.001) return v.toExponential(1).replace('-', '−'); const n = Number(v.toPrecision(4)); return (Math.abs(n) >= 10000 ? Math.round(n).toLocaleString('en') : String(n)).replace('-', '−'); };
+// A whole number stays exact: 65,536 and not 65,540.
+export const say = v => { if (v !== 0 && Math.abs(v) < 0.001) return v.toExponential(1).replace('-', '−'); if (Number.isInteger(v)) return (Math.abs(v) >= 10000 ? v.toLocaleString('en') : String(v)).replace('-', '−'); const n = Number(v.toPrecision(4)); return (Math.abs(n) >= 10000 ? Math.round(n).toLocaleString('en') : String(n)).replace('-', '−'); };

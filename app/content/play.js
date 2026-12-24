@@ -103,7 +103,7 @@ program: {
 },
 code: {
   guess: { o: ['The chip reads letters, just much faster than we do', 'Another program translates it step by step', 'The keyboard already sends the right machine numbers'], a: 1 },
-  at: [2, 3, 3],
+  at: [2, 3, 3, 3],
   whys: [['Its circuits are fixed, and text is not', 'Text takes up too much room on the chip', 'It only understands very short words'], ['It is slow, and it fits only one kind of chip', 'The chip accepts only what a translator has made', 'The patterns change every time you switch it on'], ['Meaning is nested, and text is a flat line', 'A tree takes up less memory than the text', 'A tree can be printed more easily than text'], ['Some want speed, others want to try things at once', 'Some languages are too old to be translated on the go', 'Some chips can only run programs that were compiled'], ['Each makes something else easy, and old habits stay', 'Every kind of chip can only understand its own one', 'The newer ones solve problems the older ones cannot']],
   chain: ['Text is cut into tokens', 'Tokens become a tree', 'The deepest branch is done first', 'Each branch becomes an instruction', 'The chip runs the instructions'],
   idea: { name: 'Layers of promises', rule: 'Hide a hard thing behind a simple promise, then build on the promise', seen: 'You drive a car without knowing the engine. A plug socket hides a power station.' },

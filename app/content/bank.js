@@ -16,6 +16,6 @@ const _ = null;
 export const pics = {
   ...extra('pics'),
   atoms: [1, 2, 3, 4], electricity: [0, 2, 4, _], silicon: [0, 1, 4, _], transistor: [1, _, 4, _], bits: [1, 3, 4, _], gates: [2, 1, _, 3], adder: [0, 1, _, _], memory: [0, _, 1, 4], cpu: [1, _, _, _], hierarchy: [2, _, _, 3], limits: [0, _, _, 3],
-  program: [0, 1, 3, 4], code: [0, 3, _], variables: [1, _, _, _], algorithms: [3, 2, _, _], os: [3, 1, _, _], networks: [_, 1, _, _], databases: [3, 1, _, _], security: [2, _, _, _],
+  program: [0, 1, 3, 4], code: [0, 3, _, _], variables: [1, _, _, _], algorithms: [3, 2, _, _], os: [3, 1, _, _], networks: [_, 1, _, _], databases: [3, 1, _, _], security: [2, _, _, _],
   patterns: [1, 2, _, 4], model: [0, _, 2, 3], learning: [0, 1, _, _], 'networks-deep': [3, _, 2, _], embeddings: [_, 3, 2, _], attention: [1, 2, 3, _], generation: [0, 3, _, _], assistant: [1, _, 3, _], running: [0, 1, 2, _],
 };

@@ -7,9 +7,10 @@ import { response } from '../app/core/circuit.js';
 import { fits, covers, free, Sim, tones } from '../app/core/board.js';
 import { challenges, challengesFor } from '../app/content/challenges/index.js';
 import { problems } from '../app/content/problems/index.js';
-import { byId, unitById, lessons } from '../app/content/index.js';
+import { byId, unitById, units, lessons } from '../app/content/index.js';
 import { blank, merge, isState } from '../app/core/state.js';
 import { hardOf } from '../app/core/bank.js';
+import { softmax } from '../app/core/ai.js';
 const day = 20000, people = ['a1', 'b2', 'c3', 'd4', 'e5', 'f6', 'g7', 'h8'];
 
 test('every open challenge is complete', () => {
@@ -68,7 +69,7 @@ test('help fades with every two problems solved, and comes back after two that w
   assert.equal(H.helpOf(s, 'branches', 0, day + 14), 4); assert.equal(H.helpOf(s, 'branches', 0, day + 15), 3); const b = { l: 1, up: 0, down: 0, day: day + 3 }; assert.equal(H.mergeHelp(s.help.branches, b), b); assert.equal(H.mergeHelp(b, s.help.branches), b); assert.equal(H.HELP.length, 5);
 });
 test('problems have steps for every level of help, and hard ones for those who need none', () => {
-  for (const l of lessons.filter(l => l.work)) { assert.ok(hardOf(l).length >= 2, l.id); for (const w of l.work) for (let i = 0; i < 20; i++) { const p = w.make(Math.random); assert.ok(p.steps.length >= 2, `${l.id}: ${w.name} has only one step`); for (const x of p.steps) assert.ok(x.t && x.f && Number.isFinite(x.a) && x.a !== 0, `${l.id}: ${w.name}`); } }
+  for (const l of lessons) { assert.ok(l.work?.length >= 2 && l.more.length >= 2, `${l.id} needs two worked problems and two sources`); assert.ok(hardOf(l).length >= 2, l.id); for (const w of l.work) for (let i = 0; i < 20; i++) { const p = w.make(Math.random); assert.ok(p.steps.length >= 2, `${l.id}: ${w.name} has only one step`); for (const x of p.steps) assert.ok(x.t && x.f && Number.isFinite(x.a) && x.a !== 0, `${l.id}: ${w.name}`); } }
 });
 test('problem sets: one problem for each lesson, each needs several steps and ideas, and every result agrees with a second way of calculating', () => {
   const close = (a, b, at) => assert.ok(Math.abs(a / b - 1) < 0.025, `${at}: ${a} instead of ${b}`), num = s => s.replace(/,(?=\d{3})/g, ''), check = {
@@ -88,10 +89,54 @@ test('problem sets: one problem for each lesson, each needs several steps and id
     throttle: q => { const [C, V, f, l, th, air] = q.match(/[\d.]+(?= (?:nF|V|GHz|W|°C))/g).map(Number); return air + th * (l + f * 1e9 * C * 1e-9 * V ** 2); },
     peek: q => { const [U, i, a, b] = q.match(/[\d.]+(?= (?:V|kΩ))/g).map(Number), seen = U / (i + a + b) * (a + b); return (1 - seen / U) * 100; },
     heat: q => { const [, U] = q.match(/gets ([\d.]+) V/).map(Number); return 100 * U / (U + 1.4); },
+    // Matter
+    crawl: q => { const [, A, I] = q.match(/wire of ([\d.]+) mm² carries (\d+) A/).map(Number); return I / (8.5e28 * 1.602e-19 * A * 1e-6) * 86400; },
+    glow: q => { const [nm, U, i] = q.match(/[\d.]+(?= (?:nm|V|mA))/g).map(Number), v = U - 1239.84 / nm, R = [100, 150, 220, 330, 470, 680, 1000, 1500].filter(x => v / x * 1000 <= i)[0]; return v * v / R * 1000; },
+    panel: q => { const [nm] = q.match(/[\d.]+(?= nm)/g).map(Number), [, k] = q.match(/(\d+)% of these/).map(Number); return k * 0.6 * nm / 1239.84; },
+    lucky: q => { const [, a, b, c, N] = q.match(/block of (\d+) × (\d+) × (\d+) nm.*one in (\d+)/).map(Number), m = a * b * c * 50 / N, p = 1 / N, n = a * b * c * 50; return 100 * Math.sqrt(n * p * (1 - p)) / m; },
+    guard: q => { const [Q, I, v, R] = q.match(/\d[\d.]*(?= (?:Ah|A|V|Ω))/g).map(Number); return Q * v - Q * I * R; },
+    // Switches
+    sum: q => { const [, n] = q.match(/adder has (\d+)/).map(Number), [C, V, f] = q.match(/[\d.]+(?= (?:fF|V|GHz))/g).map(Number); return n * 7 * C * 1e-15 * V * V * f * 1e9 * 1e6; },
+    screen: q => { const [, w, h] = q.match(/(\d+) × (\d+) dots/).map(Number), [, F] = q.match(/shows (\d+)/).map(Number), [, n, d] = q.match(/has (\d+) gates in its longest chain, (\d+) ps/).map(Number); return Math.ceil(w * h * 24 * F * n * d * 1e-12); },
+    same: q => { const [, n] = q.match(/with (\d+) bits/).map(Number), [x, a] = q.match(/\d+(?= ps)/g).map(Number), [, room] = q.match(/room for (\d+)/).map(Number); let left = n, gates = 0, t = x; while (left > 1) { gates += left / 2; left /= 2; t += a; } return Math.floor(room / (10 * n + 6 * gates)) * 1000 / t; },
+    wall: q => { const [, n] = q.match(/with (\d+) bits/).map(Number), [, M] = q.match(/uses (\d+) million/).map(Number), [, f] = q.match(/multiplies (\d+) billion/).map(Number); let T = 0; for (let i = 0; i < n; i++) T += n * 6 + (i ? n * 28 : 0); return Math.floor(M * 1e6 / T) * f / 1000; },
+    // The machine
+    die: q => { const [, a, M] = q.match(/has (\d+) mm² of logic and gets (\d+) MB/).map(Number), [, D] = q.match(/are ([\d.]+) flaws/).map(Number), x = (a + M * 8e6 * 0.021 * 1.4 / 1e6) * D / 100; let s = 1, term = 1; for (let i = 1; i < 40; i++) { term *= -x / i; s += term; } return s * 100; },
+    stall: q => { const [, f] = q.match(/at (\d+) GHz/).map(Number), [, w, M] = q.match(/(\d+)% of these reads miss all caches and take (\d+) ns/).map(Number), [, N] = q.match(/do (\d+) billion/).map(Number); return N / 4 / f + N * 0.3 * w / 100 * M; },
+    fetch: q => { const [, p] = q.match(/pJ\. (\d+)%/).map(Number); return 460 / (640 - 6.35 * p + 4.6); },
+    crew: q => { const [V, W] = q.match(/[\d.]+(?= V)/g).map(Number), [, n] = q.match(/take (\d+) cores/).map(Number), [, p] = q.match(/(\d+)% of the job/).map(Number); return 1 / (2 * (100 - p) + 2 * p / n) * 100 / (n * W * W / V / V / 2); },
+    // Programs
+    pairs: q => { const [, n] = q.match(/has (\d+) balls/).map(Number), [, k] = q.match(/takes (\d+) steps/).map(Number), [, c] = q.match(/about (\d) times/).map(Number); let s = 0; for (let i = 0; i < c * n; i++) s += c * n - 1 - i; return s * k / 1e6; },
+    engine: q => { const [, e, N] = q.match(/\[\[(.*?)\]\] (\d+) million/), [, k] = q.match(/needs (\d+) ns/).map(Number), [, T] = q.match(/needs ([\d.]+) s /).map(Number); return e.match(/[a-z+*-]/g).length * k * N / 1000 / (T + 2 * N / 1000); },
+    table: q => { const [, at] = q.match(/address (\d+)/).map(Number), [, w, s] = q.match(/has (\d+) entries of (\d) bytes/).map(Number), [, y, x] = q.match(/row (\d+), column (\d+)/).map(Number); let a = at; for (let i = 0; i < y; i++) for (let j = 0; j < w; j++) a += s; for (let j = 0; j < x; j++) a += s; return a; },
+    twins: q => { const [, n] = q.match(/has (\d+) entries/).map(Number); return n / 2 / Math.log2(n); },
+    // Systems
+    queue: q => { const [, n] = q.match(/has (\d+) cores/).map(Number), [c, w] = q.match(/\d+(?= ms)/g).map(Number); return n * 1000 / c * w / 1000; },
+    order: q => { const [, S] = q.match(/send (\d+) GB/).map(Number), [, v] = q.match(/of (\d+) Mbit/).map(Number), [, k] = q.match(/saves (\d+)%/).map(Number); return S * 1e9 * 8 * k / 100 / (v * 1e6) / 60; },
+    trips: q => { const [, n] = q.match(/shows (\d+) posts/).map(Number), [t, w] = q.match(/[\d.]+(?= ms)/g).map(Number); let a = 0; for (let i = 0; i <= n; i++) a += t + w; return a / (a - (n - 1) * t); },
+    thief: q => { const [, U] = q.match(/of (\d+) users/).map(Number), [, h] = q.match(/core (\d+) ms/).map(Number), [, k] = q.match(/has (\d+) cores/).map(Number), [, L] = q.match(/the (\d+) most/).map(Number); return U * L * h / k / 3.6e6; },
+    // Learning machines
+    gap: q => { const [, a, b] = q.match(/y = (\d+)x \+ (\d+)/).map(Number), p = [...q.matchAll(/\(([−\d]+), ([−\d]+)\)/g)].map(m => [1, 2].map(i => Number(m[i].replace('−', '-')))), L = l => l.reduce((s, [x, y]) => s + (y - a * x - b) ** 2, 0) / l.length; assert.equal(p.length, 5); return L(p.slice(3)) / L(p.slice(0, 3)); },
+    forward: q => { const [, x, y] = q.match(/x = (\d) and y = (\d)/).map(Number), run = e => Function('x', 'y', `return Math.max(0, ${e.replace(/(\d)([xy])/g, '$1*$2').replace(/−/g, '-')})`)(x, y), [, a, b] = q.match(/neuron gives (.*?), the second one (.*?)\. Both/), [, v] = q.match(/takes (\d) times/).map(Number), T = Number(q.match(/would be (\d+)/)[1]); return (v * run(a) - run(b) - T) ** 2; },
+    bill: q => { const [, P] = q.match(/with (\d+) billion/).map(Number), [, T] = q.match(/from (\d+) trillion/).map(Number), [, d] = q.match(/for (\d) dollars/).map(Number); return P * 1e9 * T * 1e12 * 6 / 400e12 / 3600 * d / 1000; },
+    round: q => { const [, a, b, x, T] = q.match(/a = (\d), b = (\d) and x = (\d), and the right answer would be (\d+)/).map(Number), L = (a, b) => (b * a * x - T) ** 2, e = 1e-6, sa = (L(a + e, b) - L(a - e, b)) / 2 / e, sb = (L(a, b + e) - L(a, b - e)) / 2 / e; return L(a - 0.01 * sa, b - 0.01 * sb); },
+    // Language
+    closer: q => { const [Q, A, B] = [...q.matchAll(/\(([\d, ]+)\)/g)].map(m => m[1].split(', ').map(Number)), cos = v => v.reduce((s, x, i) => s + x * Q[i], 0) / Math.hypot(...v) / Math.hypot(...Q); return Math.max(cos(A), cos(B)); },
+    million: q => { const [, N, d] = q.match(/has (\d+) million texts, each one a list of (\d+)/).map(Number), [, v] = q.match(/at (\d+) GB/).map(Number), [, g] = q.match(/into (\d+) groups/).map(Number), [, k] = q.match(/the (\d+) closest/).map(Number); return (N * 1e6 / g * k + g) * d * 4 / (v * 1e9) * 1000; },
+    glance: q => { const [Q, K, L] = [...q.matchAll(/\(([\d, ]+)\)/g)].map(m => m[1].split(', ').map(Number)), [, a] = q.match(/the value (\d+)/).map(Number), [, b] = q.match(/it offers (\d+)\./).map(Number), s = v => v.reduce((t, x, i) => t + x * Q[i], 0) / Math.sqrt(v.length), [m, c] = softmax([s(K), s(L)]); return m * a + c * b; },
+    root: q => { const [, d] = q.match(/with (\d+) numbers/).map(Number), [, k] = q.match(/lies ([\d.]+) times/).map(Number); return softmax([k, 0])[1] / softmax([k * Math.sqrt(d), 0])[1]; },
+    greedy: q => { const [, D, T] = q.match(/higher by ([\d.]+), and the temperature is (\d(?:\.\d)?)/).map(Number), [p, z] = q.match(/\d+(?=%)/g).map(Number), [a, b] = softmax([D / T, 0]); return b * z / (a * p); },
+    chat: q => { const [, a, b] = q.match(/has (\d+) tokens and each answer (\d+)/).map(Number), [, n] = q.match(/during (\d+)/).map(Number); let all = 0, talk = 0; for (let i = 0; i < n; i++) { talk += a; all += talk; talk += b; } return all / (n * a); },
+    // AI in real life
+    manual: q => { const [, P] = q.match(/of (\d+) pages/).map(Number), [, c] = q.match(/costs (\d+) dollars/).map(Number), [, k] = q.match(/the (\d+) pieces/).map(Number), [, n] = q.match(/With (\d+) questions/).map(Number); return (P * 400 / 0.75 - k * 500) * n * c / 1e6; },
+    sure: q => { const [a, b] = q.match(/\d+(?=%)/g).map(Number), [, s] = q.match(/takes (\d+) seconds/).map(Number); return 4 * (100 / (b - a)) ** 2 * s / 3600; },
+    slower: q => { const [, B] = q.match(/has (\d+) billion/).map(Number), [, k] = q.match(/keeps ([\d.]+) MB/).map(Number), [, v] = q.match(/delivers (\d+)/).map(Number), [, N] = q.match(/already has (\d+)/).map(Number), [, m] = q.match(/answer of (\d+)/).map(Number); return m * (B * 0.5e9 + N * k * 1e6) / (v * 1e9); },
+    home: q => { const [, v] = q.match(/writes (\d+) tokens/).map(Number), [, W] = q.match(/takes (\d+) W/).map(Number), [, e] = q.match(/hour costs ([\d.]+)/).map(Number), [, c] = q.match(/model costs (\d+)/).map(Number), [, G] = q.match(/card costs (\d+)/).map(Number); return G / (c - W / v / 3.6e6 * 1e6 * e); },
   };
+  assert.deepEqual(Object.keys(problems), units.map(u => u.id), 'a unit has no problem set'); assert.equal(new Set(Object.values(problems).flat().map(w => w.id)).size, Object.values(problems).flat().length);
   for (const [u, list] of Object.entries(problems)) {
-    assert.ok(unitById[u].ids.every(x => list.some(w => w.from === x)), `${u}: a lesson has no problem`); assert.equal(new Set(list.map(w => w.id)).size, list.length);
-    for (const w of list) { assert.ok(w.uses.length >= 2 && w.uses.includes(w.from) && w.uses.every(x => byId[x]) && w.d >= 1200 && w.d <= 1800, w.id); assert.ok(check[w.id], `${w.id} has no second way`); const seen = new Set(); for (let i = 0; i < 60; i++) { const p = w.make(Math.random), end = p.steps.at(-1); seen.add(p.q); assert.ok(p.steps.length >= 4 && p.steps.every(s => s.t && s.f && s.a > 0 && Number.isFinite(s.a)), w.id); assert.ok(!/undefined|NaN/.test(p.q + p.steps.map(s => s.t + s.f).join()), p.q); close(end.a, check[w.id](num(p.q)), `${w.id}: ${p.q}`); } assert.ok(seen.size >= 12, `${w.id}: only ${seen.size} different ones`); }
+    const { ids } = unitById[u]; assert.ok(ids.every(x => list.filter(w => w.from === x).length >= (ids.length < 4 ? 2 : 1)), `${u}: a lesson has too few problems`); assert.equal(new Set(list.map(w => w.id)).size, list.length);
+    for (const w of list) { assert.ok(w.uses.length >= 2 && w.uses.includes(w.from) && w.uses.every(x => byId[x]) && w.d >= 1200 && w.d <= 1800, w.id); assert.ok(check[w.id], `${w.id} has no second way`); const seen = new Set(), ends = new Set(); for (let i = 0; i < 60; i++) { const p = w.make(Math.random), end = p.steps.at(-1); seen.add(p.q); ends.add(end.a.toPrecision(3)); assert.ok(p.steps.length >= 4 && p.steps.every(s => s.t && s.f && s.a > 0 && Number.isFinite(s.a)), w.id); assert.ok(!/undefined|NaN/.test(p.q + p.steps.map(s => s.t + s.f).join()), p.q); close(end.a, check[w.id](num(p.q)), `${w.id}: ${p.q}`); } assert.ok(seen.size >= 12, `${w.id}: only ${seen.size} different ones`); assert.ok(ends.size >= 4, `${w.id}: only ${ends.size} different results`); }
   }
 });
 test('parts with three legs need their whole place', () => {

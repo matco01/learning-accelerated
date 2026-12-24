@@ -25,7 +25,7 @@ What we take from Duolingo: starting without a hurdle, and always knowing what c
 **Now:** first the course, then its core ideas, then its typical problems. A unit is good when the learner can solve these problems at the end.
 
 - The new list in `CURRICULUM.md`: 48 units with 472 lessons instead of 25 with 164, from 34 courses instead of 14.
-- Every unit gets a problem set with typical problems. They get harder by taking the help away. The first one exists, for Circuits.
+- Every unit gets a problem set with typical problems. They get harder by taking the help away. Every unit that exists has one since version 12.
 - Maths comes at the moment it is needed to build something. It has its own map, shared by all three subjects.
 - Before a unit is written, the lectures and problem sets of its course are read, not only the list of titles.
 
@@ -117,7 +117,7 @@ What really becomes tight, long before the space does:
 ## The order
 
 1. The engine: help levels, problem sets, open challenges, the new score. **Built.**
-2. Circuits, the new way. **Half built:** its problem set and three challenges exist, seven new lessons are still to come. The simulator exists, so it shows best what the changes bring.
+2. Circuits, the new way. **Built**, and the older lessons brought to the same depth.
 3. Logic, the first unit built completely from its courses.
 4. The user tries both. What the numbers say after two weeks decides what is changed.
 5. Then unit by unit.
