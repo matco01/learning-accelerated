@@ -1,10 +1,12 @@
 // Gate Lab engine. A wire maps an input pin ("g1.0" or "out.0") to a source ("in.0" or "g1").
+// cost counts NAND gates, for the gate lab. t and ps are the transistors and the delay of a real gate in CMOS, for the open challenges. NOR is only used there.
 export const PARTS = {
-  NAND: { pins: 2, cost: 1, f: (a, b) => !(a && b) },
-  NOT: { pins: 1, cost: 1, f: a => !a },
-  AND: { pins: 2, cost: 2, f: (a, b) => a && b },
-  OR: { pins: 2, cost: 3, f: (a, b) => a || b },
-  XOR: { pins: 2, cost: 4, f: (a, b) => a !== b },
+  NAND: { pins: 2, cost: 1, t: 4, ps: 12, f: (a, b) => !(a && b) },
+  NOT: { pins: 1, cost: 1, t: 2, ps: 10, f: a => !a },
+  AND: { pins: 2, cost: 2, t: 6, ps: 22, f: (a, b) => a && b },
+  OR: { pins: 2, cost: 3, t: 6, ps: 26, f: (a, b) => a || b },
+  XOR: { pins: 2, cost: 4, t: 12, ps: 24, f: (a, b) => a !== b },
+  NOR: { pins: 2, cost: 4, t: 4, ps: 16, f: (a, b) => !(a || b) },
 };
 export const LEVELS = [
   { id: 'not', name: 'NOT', unlocks: 'NOT', inputs: ['A'], outputs: ['Out'], best: 1, goal: 'Output the opposite of A.', f: a => [!a], hint: 'What does a NAND do when both of its inputs are the same signal?' },
@@ -28,6 +30,12 @@ export function evaluate(circuit, inputs, prev = {}) {
     }
   }
   return { v, stable, read };
+}
+// How many transistors a circuit takes, and the delay of its slowest way from an input to an output. A signal that comes back to itself never ends.
+export const transistors = circuit => circuit.gates.reduce((n, g) => n + PARTS[g.type].t, 0);
+export function slowest(circuit, outputs = 1) {
+  const late = new Map(), byId = new Map(circuit.gates.map(g => [g.id, g])), at = src => { if (!src || src.startsWith('in.')) return 0; if (late.has(src)) return late.get(src); late.set(src, Infinity); const g = byId.get(src), t = PARTS[g.type].ps + Math.max(...Array.from({ length: PARTS[g.type].pins }, (_, i) => at(circuit.wires[`${src}.${i}`]))); late.set(src, t); return t; };
+  return Math.max(...Array.from({ length: outputs }, (_, i) => at(circuit.wires[`out.${i}`])));
 }
 export const cost = circuit => circuit.gates.reduce((n, g) => n + PARTS[g.type].cost, 0);
 export function checkLevel(level, circuit) {

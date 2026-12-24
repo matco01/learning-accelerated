@@ -5,16 +5,17 @@ import { grab } from './kit.js';
 // Saved places are always for the wide board, W by H, with the signal running from left to right.
 // On a phone the board stands upright and the signal runs down. place and unplace translate between the two.
 const W = 760, H = 400, GW = 78, GH = 50, TW = 400, TH = 580;
+// ctx.bench is a task from outside, for the open challenges: { level: with parts to choose from, judge(circuit), onchange(circuit), look, view: { el, show(inputs, outputs), set } }.
 export function gatelab(root, ctx) {
-  const levels = LEVELS.filter(l => !ctx.build?.levels || ctx.build.levels.includes(l.id)), { solved, circuits } = ctx.lab;
+  const lab = ctx.bench, levels = lab ? [lab.level] : LEVELS.filter(l => !ctx.build?.levels || ctx.build.levels.includes(l.id)), { solved, circuits } = ctx.lab;
   let level = levels.find(l => !solved[l.id]) || levels[0], inputs, prev = {}, from = null, picked = null, drag = null, result = null, hint = false;
   const tall = small(), place = (x, y) => tall ? [4 + (y - 4) * (TW - GW - 8) / (H - GH - 8), 104 + (x - 110) * (TH - 208 - GH) / (W - 300)] : [x, y], unplace = (x, y) => tall ? [110 + (y - 104) * (W - 300) / (TH - 208 - GH), 4 + (x - 4) * (H - GH - 8) / (TW - GW - 8)] : [x, y];
-  const svg = s('svg', { viewBox: tall ? `0 0 ${TW} ${TH}` : `0 0 ${W} ${H}`, class: 'board' + (tall ? ' tall' : ''), role: 'group', 'aria-label': 'Circuit board' }), tabs = h('div', { class: 'choices' }), tools = h('div', { class: 'simrow' }), info = h('div');
+  const svg = s('svg', { viewBox: tall ? `0 0 ${TW} ${TH}` : `0 0 ${W} ${H}`, class: 'board' + (tall ? ' tall' : ''), role: 'group', 'aria-label': 'Circuit board' }), tabs = h('div', { class: 'choices' }), tools = h('div', { class: 'simrow' }), info = h('div', { class: 'gateinfo' });
   const c = () => (circuits[level.id] ||= { gates: [], wires: {}, n: 0 });
   const spread = (i, n) => (tall ? TW : H) * (i + 1) / (n + 1);
   const srcPos = id => { if (id.startsWith('in.')) { const v = spread(+id.slice(3), level.inputs.length); return tall ? [v, 74] : [64, v]; } const g = c().gates.find(g => g.id === id), [x, y] = place(g.x, g.y); return tall ? [x + GW / 2, y + GH] : [x + GW, y + GH / 2]; };
   const pinPos = pin => { const [a, i] = pin.split('.'); if (a === 'out') { const v = spread(+i, level.outputs.length); return tall ? [v, TH - 74] : [W - 64, v]; } const g = c().gates.find(g => g.id === a), n = PARTS[g.type].pins, [x, y] = place(g.x, g.y); return tall ? [x + GW * (+i + 0.5) / n, y] : [x, y + GH * (+i + 1) / (n + 1)]; };
-  const change = () => { result = null; ctx.save(); draw(); };
+  const change = () => { result = null; ctx.save(); draw(); lab?.onchange(c()); };
   const open = l => { level = l; inputs = l.inputs.map(() => l.sequence ? 1 : 0); prev = {}; from = picked = result = null; hint = false; draw(); };
   const connect = (src, pin) => { c().wires[pin] = src; from = null; change(); };
   const remove = () => { if (!picked) return; const k = c(); k.gates = k.gates.filter(g => g.id !== picked); for (const [p, v] of Object.entries(k.wires)) if (v === picked || p.startsWith(picked + '.')) delete k.wires[p]; picked = null; change(); };
@@ -43,11 +44,13 @@ export function gatelab(root, ctx) {
       level.outputs.map((n, i) => { const q = spot(spread(i, level.outputs.length), true), on = ev.read('out.' + i); return [s('g', { class: `io ${on ? 'on' : ''}` }, s('rect', { x: q.bx, y: q.by, width: tall ? 48 : 44, height: 36, rx: 4 }), s('text', { x: q.bx + (tall ? 24 : 22), y: q.by + 23, 'text-anchor': 'middle' }, on ? 1 : 0)), s('text', { x: q.tx, y: q.ty, 'text-anchor': q.anchor }, n), pin('out.' + i, `Output ${n}`)]; }),
       k.gates.map(g => [g, ...place(g.x, g.y)]).map(([g, gx, gy]) => [s('g', { 'data-gate': g.id, tabindex: 0, role: 'button', 'aria-label': `${g.type} gate`, class: `gate ${picked === g.id ? 'picked' : ''}` }, s('rect', { x: gx, y: gy, width: GW, height: GH, rx: 5 }), s('text', { x: gx + GW / 2, y: gy + GH / 2 + 5, 'text-anchor': 'middle' }, g.type)), Array.from({ length: PARTS[g.type].pins }, (_, i) => pin(`${g.id}.${i}`, `${g.type} input ${i + 1}`)), src(g.id, `${g.type} output`)]),
     ].flat(9).filter(Boolean)); if (focus) svg.querySelector(focus)?.focus();
-    fill(tabs, levels.map(l => h('button', { class: 'choice', type: 'button', 'aria-pressed': String(l === level), onclick: () => open(l) }, (solved[l.id] ? '✓ ' : '') + l.name)));
-    fill(tools, Object.keys(PARTS).filter(p => p === 'NAND' || LEVELS.some(l => l.unlocks === p && solved[l.id] && l.id !== level.id)).map(p => h('button', { class: 'btn small', type: 'button', onclick: () => add(p) }, `Add ${p}`)), h('button', { class: 'btn small quiet', type: 'button', disabled: !picked, onclick: remove }, 'Delete part'), h('button', { class: 'btn small quiet', type: 'button', disabled: !k.gates.length, onclick: () => { circuits[level.id] = { gates: [], wires: {}, n: 0 }; picked = from = null; change(); } }, 'Clear board'), h('button', { class: 'btn small primary', type: 'button', onclick: check }, 'Test circuit'));
+    lab?.view?.show(inputs, level.outputs.map((_, i) => ev.read('out.' + i)));
+    if (lab) fill(tools, lab.look ? null : level.parts.map(p => h('button', { class: 'btn small', type: 'button', 'data-add': p, onclick: () => add(p) }, `${p} `, h('small', {}, PARTS[p].t))), lab.look ? null : h('button', { class: 'btn small quiet', type: 'button', disabled: !picked, onclick: remove }, 'Delete part'));
+    else fill(tabs, levels.map(l => h('button', { class: 'choice', type: 'button', 'aria-pressed': String(l === level), onclick: () => open(l) }, (solved[l.id] ? '✓ ' : '') + l.name)));
+    if (!lab) fill(tools, Object.keys(PARTS).filter(p => p === 'NAND' || LEVELS.some(l => l.unlocks === p && solved[l.id] && l.id !== level.id)).map(p => h('button', { class: 'btn small', type: 'button', onclick: () => add(p) }, `Add ${p}`)), h('button', { class: 'btn small quiet', type: 'button', disabled: !picked, onclick: remove }, 'Delete part'), h('button', { class: 'btn small quiet', type: 'button', disabled: !k.gates.length, onclick: () => { circuits[level.id] = { gates: [], wires: {}, n: 0 }; picked = from = null; change(); } }, 'Clear board'), h('button', { class: 'btn small primary', type: 'button', onclick: check }, 'Test circuit'));
     fill(info, h('p', { class: 'simnote', role: 'status' }, result?.msg || (from ? 'Now choose the input it should go to.' : ev.stable ? `${tall ? 'The signal runs down. Tap a dot below a part, then a dot on top of another one, or drag from one to the other.' : 'Drag from a dot on the right of a part to a dot on the left of another.'} Tap a connected input to remove its wire. Tap an input box to switch it.` : 'This circuit keeps flipping and never settles.')),
       result?.rows ? h('table', { class: 'truth' }, h('thead', {}, h('tr', {}, level.inputs.map(n => h('th', {}, n)), level.outputs.map(n => h('th', {}, n)), h('th', {}, 'Needed'))), h('tbody', {}, result.rows.map(r => h('tr', { class: r.ok ? 'ok' : 'no' }, r.ins.map(x => h('td', {}, x)), r.got.map(x => h('td', {}, x)), h('td', {}, r.want.join(' ')))))) : null,
-      h('p', {}, hint ? h('span', {}, 'Hint: ', level.hint) : h('button', { class: 'link', type: 'button', onclick: () => { hint = true; draw(); } }, 'Show a hint')));
+      lab ? null : h('p', {}, hint ? h('span', {}, 'Hint: ', level.hint) : h('button', { class: 'link', type: 'button', onclick: () => { hint = true; draw(); } }, 'Show a hint')));
     goal.textContent = level.goal;
   }
   function check() {
@@ -56,5 +59,9 @@ export function gatelab(root, ctx) {
     else result = { rows: r.rows, msg: `${r.rows.filter(x => !x.ok).length} of ${r.rows.length} rows are wrong. Set the inputs to one of the marked rows and follow the signal.` };
     draw();
   }
-  const goal = h('p', { class: 'goal' }); root.append(tabs, goal, tools, h('div', { class: 'boardwrap dark' }, svg), info); open(level);
+  const goal = h('p', { class: 'goal' });
+  if (lab) root.append(...[lab.view?.el, tools, h('div', { class: 'boardwrap dark' }, svg), info, h('div', { class: 'boardacts', hidden: lab.look }, h('button', { class: 'btn primary', type: 'button', onclick: () => lab.judge(c()) }, 'Test it'), h('button', { class: 'btn quiet', type: 'button', onclick: () => { Object.assign(c(), { gates: [], wires: {}, n: 0 }); picked = from = null; change(); } }, 'Clear the board'))].filter(Boolean));
+  else root.append(tabs, goal, tools, h('div', { class: 'boardwrap dark' }, svg), info);
+  if (lab?.view) lab.view.set = ins => { inputs = ins; draw(); };
+  open(level); if (lab) return { result(m) { result = m.rows ? { msg: m.rows.every(r => r.ok) ? '' : 'The marked rows are wrong. Set the inputs to one of them and follow the signal.', rows: m.rows } : null; draw(); } };
 }

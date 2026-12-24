@@ -6,3 +6,6 @@ export const n1 = x => x >= 100 ? Math.round(x) : Number(x.toFixed(1)), euro = x
 // A price is a number, or a function of the value.
 export const costOf = prices => parts => parts.reduce((a, p) => a + (typeof prices[p.t] === 'function' ? prices[p.t](p.v) : prices[p.t] || 0), 0);
 export const count = (parts, t) => parts.filter(p => p.t === t).length;
+// For the challenges with a workbench of their own: remembers what a function returned for the same numbers, and small words for limits.
+export const memo = f => { const seen = new Map(); return (...a) => { const k = JSON.stringify(a); if (!seen.has(k)) seen.set(k, f(...a)); return seen.get(k); }; };
+export const thousands = x => Math.round(x).toLocaleString('en'), pct = x => `${x < 9.95 ? Number(x.toFixed(1)) : Math.round(x)}%`;

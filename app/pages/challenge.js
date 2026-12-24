@@ -5,11 +5,12 @@ import { icon } from '../icons.js';
 import { sfx, sparks } from '../fx.js';
 import { state, save, today, me, uid, log, answer } from '../store.js';
 import { byId, unitById } from '../content/index.js';
-import { challengeById } from '../content/challenges/index.js';
+import { challengeById, challenges } from '../content/challenges/index.js';
 import { judge, numbers, designOf, handed, handIn, again, isBack, backOn, guidance, SHARE, HINT } from '../core/designs.js';
 import { design } from '../core/rating.js';
 import { designWorth } from '../core/coach.js';
 import { bench } from '../sims/board.js';
+import { benches } from '../sims/open.js';
 import { PARTS } from '../core/board.js';
 import { screen, loop } from '../film.js';
 import { keypad, close, say } from '../keypad.js';
@@ -22,8 +23,10 @@ export function challenge(id, onLeave) {
   const halt = () => { stops.forEach(f => f()); stops = []; }; onLeave(halt);
   const { cv, g } = screen('Picture of what you are designing', 480, 200), picture = loop(t => c.draw(g, t)); onLeave(picture);
   // The numbers of a round are kept, so that they stay the same whatever happens later.
-  const start = () => { r = designOf(state, id); r.v ||= numbers(c, me().id, r.nr); r.way ||= guidance(state, id); save(); };
-  const level = () => ({ ...c.level(r.v), id: `${id}-${r.nr}` }), partsOf = () => r.box.boards?.[`${id}-${r.nr}`]?.parts || [];
+  const start = () => { r = designOf(state, id); r.v ||= numbers(c, me().id, r.nr); r.way ||= guidance(state, id, challenges.filter(x => x.unit === c.unit).map(x => x.id)); save(); };
+  const level = () => ({ ...c.level(r.v), id: `${id}-${r.nr}` });
+  // What the learner designs with: the circuit board, or the workbench that the challenge names. seen(m) hands it what a test has measured.
+  const table = (root, { judge = () => {}, onchange = () => {}, look }) => { const stop = c.bench ? benches[c.bench](root, { c, v: r.v, judge, onchange, look: look && c.known(r.v) }, look ? {} : r.box, look ? () => {} : save) : look ? bench(root, { ...c.level(r.v), id: 'known', tools: {}, look: true }, { boards: { known: { parts: c.known(r.v), knobs: {} } } }, () => {}) : bench(root, { ...level(), judge, onchange }, r.box, save); stops.push(stop); return stop; };
   if (r && !r.v) start();
 
   // What is asked for. After a test every line says what was measured.
@@ -55,10 +58,10 @@ export function challenge(id, onLeave) {
 
   // The design itself: the board, what it costs, the test, and hints that take points away.
   function studio() {
-    const root = h('div', { class: 'shoptask studio' }), cost = h('p', { class: 'costline', role: 'status' }), out = h('div', { class: 'verdictbox' }), help = h('div', { class: 'shophelp' }), old = handed(r);
+    const root = h('div', { class: 'shoptask studio' }), cost = h('p', { class: 'costline', role: 'status' }), out = h('div', { class: 'verdictbox' }), help = h('div', { class: 'shophelp' }), old = handed(r); let desk = null;
     const test = parts => {
       const m = c.measure(r.v, parts); if (m.trouble) { sfx('bad'); fill(out, h('div', { class: 'winbox off' }, icon('close'), h('p', {}, m.trouble))); return; }
-      if (r.said === undefined) return ask(parts); r.tests++; const j = judge(c, r.v, m, r); drawLimits(j.lines); save(); const miss = j.lines.filter(l => !l.ok);
+      if (r.said === undefined) return ask(parts); r.tests++; const j = judge(c, r.v, m, r); drawLimits(j.lines); save(); desk.result?.(m); const miss = j.lines.filter(l => !l.ok);
       if (!j.ok) { sfx('bad'); fill(out, h('div', { class: 'winbox off' }, icon('close'), h('div', {}, h('p', {}, h('b', {}, `${j.lines.length - miss.length} of ${j.lines.length} limits kept`)), h('ul', { class: 'misses' }, miss.map(l => h('li', {}, h('b', {}, l.name + ': '), `${l.got}. Asked for: ${l.want}.`)))))); }
       else { sfx('good'); const got = c.best.of(m), best = c.best.top(r.v), better = !old || j.score > old.score; fill(out, h('div', { class: 'winbox' }, icon('check'), h('div', {}, h('p', {}, h('b', {}, 'All limits kept. '), `${c.best.say(got)}. ${j.beaten ? 'That beats the best design we know.' : `The best design we know: ${c.best.say(best)}.`}`), h('p', { class: 'soft' }, `Worth ${Math.round(j.score * 100)} of 100 now.${old && !better ? ` You already handed in one for ${Math.round(old.score * 100)}.` : ' You can hand it in, or make it better first.'}`))), h('div', { class: 'endacts' }, btn('Hand it in', () => deliver(parts, m, j), 'primary main'))); sparks(limits, 26); }
       out.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -66,22 +69,22 @@ export function challenge(id, onLeave) {
     // Whoever says first what will come out learns more from what does come out.
     const ask = parts => { const go = btn('Now test it', () => { r.said = pad.value; pad.stop(); save(); test(parts); }, 'primary main', { disabled: true }), pad = keypad({ unit: c.predict.unit, onchange: t => { go.disabled = !t; } }); stops.push(pad.stop); fill(out, h('div', { class: 'saidbox' }, h('h2', { class: 'ask small' }, c.predict.q), h('p', { class: 'soft' }, c.predict.how(r.v)), pad.el, h('div', { class: 'endacts' }, go))); out.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
     const hints = () => { const list = c.hints(r.v); fill(help, h('div', { class: 'shophints' }, list.slice(0, r.hints).map((x, i) => h('p', {}, h('b', {}, `Hint ${i + 1}`), x))), r.hints < list.length ? h('div', { class: 'surerow' }, btn(`${r.hints ? 'Another hint' : 'Give me a hint'} (−${Math.round(HINT * 100)} of 100)`, () => { r.hints++; save(); sfx('tap'); hints(); }, 'small quiet')) : null); };
-    const changed = parts => { const x = c.costOf(parts), over = x > r.v.budget + 1e-9; cost.className = 'costline' + (over ? ' over' : ''); fill(cost, h('b', {}, c.euro(x)), ` of ${c.euro(r.v.budget)}`); fill(out); };
-    stops.push(bench(root, { ...level(), judge: test, onchange: changed }, r.box, save)); root.querySelector('.boardacts').before(cost); hints(); return [root, out, help];
+    const changed = parts => { fill(out); if (!c.costOf) return; const x = c.costOf(parts, r.v), most = r.v.budget ?? r.v.eur, over = x > most + 1e-9; cost.className = 'costline' + (over ? ' over' : ''); fill(cost, h('b', {}, c.euro(x)), ` of ${c.euro(most)}`); };
+    desk = table(root, { judge: test, onchange: changed }); if (c.costOf) root.querySelector('.boardacts').before(cost); hints(); return [root, out, help];
   }
   // Handing in: the points go to every topic the challenge needs.
   function deliver(parts, m, j) {
-    const way = c.ways.find(w => w.is(parts)), first = !handed(r), run = handIn(state, id, { score: j.score, how: j.how, way: way?.id || 'own' }, today()); Object.assign(run, { m: Object.fromEntries(Object.entries(m).filter(x => typeof x[1] === 'number').map(([k, x]) => [k, Number(x.toPrecision(4))])), near: j.near, hints: r.hints, parts: structuredClone(parts) });
+    const way = c.ways.find(w => w.is(parts, r.v)), first = !handed(r), run = handIn(state, id, { score: j.score, how: j.how, way: way?.id || 'own' }, today()); Object.assign(run, { m: Object.fromEntries(Object.entries(m).filter(x => typeof x[1] === 'number').map(([k, x]) => [k, Number(x.toPrecision(4))])), near: j.near, hints: r.hints, parts: structuredClone(parts) });
     const from = c.uses.map(x => [x, pointsIn(x)]), won = design(state, id + r.nr, c.uses, j.score, today()); moved(won); if (first) log('design');
     // A way that none of the known ones describes is worth keeping, whoever had it first.
-    if (first && !way) state.ideas.unshift({ id: uid(), from: c.from, at: new Date().toISOString(), breaks: c.name, idea: `My own way: ${partList(parts)}. ${c.best.say(c.best.of(m))}.`, works: '', fails: 'Does it also work with real parts?', test: 'Build it on a breadboard and measure', status: 'new', result: '' });
+    if (first && !way) state.ideas.unshift({ id: uid(), from: c.from, at: new Date().toISOString(), breaks: c.name, idea: `My own way: ${c.describe ? c.describe(parts, r.v) : partList(parts)}. ${c.best.say(c.best.of(m))}.`, works: '', fails: c.doubt?.[0] || 'Does it also work with real parts?', test: c.doubt?.[1] || 'Build it on a breadboard and measure', status: 'new', result: '' });
     save(); render(true, { from, won });
   }
   const partList = parts => { const n = {}; for (const p of parts) if (p.t !== 'wire') n[p.t] = (n[p.t] || 0) + 1; return Object.entries(n).map(([t, k]) => `${k} ${t === 'led' ? 'LED' : PARTS[t].name.toLowerCase()}${k > 1 ? 's' : ''}`).join(', '); };
 
   function ending(news) {
     const run = handed(r), way = c.ways.find(w => w.id === run.way), back = backOn(r), ready = isBack(r, today()), row = (name, got, of, about) => h('li', {}, h('span', {}, h('b', {}, name), about), of ? bar(got / of) : h('span'), h('strong', {}, of ? `${Math.round(got * 100)} of ${Math.round(of * 100)}` : signed(Math.round(got * 100)))), badge = h('div', { class: 'seal on' }, icon('check'), h('b', {}, `${Math.round(run.score * 100)} of 100`));
-    const best = c.best.top(r.v), mine = run.m[c.best.key], board = h('div'), show = btn('See the best design we know', () => { show.remove(); fill(board, h('p', {}, c.because(r.v))); stops.push(bench(board, { ...c.level(r.v), id: 'known', tools: {}, look: true }, { boards: { known: { parts: c.known(r.v), knobs: {} } } }, () => {})); });
+    const best = c.best.top(r.v), mine = run.m[c.best.key], board = h('div'), show = btn('See the best design we know', () => { show.remove(); fill(board, h('p', {}, c.because(r.v))); table(board, { look: true }); });
     const topics = (news?.from || c.uses.map(x => [x, null])).map(([x, was]) => ({ x, was, el: dial(x, { size: 50, from: was }) })); if (news) { setTimeout(() => { sfx('win'); sparks(badge, 90); topics.forEach(t => turn(t.el, news.won.topics.find(q => q.id === t.x).after)); }, 250); }
     const look = r.way === 'look back' && !run.look ? h('div', { class: 'lookback' }, h('h2', { class: 'ask small' }, 'Look back: which decision would you make differently now?'), h('div', { class: 'surerow' }, [...c.plan(r.v).map(p => p.name), 'None'].map(t => h('button', { type: 'button', class: 'chip', onclick: e => { run.look = t; save(); sfx('good'); e.currentTarget.closest('.lookback').remove(); } }, t)))) : null;
     fill(info); fill(place, h('div', { class: `shop end ${u.track}` }, h('div', { class: 'shopside' }, h('div', { class: 'shoppic dark' }, cv), h('p', { class: 'shopcap' }, c.goal(r.v))), h('div', { class: 'shopmain' }, h('p', { class: 'eyebrow' }, 'Your design'), badge, h('h1', {}, `${c.best.say(mine)}${(c.best.low ? mine < best * 0.995 : mine > best * 1.005) ? ', better than the best design we know' : ''}`),

@@ -4,13 +4,14 @@
 
 On 2026-12-23 the user agreed to the vision in `docs/VISION.md` and said: "commit and push and then lets do these things". The three big changes are being built, with Circuits as the first unit.
 
-**Built, version 12 (2026-12-24).** The user said about the older lessons: "bring the older lessons to the standard we have".
+**Built, version 13 (2026-12-24).** The user asked for an honest rating of the app, heard "6 of 10, and weakest at making inventors", and said: "lets make it better".
 
-- **Two worked problems for each of the 28 older lessons,** with new numbers every time: `app/content/worked/`.
-- **Numbers and limits in their texts,** and a second or third source, mostly university courses. The lesson about code has a fourth section now.
-- **A problem set for every unit:** 35 new problems, 51 in all. A test calculates every result in a second way.
-- **Long problems are easier to read:** the situation in normal type, only the question large.
-- Whole numbers are shown exactly, such as 65,536 and not 65,540.
+- **11 new open challenges, 14 in all,** so every unit has at least one: a solar cell, one stroke of a digit, sensors that vote, a whole chip, a cleaning robot for rooms it has never seen, a place for a lot of data, a shop that survives when machines die, the smallest network, what "it" means, names that do not exist, and an assistant that knows the papers.
+- **Four new workbenches** besides the circuit board (`app/sims/open.js`): a kit of choices, logic gates, a program of blocks, and a table of numbers. Everything is really calculated: the network really learns, the robot really drives, the queue in front of the shop is a formula that a test compares with 60,000 visitors.
+- **Guidance counts per unit now,** not over all challenges: the first challenge of each unit goes through every decision.
+- **The map** only says "you are ready" for a challenge when its lessons are learned.
+
+**Version 12:** two worked problems for each of the 28 older lessons, numbers and limits in their texts, and a problem set for every unit (51 problems).
 
 **Before that, version 11:** Circuits complete with seven new lessons, `makers.js` says why every lesson matters, games that look like the real thing, the calendar, no points for answers looked up elsewhere (`docs/PLAN.md`, "Answers from somewhere else"), and a proposal for a CV score that the user has to decide (`docs/PLAN.md`, "A score for a CV").
 
@@ -18,10 +19,11 @@ On 2026-12-23 the user agreed to the vision in `docs/VISION.md` and said: "commi
 
 Nothing is half done.
 
-- **Next step:** the user tries a problem set and a worked problem outside Circuits. Then open challenges and workshops for the other units, beginning with Switches: without them a topic there stops at 78 points.
+- **Next step:** the user tries two or three of the new challenges, best "More from the sun" and one from Software or AI. Then what they found too hard, too easy or unclear.
 - **Decide with the user:** the score for a CV, and publishing, which it needs first.
 - **Ask the user after they tried it:** Is a challenge too hard or too easy as the first thing without steps? Do the problem sets feel like the right amount of help?
-- Units other than Circuits have no challenge yet, so their topics can bring at most 78 points until then. "How it works" says so.
+- Seven topics in Circuits have no challenge yet (nodes, overlay, blackbox, ringing, impedance, meters, heat), so they can bring at most 78 points. "How it works" says so.
+- **Assumptions in the new challenges,** said openly under "Good to know" in each: prices, error rates of language models, days to write a program, how fast perovskite ages, times of gates. The directions are right, the numbers are rounded or guessed. An expert should look at them before anybody else learns with the app.
 - The difficulties of the challenges and of all worked and mixed problems are estimates. So are the shares 60, 30 and 10 and the 21, 60 and 120 days.
 - The best known designs come from searches over many designs, not from a proof. If somebody beats one, the app says so, and the search was not good enough.
 - **Lesson from version 7:** ask before building a feature that the user did not mention. "Comparable with other people" meant people who have the app.
@@ -43,7 +45,7 @@ Nothing is half done.
 - 43 lessons in 9 units: hardware 26, software 8, AI 9
 - 14 university courses with 281 lectures, and 7 studies about learning, each with its source
 - 2 workshops: a light in a colour of your own, and a garden lamp that switches on at dusk. Several steps, nothing to choose from, three hints per step, saved in between, with a data sheet at the end
-- 3 open challenges, all in Circuits, and a problem set for each of the 9 units, 51 problems in all, with other numbers for everybody and every round
+- 14 open challenges, at least one in every unit, and a problem set for each of the 9 units, 51 problems in all, with other numbers for everybody and every round
 - Two worked problems or more in every lesson
 - Circuit board: 38 levels with a real simulator, drawn with real parts or as a diagram, a scope, burnt LEDs and short circuits
 - Problems with a keypad and five levels of help, from a solved example to a new situation without hints
@@ -70,8 +72,8 @@ Nothing is half done.
 
 ## Next, most useful first
 
-1. The verdict of the user on version 12.
-2. Open challenges and workshops for the other units: Switches, The machine, then Software and AI. Matter has its workshop already.
+1. The verdict of the user on version 13, above all on the new challenges.
+2. Challenges for the seven topics in Circuits that have none, and workshops for the units other than Matter and Circuits.
 3. The rest of the engine: "How sure are you?" everywhere, and using is recalling. `docs/LEARNING.md`, part 4, has the full list. Run `tools/learners.mjs` before and after.
 4. Loading one unit at a time instead of all lessons at the start, and folded units on the map. Before the third new unit.
 5. Logic, the first unit built completely from its courses, see the end of `docs/CURRICULUM.md`.

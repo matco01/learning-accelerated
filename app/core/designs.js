@@ -25,8 +25,8 @@ export function again(s, id) { const r = s.designs[id]; return s.designs[id] = {
 // Handing in. The same round can be handed in again with a better design. Returns the best result of this round.
 export function handIn(s, id, { score, how, way }, day) { const r = designOf(s, id), old = handed(r); if (!old) r.runs.push({ nr: r.nr, score, day, how, way }); else if (score > old.score) Object.assign(old, { score, how, way }); return handed(r); }
 export const bestRun = r => r?.runs?.length ? Math.max(...r.runs.map(x => x.score)) : 0;
-// How many challenges somebody has finished says how much the app asks on the way: the first one goes through every decision, the next ones only look back at them, and later ones ask nothing.
-export const guidance = (s, id) => { const n = Object.entries(s.designs).reduce((a, [x, r]) => a + (r.runs?.filter(q => !(x === id && q.nr === r.nr)).length || 0), 0); return n === 0 ? 'ask' : n < 3 ? 'look back' : 'none'; };
+// How many challenges of a unit somebody has finished says how much the app asks on the way: the first one goes through every decision, the next ones only look back at them, and later ones ask nothing. unit: the ids of all challenges in the unit, because who can design a filter does not know yet what matters in a chip.
+export const guidance = (s, id, unit = [id]) => { const n = Object.entries(s.designs).filter(([x]) => unit.includes(x)).reduce((a, [x, r]) => a + (r.runs?.filter(q => !(x === id && q.nr === r.nr)).length || 0), 0); return n === 0 ? 'ask' : n < 3 ? 'look back' : 'none'; };
 // Two devices: every finished round of both stays, and the one that got further goes on. a wins when they are equal.
 export function mergeDesign(a, b) {
   const far = r => r.nr * 1000 + Math.min(999, (r.tests || 0) + Object.keys(r.plan || {}).length), runs = []; for (const x of [...(a.runs || []), ...(b.runs || [])]) { const old = runs.findIndex(y => y.nr === x.nr); if (old < 0) runs.push(x); else if (x.score > runs[old].score) runs[old] = { ...x, day: Math.min(x.day, runs[old].day) }; else runs[old] = { ...runs[old], day: Math.min(x.day, runs[old].day) }; }

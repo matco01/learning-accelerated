@@ -1,6 +1,6 @@
 # Learn Accelerated: product plan
 
-Status: version 12 is built. New in it: the 28 older lessons are at the depth of Circuits, with two worked problems each, numbers and limits in the text, and sources from university courses, and every unit has a problem set. Circuits is still the only unit that has everything: the others have no open challenge, and only Matter has a workshop besides it. This page describes the app as it is. `VISION.md` says what it should become, `LEARNING.md` how it teaches, `CURRICULUM.md` lists all lessons to come, and `TASKS.md` says what is next.
+Status: version 13 is built. New in it: every unit has at least one open challenge, 14 in all, on five kinds of workbenches. Circuits and Matter are the only units with a workshop as well, and seven topics in Circuits still have no challenge. This page describes the app as it is. `VISION.md` says what it should become, `LEARNING.md` how it teaches, `CURRICULUM.md` lists all lessons to come, and `TASKS.md` says what is next.
 
 ## Goal
 
@@ -90,13 +90,23 @@ Recognising a right answer is not the same as being able to do something. So a u
 In a workshop every step is given. In an open challenge there is only a goal and three to five limits, and many designs are right. It is the only place where the last 22 points of a topic can be won.
 
 - **The numbers are one's own.** They come from the random `id` of the learner, so a design from a friend does not fit.
-- **Eight decisions of an engineer,** which experts make and school exercises usually take away: what matters, what may be left out, what to expect. In the first challenge the app asks them one after the other, in the next two it only looks back at the end, and later it does not ask.
+- **Eight decisions of an engineer,** which experts make and school exercises usually take away: what matters, what may be left out, what to expect. Each challenge asks the four to six that matter for it. In the first challenge of a unit the app asks them one after the other, in the next two rounds it only looks back at the end, and later it does not ask. It counts per unit, because who can design a filter does not know yet what matters in a chip.
 - **A prediction before the first test,** then as many tests as one likes. The app runs the design and shows every limit with what was measured.
 - **The result:** 60 of 100 for keeping all limits, up to 30 for how good the design is compared with the best one we know, up to 10 for the prediction. Every hint costs 8, and a design that works is worth at least 40. Handing in works only when all limits are kept.
 - **Afterwards** the app shows which way was taken, which other ways exist, and why the best known design is good.
 - **It comes back** after 21, 60 and 120 days with new numbers. A better design in the same round counts, too.
 
-So far there are three, all in Circuits: a lamp that lasts, power for an old radio, and a voice without the whistle.
+There are 14, at least one in every unit. A challenge says with `bench` on what it is built:
+
+| Workbench | Challenges |
+|---|---|
+| Circuit board | A lamp that lasts, Power for an old radio, A voice without the whistle |
+| Gates | One stroke of a digit, Four sensors vote |
+| Kit of choices, with a picture that shows what they do | More from the sun, A chip of your own, A place for everything, A shop that never sleeps, The smallest network, Names that do not exist, An assistant that knows the papers |
+| Blocks of a program | Rooms it has never seen |
+| Table of numbers | What does "it" mean? |
+
+Nothing on them is made up on the spot: each design is calculated with the same rules that the lessons teach, and a test calculates the important ones in a second way. Where a number is an assumption, the challenge says so under "Good to know". Three of them also test with cases the learner cannot see before (rooms, sentences, new examples), because a design that only fits what is known is the most common mistake in software and AI.
 
 ## The rating
 

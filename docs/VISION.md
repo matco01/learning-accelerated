@@ -117,7 +117,7 @@ What really becomes tight, long before the space does:
 ## The order
 
 1. The engine: help levels, problem sets, open challenges, the new score. **Built.**
-2. Circuits, the new way. **Built**, and the older lessons brought to the same depth.
+2. Circuits, the new way. **Built**, the older lessons brought to the same depth, and an open challenge for every unit.
 3. Logic, the first unit built completely from its courses.
 4. The user tries both. What the numbers say after two weeks decides what is changed.
 5. Then unit by unit.

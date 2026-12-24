@@ -82,7 +82,7 @@ function how() {
   return [h('section', { class: 'howrating' }, h('h2', {}, 'How the rating works'), h('ul', {},
     li('One number.', 'Every topic is worth 100 points, and your rating is the sum of all of them.'),
     li('78 points for what you know and can use.', 'With half of them, 39, you will still get about half of all questions on the topic right in a month, from easy to hard, even if you do not look at it again.'),
-    li('22 points for what you create.', 'They only come from open challenges: a goal, limits, and your own design. Where a topic has no challenge yet, nobody can have more than 78.'),
+    li('22 points for what you create.', 'They only come from open challenges: a goal, limits, and your own design. Seven topics in Circuits have no challenge yet. There nobody can have more than 78.'),
     li('Why in a month?', 'Right after a lesson everybody knows a lot, and a week later much of it is gone. What stays is what you really have. So a recall brings points too, minute for minute about as many as a new lesson.'),
     li('Everything counts.', 'Questions, films, games, calculations, why-chains, workshops, designs. A hard question brings more than an easy one, and an answer without help more than one right after the explanation.'),
     li('Only what you show.', 'A new topic starts at 0. Six kinds of thinking belong to each one, so ten easy facts do not make a high number.'),

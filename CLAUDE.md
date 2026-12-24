@@ -18,7 +18,7 @@ One Claude Code session works at a time. When one account runs out of usage, the
 - `node tools/icons.mjs`: draws the phone icons again after a change of `app/icon.svg`
 - `node tools/learners.mjs`: simulated learners, about 2 seconds. Compares what they really know with their rating. Run it before and after every change of `rating.js`, `coach.js` or `choose` in `bank.js`
 - `npm run test:browser`: the whole app in hidden Edge windows with throwaway data, about 40 seconds. Options, set as environment variables:
-  - `PART=pages`, `games`, `lessons`, `practice` (also the problem sets), `shops` (also the open challenges), `flow`, `phone` or `films` runs one part. Parts can run at the same time, but too many at once make a game time out: repeat a failure alone before you believe it. `ONLY=robot` runs one game, `ONLY=coils,filters` everything about these lessons in one browser: film, sheet, both ways through the lesson, games.
+  - `PART=pages`, `games`, `lessons`, `practice` (also the problem sets), `shops` (also the open challenges on the circuit board), `designs` (the other open challenges, about 45 seconds), `flow`, `phone` or `films` runs one part. Parts can run at the same time, but too many at once make a game time out: repeat a failure alone before you believe it. `ONLY=robot` runs one game, `ONLY=sun` one open challenge, `ONLY=coils,filters` everything about these lessons in one browser: film, sheet, both ways through the lesson, games.
   - `SHOTS=<existing folder>` saves pictures and one sheet per film. Look at them after changing a film, a game or the style: the test finds overlapping and cut-off text, but not a drawing that is wrong.
   - The hidden Edge reuses the folders `learn-test-edge-*` in the temp folder of Windows, about 30 MB each. Do not go back to a new one for each run: that filled the user's disk.
 
@@ -35,7 +35,7 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `app/content/lessons/` | **New lessons: one file each**, with text, film, tasks, facts, problems, worked examples, icon and sources. `index.js` lists them |
 | `app/content/workshops/` | What is built at the end of a unit, step by step. The top of `index.js` explains each kind of step |
 | `app/content/problems/` | The problem set of a unit: problems that need several lessons at once, one file per unit |
-| `app/content/challenges/` | **Open challenges**: a goal and limits, no steps. One file each. The top of `index.js` explains every field, `kit.js` has prices and value lists |
+| `app/content/challenges/` | **Open challenges**: a goal and limits, no steps. One file each. The top of `index.js` explains every field, `kit.js` has prices and value lists, `gates.js` what the two challenges with gates share. `bench` says what it is built on: the circuit board if it is missing, else `kit`, `gates`, `blocks` or `table` from `app/sims/open.js` |
 | `app/content/worked/` | The worked problems of the 28 older lessons, by lesson id. A new lesson has its own in `work` |
 | `app/content/` | The older lessons, spread over several files: `foundations.js`, `hardware.js`, `software.js`, `ai.js`. `index.js` lists the subjects (`tracks`), units, the order, and `needs`: what builds on what, which makes the tree of each map |
 | `app/content/makers.js` | Why somebody learns this, by lesson id: what they can do afterwards, a decision of the people who made it (with source), and what is still open today. The top of the file explains each field |
@@ -56,6 +56,8 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `app/core/moments.js` | What counts in a lesson besides the questions from the pool: guesses, film questions, games, calculations, with the difficulty of each |
 | `app/core/compare.js` | Cards for other people who have the app: write, read, let their numbers fade, and rank them |
 | `app/core/circuit.js`, `app/core/board.js` | The circuit simulator (`response` measures a circuit at one frequency, exactly and at once), and the circuit board on top of it: parts, and every level with its checks and one solution |
+| `app/sims/open.js` | The workbenches of the open challenges besides the circuit board |
+| `app/core/sweep.js`, `app/core/tiny.js`, `app/core/naming.js` | What three open challenges run: a robot that cleans rooms, a tiny network that really learns, a machine that invents names |
 | `app/core/physics.js`, `app/core/shops.js` | Rules of the games about crystals, motors and voltage; progress in the workshops |
 | `app/symbols.js`, `app/parts.js`, `app/core/rings.js` | Circuit symbols and moving current, for films and the board; the same parts as they really look; the colour rings of a resistor from its value |
 | `app/sims/views.js` | Drawings that several games share: a chip, memory, the cut through a transistor, a voltage converter, heat |
@@ -76,7 +78,7 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `app/storage.js` | Where progress is kept: through `server.js` on the PC, in the browser's storage in the published app. `HOSTED` says which one it is |
 | `app/install.js`, `app/theme.js` | Installing and updating the phone app; light and dark |
 | `app/style.css` | Colours at the top, light and dark. `.dark` makes a part dark in both. `--accent` is for text, icons and lines, `--fill` with `--onfill` on it for solid areas and main buttons, `--pt` only for points |
-| `test/edge.mjs` | Drives hidden Edge. `test/browser.mjs` has the actual checks |
+| `test/edge.mjs` | Drives hidden Edge. `test/browser.mjs` has the actual checks, `test/hands.mjs` lays out a design in an open challenge |
 
 ## Rules for lessons
 
@@ -86,7 +88,7 @@ There are no packages to install. Keep it that way unless there is a strong reas
 - Every new lesson has an entry in `makers.js`. A story about real people needs a source that says it, and well-known stories are often wrong.
 - Every lesson has two worked examples or more (`work`). The question asks for the result of the last step, because with little help nothing else is typed, and every step is needed for it. Every new lesson also has a game on its own mechanism, and `more` with the sources of its facts.
 - Every unit has a problem set: at least one problem for each lesson, or two in a unit with fewer than four lessons, each with four steps or more and ideas from two lessons or more. `test/challenges.test.js` calculates every result in a second way, so a new problem needs an entry there.
-- Every unit has at least one open challenge: a goal, 3 to 5 limits, more than one way that works, and a best design we know. The test tries the best design with the numbers of many rounds. Look for a cheaper one with a search before you call it the best.
+- Every unit has at least one open challenge: a goal, 3 to 5 limits, more than one way that works, and a best design we know. The test tries the best design with the numbers of many rounds. Look for a cheaper one with a search before you call it the best. `test/benches.test.js` calculates the rules of a workbench in a second way, so a new one needs an entry there. A number that is an assumption is called one under `facts`.
 - Every unit ends with a workshop: 30 to 60 minutes, nothing to choose from, checked by the app, with three hints per step. `test/workshops.test.js` tries every decision a learner can make.
 - Text markup: `**bold**`, `[[code]]`, blank line for a new paragraph, `- ` for lists.
 - Check facts and numbers against a source. Say so when something is uncertain or disputed.
