@@ -6,6 +6,7 @@ import { rng } from '../app/core/ai.js';
 import { challenges, challengeById, challengesFor } from '../app/content/challenges/index.js';
 import { above } from '../app/content/challenges/sun.js';
 import { priceOf } from '../app/content/challenges/chip.js';
+import { beyond, slower, checksOf } from '../app/content/challenges/link.js';
 import { circuit } from '../app/content/challenges/gates.js';
 import { room, walk } from '../app/core/sweep.js';
 import { cases, train, weights, INPUTS } from '../app/core/tiny.js';
@@ -23,7 +24,7 @@ test('kits: the best design only uses what can be chosen, and the start does not
   }
 });
 test('there is more than one way: random designs that work are of different kinds', () => {
-  for (const [id, least] of [['tiny', 2], ['store', 3], ['helper', 2], ['names', 2], ['sun', 2]]) { const c = challengeById[id], r = rng(3), found = new Set(); search: for (const v of rounds(id).slice(0, 14)) for (let i = 0; i < (id === 'tiny' ? 25 : id === 'names' ? 60 : 400); i++) { const d = structuredClone(c.known(v)); for (let k = 0; k < (id === 'sun' ? 6 : 3); k++) { const q = c.controls(v, d).flatMap(g => g.rows), w = q[Math.floor(r() * q.length)]; if (w.kind === 'many') { const [x] = w.values[Math.floor(r() * w.values.length)]; d[x] = !d[x]; } else d[w.id] = w.values[Math.floor(r() * w.values.length)]; c.tidy?.(v, d); } if (passes(c, v, d)) found.add(c.ways.find(w => w.is(d, v))?.id); if (found.size >= least) break search; } assert.ok(found.size >= least, `${id}: only ${[...found]}`); }
+  for (const [id, least] of [['tiny', 2], ['store', 3], ['helper', 2], ['names', 2], ['sun', 2], ['link', 3]]) { const c = challengeById[id], r = rng(3), found = new Set(); search: for (const v of rounds(id).slice(0, 14)) for (let i = 0; i < (id === 'tiny' ? 25 : id === 'names' ? 60 : 400); i++) { const d = structuredClone(c.known(v)); for (let k = 0; k < (id === 'sun' ? 6 : 3); k++) { const q = c.controls(v, d).flatMap(g => g.rows), w = q[Math.floor(r() * q.length)]; if (w.kind === 'many') { const [x] = w.values[Math.floor(r() * w.values.length)]; d[x] = !d[x]; } else d[w.id] = w.values[Math.floor(r() * w.values.length)]; c.tidy?.(v, d); } if (passes(c, v, d)) found.add(c.ways.find(w => w.is(d, v))?.id); if (found.size >= least) break search; } assert.ok(found.size >= least, `${id}: only ${[...found]}`); }
 });
 test('the solar cell: light above a gap, counted from the curve of a glowing body', () => {
   // Planck: the number of particles goes with E² ÷ (e^(E/kT) − 1), the energy with E³.
@@ -33,6 +34,28 @@ test('the solar cell: light above a gap, counted from the curve of a glowing bod
 test('the chip: price and time of a design, by hand', () => {
   const c = challengeById.chip, A = 11 + 2 * 3 + 4 * 0.7 + 16 / 4 + 2, n = Math.PI * 150 ** 2 / A - Math.PI * 300 / Math.sqrt(2 * A); near(priceOf(A, 0.2).price, 16000 / (n * Math.exp(-A / 100 * 0.2)), 1e-9, 'price');
   const m = c.measure({ progs: ['game'], flaws: 0.2 }, { big: 1, small: 0, cache: 8, ways: 4, f: 2 }), wait = 0.8 / 1000 * 80 * 0.5; near(m.times[0], 12 * (1 / (4 * 2) + wait), 0.001, 'one big core, all steps');
+});
+test('across the chip: mistakes, time and energy of a design, counted in a second way', () => {
+  const c = challengeById.link, v0 = { L: 8, noise: 40, ps: 1e9, years: 1, room: 99, budget: 1e9 };
+  // The bell of the noise, added up in small steps, and every pattern of flips in a word of 8 bits with its checks, one by one.
+  const bell = x => { let s = 0; for (let q = x + 0.0005; q < x + 9; q += 0.001) s += Math.exp(-q * q / 2) * 0.001; return s / Math.sqrt(2 * Math.PI); }; for (const x of [2, 4, 5, 6, 7]) near(beyond(x), bell(x), 0.001, `noise above ${x}`); for (const [x, n] of [[4, 32e3], [5, 3.5e6], [6, 1e9], [7, 780e9]]) near(1 / beyond(x), n, 0.02, `once in how many, ${x}`);
+  for (const [code, checks, bad] of [['none', 0, n => n > 0], ['see', 1, n => n > 0 && n % 2 === 0], ['fix', 4, n => n > 1], ['both', 5, n => n > 2]]) for (const [gap, C, room, part] of [['close', 200, 0.4, 0.2], ['wide', 170, 0.6, 0.27]]) {
+    const V = 0.5, reps = 3, m = c.measure(v0, { V, reps, gap, code, word: 8 }), n = 8 + checks, p = bell(part * V / 0.04); let lost = 0, twice = 0; for (let k = 1; k < 2 ** n; k++) { const f = k.toString(2).replace(/0/g, '').length, q = p ** f * (1 - p) ** (n - f); if (bad(f)) lost += q; else if (code === 'see' || code === 'both' && f === 2) twice += q; }
+    near(m.years, 1 / (lost * 8 * 1e9 * 365.25 * 86400), 0.01, `${code} ${gap}: years`); assert.equal(m.wires, 8 * n); near(m.room, 8 * n * room, 1e-9, 'room');
+    const slow = (0.5 / 0.2 ** 1.3) / (1 / 0.7 ** 1.3), piece = 20 * C / 200 * 2 * 2, way = piece * 4 + 3 * 20 * slow, calc = checks ? (24 * 3 * 2 + (code === 'see' ? 0 : 60)) * slow : 0; near(m.ps, code === 'see' || code === 'both' ? way + calc + way + way + calc : way + calc, 1e-6, `${code} ${gap}: time`);
+    near(m.E, (8 * n * (C * 8 + 90) * V * V / 4 * (1 + twice) + 64 * checks * V * V) / 64, 1e-6, `${code} ${gap}: energy`);
+  }
+  assert.deepEqual([8, 16, 32, 64].map(word => ['see', 'fix', 'both'].map(code => checksOf({ code, word }))), [[1, 4, 5], [1, 5, 6], [1, 6, 7], [1, 7, 8]]); near(slower(0.7), 1.4, 0.05, 'gates at 0.7 V'); near(slower(0.5), 2.5, 0.03, 'gates at 0.5 V');
+});
+test('no flicker: with gates of any speed the output really stands still, and the smallest circuit without this limit does twitch', () => {
+  const c = challengeById.calm, r = rng(11), seen = new Set(), F = { NOT: a => 1 - a, NAND: (a, b) => 1 - a * b, NOR: (a, b) => (1 - a) * (1 - b), AND: (a, b) => a * b, OR: (a, b) => a || b, XOR: (a, b) => a ^ b, AOI: (a, b, x) => (1 - a * b) * (1 - x), OAI: (a, b, x) => 1 - (a || b) * x };
+  // Runs a circuit in time: every gate has its own delay. Returns how often the output changes after input k did.
+  const twitches = (k, ins, bit, late) => { const val = {}, get = s => s.startsWith('in.') ? now[+s.slice(3)] : val[s], calc = g => F[g.type](...Array.from({ length: g.type === 'NOT' ? 1 : /OI|AI/.test(g.type) ? 3 : 2 }, (_, i) => get(k.wires[`${g.id}.${i}`]))), now = [...ins]; for (let n = 0; n <= k.gates.length; n++) for (const g of k.gates) val[g.id] = calc(g); now[bit] = 1 - now[bit]; const queue = k.gates.map((g, i) => [late[i], i, calc(g)]); let n = 0; while (queue.length) { queue.sort((a, b) => a[0] - b[0]); const [t, i, v] = queue.shift(), g = k.gates[i]; if (val[g.id] === v) continue; val[g.id] = v; if (k.wires['out.0'] === g.id) n++; k.gates.forEach((h, j) => { if (Object.entries(k.wires).some(([pin, s]) => s === g.id && pin.startsWith(h.id + '.'))) queue.push([t + late[j], j, calc(h)]); }); } return n; };
+  for (const v of rounds('calm')) {
+    const k = c.known(v), m = c.measure(v, k); if (seen.has(v.want + v.nr)) continue; seen.add(v.want + v.nr); assert.ok(m.wrong === 0 && !m.flicker.length && m.ps <= v.ps && m.t <= v.most, v.want); const moves = [...v.want].flatMap((x, a) => [0, 1, 2, 3].map(i => [a, a ^ 8 >> i, i])).filter(([a, b]) => v.want[a] !== 'x' && v.want[a] === v.want[b]);
+    for (let n = 0; n < 40; n++) { const late = k.gates.map(() => 1 + r() * 9); for (const [a, , i] of moves) assert.equal(twitches(k, [3, 2, 1, 0].map(b => a >> b & 1), i, late), 0, `${v.want}: flickers at ${a}`); }
+  }
+  assert.ok(seen.size >= 10); const v = { want: '110xx1111x011000', nr: 0, ps: 60, most: 30 }, bad = circuit('NAND 0 1,OAI 1 3 4,OAI 2 3 5'), m = c.measure(v, bad); assert.ok(m.wrong === 0 && m.t === 16 && m.flicker.length > 0); const [a, , i] = m.flicker[0]; let most = 0; for (let n = 0; n < 200; n++) most = Math.max(most, twitches(bad, [3, 2, 1, 0].map(b => a >> b & 1), i, bad.gates.map(() => 1 + r() * 9))); assert.ok(most >= 2, 'the test says it can flicker, but it never does');
 });
 test('gates: the circuits we know, worked out on paper, and nothing with three gates is smaller', () => {
   const F = { NOT: a => 1 - a, NAND: (a, b) => 1 - (a & b), NOR: (a, b) => 1 - (a | b), AND: (a, b) => a & b, OR: (a, b) => a | b, XOR: (a, b) => a ^ b }, T = { NOT: 2, NAND: 4, NOR: 4, AND: 6, OR: 6, XOR: 12 };

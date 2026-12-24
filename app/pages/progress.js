@@ -2,7 +2,7 @@
 import { h, fill } from '../ui.js';
 import { icon } from '../icons.js';
 import { state, today } from '../store.js';
-import { tracks, unitsOf, lessons, lessonsOf, byId } from '../content/index.js';
+import { tracks, unitsOf, levelsOf, levelName, lessons, lessonsOf, byId } from '../content/index.js';
 import { poolOf } from '../content/bank.js';
 import { research } from '../content/studies.js';
 import { SKILLS, KINDS, TITLES, MEANS, meaningOf, titleOf, scaled, brings, needed, seenDay, bySkill, proven, asked, lasts, since, started, todayOf } from '../core/rating.js';
@@ -34,7 +34,7 @@ function matrix(track) {
   const day = today(), units = unitsOf(track), on = u => u.ids.some(id => started(topicOf(id))), some = units.some(on);
   const cell = (l, k) => { const T = topicOf(l.id), n = T?.k[k]?.[2] || 0, p = started(T) ? Math.round(proven(T, k) * lasts(T, day) * 100) : 0, href = k === 'build' ? buildHref(l) : T?.n ? `#/practice/${l.id}/${k}` : `#/lesson/${l.id}/1`, say = `${l.short}, ${SKILLS[k].name}: ${n ? `${p} of 100` : 'not shown yet'}`; return h('a', { class: 'cellbox' + (n ? '' : ' none'), href, style: `--v:${p}%`, 'aria-label': say, title: say }, n ? p : ''); };
   return h('div', { class: `matrix ${track}` }, some ? h('div', { class: 'matrow mathead', 'aria-hidden': 'true' }, h('span'), KINDS.map(k => h('span', {}, SKILLS[k].short)), h('span', {}, 'Points')) : null,
-    units.map(u => !on(u) ? h('a', { class: 'matunit off', href: `#/map/${track}/${u.ids[0]}` }, h('b', {}, u.name), h('span', {}, `${u.ids.length} topics, not started`)) : [h('div', { class: 'matunit' }, h('b', {}, u.name), h('span', {}, `${Math.round(sum(u.ids) / u.ids.length)} of 100`)), u.ids.map(id => { const l = byId[id]; return h('div', { class: 'matrow' + (started(topicOf(id)) ? '' : ' untouched') }, h('a', { class: 'matname', href: `#/map/${track}/${id}` }, h('b', {}, l.short), lights(id)), KINDS.map(k => cell(l, k)), dial(id, { size: 40 })); })]),
+    units.map((u, i) => [levelsOf(track).length > 1 && (u.level || 1) !== (units[i - 1]?.level || (i ? 1 : 0)) ? h('h3', { class: 'matlevel' }, levelName(track, u.level)) : null, !on(u) ? h('a', { class: 'matunit off', href: `#/map/${track}/${u.ids[0]}` }, h('b', {}, u.name), h('span', {}, `${u.ids.length} topics, not started`)) : [h('div', { class: 'matunit' }, h('b', {}, u.name), h('span', {}, `${Math.round(sum(u.ids) / u.ids.length)} of 100`)), u.ids.map(id => { const l = byId[id]; return h('div', { class: 'matrow' + (started(topicOf(id)) ? '' : ' untouched') }, h('a', { class: 'matname', href: `#/map/${track}/${id}` }, h('b', {}, l.short), lights(id)), KINDS.map(k => cell(l, k)), dial(id, { size: 40 })); })]]),
     some ? h('p', { class: 'soft matlegend' }, h('i', { 'aria-hidden': 'true' }), 'from 0 to 100. An empty field was not shown yet. The pale part of a circle is known today, but would fade within a month. The three lights say how long a topic stays: days, weeks, months.') : null);
 }
 function topics() {

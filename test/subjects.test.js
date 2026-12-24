@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import { tracks, units, lessons, needs, byId, unitsOf, lessonsOf } from '../app/content/index.js';
+import { tracks, units, lessons, needs, byId, unitsOf, lessonsOf, levelsOf, levelName, levelText, mapOf } from '../app/content/index.js';
 import { plan, rowsOf, allNeeds, direct, wirePath, bend, crossing } from '../app/core/tree.js';
 import * as S from '../app/core/state.js';
 import { shopById } from '../app/content/workshops/index.js';
@@ -18,6 +18,9 @@ test('every subject is complete, and every lesson belongs to exactly one', () =>
   for (const t of tracks) {
     assert.ok(t.name && t.about && t.ground && hasIcon(t.icon), t.id + ' misses its name, text, ground or icon'); assert.ok(unitsOf(t.id).length, t.id + ' has no units');
     assert.ok(!byId[t.id], `${t.id} is a subject and a lesson, so #/practice/${t.id} would be unclear`); assert.match(css, new RegExp(`\\.${t.id}\\b[^{}]*\\{[^}]*--accent`), t.id + ' has no colour in style.css');
+    // Levels count up from 1 without a gap, every one has its texts, and its units come in order.
+    const ls = levelsOf(t.id); assert.deepEqual(ls, ls.map((_, i) => i + 1), t.id + ' has a gap between its levels, or its units are not in order'); assert.equal((t.more || []).length, ls.length - 1, t.id + ' needs one entry in more for each level after the first'); assert.equal(new Set(ls.map(n => levelText(t.id, n).about)).size, ls.length);
+    for (const n of ls) { assert.ok(levelText(t.id, n).about && levelText(t.id, n).ground, levelName(t.id, n) + ' misses a text'); assert.equal(levelName(t.id, n), ls.length > 1 ? `${t.name} ${n}` : t.name); for (const l of lessonsOf(t.id, n)) { assert.equal(l.level, n); assert.equal(mapOf(l), ls.length > 1 ? `#/map/${t.id}/${n}` : `#/map/${t.id}`); } }
   }
 });
 test('a lesson builds only on lessons that come before it', () => {
@@ -27,15 +30,15 @@ test('a lesson builds only on lessons that come before it', () => {
   for (const t of tracks) for (const l of lessonsOf(t.id).slice(1)) assert.ok(needs[l.id]?.length, l.id + ' builds on nothing');
 });
 test('the map has every lesson once, in reach, above what it needs, and without overlaps', () => {
-  for (const t of tracks) for (const width of [300, 336, 390, 640]) {
-    const row = width > 520 ? 226 : 164, us = unitsOf(t.id), p = plan(us, needs, { width, row, stations: Object.fromEntries(Object.keys(shopById).map(u => [u, [{ kind: 'shop', id: u }, { kind: 'design', id: 'x' }]])) }), at = Object.fromEntries(p.parts.map(x => [x.id, x])), where = `${t.id} at ${width}`;
-    assert.deepEqual(p.parts.map(x => x.id).sort(), lessonsOf(t.id).map(l => l.id).sort(), where); assert.equal(p.gates.length, us.length); assert.equal(p.heads.length, us.length);
+  for (const t of tracks) for (const level of levelsOf(t.id)) for (const width of [300, 336, 390, 640]) {
+    const row = width > 520 ? 226 : 164, us = unitsOf(t.id, level), p = plan(us, needs, { width, row, stations: Object.fromEntries(Object.keys(shopById).map(u => [u, [{ kind: 'shop', id: u }, { kind: 'design', id: 'x' }]])) }), at = Object.fromEntries(p.parts.map(x => [x.id, x])), where = `${levelName(t.id, level)} at ${width}`;
+    assert.deepEqual(p.parts.map(x => x.id).sort(), lessonsOf(t.id, level).map(l => l.id).sort(), where); assert.equal(p.gates.length, us.length); assert.equal(p.heads.length, us.length);
     assert.deepEqual(p.benches.filter(b => b.kind === 'shop').map(b => b.id), us.map(u => u.id).filter(id => shopById[id]), where); assert.equal(p.benches.length, 2 * p.benches.filter(b => b.kind === 'shop').length); for (const a of [...p.parts, ...p.gates, ...p.heads, ...p.benches]) assert.ok(a.x >= 50 && a.x <= width - 50 && a.y >= 0 && a.y <= p.height, `${where}: ${a.id} is outside`);
     p.parts.forEach((a, i) => p.parts.slice(i + 1).forEach(b => assert.ok(Math.abs(a.x - b.x) >= 90 || Math.abs(a.y - b.y) >= 150, `${where}: ${a.id} and ${b.id} overlap`)));
     // No wire runs through a lesson, a workshop or a checkpoint that it does not belong to.
     for (const w of p.wires) { const m = bend(w.from.y - (w.a ? 40 : 0), w.to.y + (w.b ? 24 : 0), crossing(width > 520)), lo = Math.min(w.from.x, w.to.x) - 32, hi = Math.max(w.from.x, w.to.x) + 32; for (const a of [...p.parts, ...p.benches, ...p.gates]) { if (a === w.from || a === w.to) continue; assert.ok(!(Math.abs(a.y - m) < 32 && a.x > lo && a.x < hi), `${where}: the wire from ${w.a} to ${w.b} crosses ${a.id}`); for (const [x, y1, y2] of [[w.from.x, w.from.y, m], [w.to.x, m, w.to.y]]) assert.ok(!(Math.abs(a.x - x) < 32 && a.y < y1 - 5 && a.y > y2 + 5), `${where}: the wire from ${w.a} to ${w.b} runs through ${a.id}`); } }
     for (const w of p.wires) { assert.ok(w.to.y < w.from.y, `${where}: a wire runs down`); assert.doesNotMatch(wirePath(w.from.x, w.from.y, w.to.x, w.to.y), /NaN|undefined/); for (const id of [w.a, w.b]) assert.ok(id === null || at[id], where + ': a wire leads to no lesson'); }
-    for (const l of lessonsOf(t.id)) { assert.ok(p.wires.some(w => w.b === l.id), `${where}: nothing leads to ${l.id}`); assert.ok(p.wires.some(w => w.a === l.id), `${where}: nothing leads on from ${l.id}`); }
+    for (const l of lessonsOf(t.id, level)) { assert.ok(p.wires.some(w => w.b === l.id), `${where}: nothing leads to ${l.id}`); assert.ok(p.wires.some(w => w.a === l.id), `${where}: nothing leads on from ${l.id}`); }
   }
   assert.deepEqual(rowsOf(['a', 'b', 'c', 'd'], { b: ['a'], c: ['a'], d: ['b', 'c'] }), [['a'], ['b', 'c'], ['d']]); assert.deepEqual(direct('c', { b: ['a'], c: ['a', 'b'] }), ['b']);
 });

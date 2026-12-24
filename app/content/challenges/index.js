@@ -18,6 +18,8 @@ import sun from './sun.js';
 import digit from './digit.js';
 import votes from './votes.js';
 import chip from './chip.js';
+import link from './link.js';
+import calm from './calm.js';
 import sweep from './sweep.js';
 import store from './store.js';
 import shop from './shop.js';
@@ -25,7 +27,7 @@ import tiny from './tiny.js';
 import itself from './itself.js';
 import names from './names.js';
 import helper from './helper.js';
-export const challenges = [sun, dusk, radio, voice, digit, votes, chip, sweep, store, shop, tiny, itself, names, helper];
+export const challenges = [sun, dusk, radio, voice, digit, votes, chip, link, calm, sweep, store, shop, tiny, itself, names, helper];
 export const challengeById = Object.fromEntries(challenges.map(c => [c.id, c]));
 // The open challenges that need a topic, and those of a unit.
 export const challengesFor = id => challenges.filter(c => c.uses.includes(id)), challengesOf = unit => challenges.filter(c => c.unit === unit);

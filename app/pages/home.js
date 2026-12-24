@@ -2,7 +2,7 @@
 import { h, btn, inline } from '../ui.js';
 import { icon } from '../icons.js';
 import { state, save, today, me } from '../store.js';
-import { trackById, lessons, lessonsOf, byId, tracks } from '../content/index.js';
+import { levelName, lessons, lessonsOf, byId, tracks } from '../content/index.js';
 import { STAGES } from '../core/state.js';
 import { toRecall } from '../core/coach.js';
 import { since, titleOf } from '../core/rating.js';
@@ -20,13 +20,13 @@ const fading = () => h('ul', { class: 'fadelist' }, due().slice(0, ROUND).map(({
 // The best thing to do now. The picture belongs to it: the topics that fade, what is built, or a scene from the lesson.
 const KIND = { recall: 'Keep what you know', shop: 'Workshop', design: 'Open challenge', set: 'Problem set', gate: 'Checkpoint', mistakes: 'Your mistakes', weak: 'Practice', gap: 'Practice' };
 function stage(m, fresh, onLeave) {
-  const l = m.lesson, L = l || byId[m.shop?.from || m.design?.from] || byId[m.topic] || byId[due()[0]?.id] || lessons[0], own = lessonsOf(L.track), begun = l && state.lessons[l.id]?.done?.guess; let pic;
+  const l = m.lesson, L = l || byId[m.shop?.from || m.design?.from] || byId[m.topic] || byId[due()[0]?.id] || lessons[0], own = lessonsOf(L.track, L.level), begun = l && state.lessons[l.id]?.done?.guess; let pic;
   if (m.kind === 'recall' && due().length >= 3) pic = fading();
   else if (m.shop || m.design) { const { cv, g } = screen('Picture of what you will build', 480, 200); onLeave(loop(m.shop ? t => m.shop.draw(g, state.shops[m.shop.id]?.d || {}, t, () => true) : t => m.design.draw(g, t))); pic = cv; }
   else { const p = preview(films[L.id][l ? 0 : 1]); onLeave(p.stop); pic = p.el; }
   const about = fresh ? `Start at the very bottom. In ${lessons.length} lessons you climb from one atom to an AI model that runs on your own machine.` : l ? (begun ? `${m.about}.` : l.hook) : m.kind === 'shop' && !Object.keys(state.shops[m.shop.id]?.steps || {}).length ? m.shop.about : m.kind === 'design' && !state.designs[m.design.id] ? m.design.about : `${m.about}.`;
   return h('section', { class: `lead dark ${L.track}`, 'aria-label': 'What to do now' }, h('div', { class: 'leadpic' }, pic), h('div', { class: 'leadtext' },
-    h('p', { class: 'eyebrow' }, l ? `${trackById[l.track].name}, lesson ${own.indexOf(l) + 1} of ${own.length}` : KIND[m.kind]), h('h2', {}, l ? l.title : m.name.replace(/^(Problem set|Checkpoint): /, '')), h('p', {}, inline(about)),
+    h('p', { class: 'eyebrow' }, l ? `${levelName(l.track, l.level)}, lesson ${own.indexOf(l) + 1} of ${own.length}` : KIND[m.kind]), h('h2', {}, l ? l.title : m.name.replace(/^(Problem set|Checkpoint): /, '')), h('p', {}, inline(about)),
     h('div', { class: 'leadacts' }, h('a', { class: 'btn primary main', href: m.href }, fresh ? 'Start with one atom' : m.go), fresh ? null : h('p', { class: 'leadgain' }, m.gain ? h('b', { class: 'pt' }, `+${m.gain}`) : null, h('span', {}, `${m.min} minutes`)))));
 }
 // Shown once, after the scale of the number has changed.

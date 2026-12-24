@@ -1,8 +1,8 @@
-// The map of one subject: a tree like a circuit board. The first lesson is at the bottom, and every wire says "builds on".
+// The map of one subject, or of one of its levels: a tree like a circuit board. The first lesson is at the bottom, and every wire says "builds on".
 import { h, s, fill, calm } from '../ui.js';
 import { icon } from '../icons.js';
 import { state, today } from '../store.js';
-import { trackById, unitsOf, unitById, lessonsOf, byId, needs } from '../content/index.js';
+import { trackById, unitsOf, unitById, lessonsOf, levelsOf, levelName, levelText, byId, needs } from '../content/index.js';
 import { shopById } from '../content/workshops/index.js';
 import { challengeById, challengesOf } from '../content/challenges/index.js';
 import { problems } from '../content/problems/index.js';
@@ -15,10 +15,12 @@ import { isDone, nextLesson, subjectTabs, lessonPanel } from '../subjects.js';
 
 // What stands between the lessons of a unit and its checkpoint: the problem set, the workshop, then the open challenges.
 const stations = Object.fromEntries(Object.keys(shopById).concat(Object.keys(problems), Object.values(challengeById).map(c => c.unit)).map(u => [u, [...(problems[u] ? [{ kind: 'set', id: u }] : []), ...(shopById[u] ? [{ kind: 'shop', id: u }] : []), ...challengesOf(u).map(c => ({ kind: 'design', id: c.id }))]]));
+// open: the lesson that is shown, or the number of a level. Without it, the level where the learner is.
 export function map(id, open, onLeave) {
-  const t = trackById[id], units = unitsOf(id), list = lessonsOf(id), next = nextLesson(id), learned = list.filter(isDone).length, mine = rating(list.map(l => l.id)), wide = matchMedia('(min-width:1061px)');
+  const t = trackById[id], levels = levelsOf(id), level = levels.includes(+open) ? +open : byId[open]?.track === id ? byId[open].level : nextLesson(id)?.level || levels.at(-1), name = levelName(id, level), up = levels.find(n => n > level); if (!byId[open]) open = null;
+  const units = unitsOf(id, level), list = lessonsOf(id, level), next = nextLesson(id, level), learned = list.filter(isDone).length, mine = rating(list.map(l => l.id)), wide = matchMedia('(min-width:1061px)');
   let chosen = byId[open]?.track === id ? byId[open] : next || list[list.length - 1], width = 0, first = true;
-  const tree = h('div', { class: 'skilltree', role: 'group', 'aria-label': `Map of ${t.name}` }), side = h('aside', { class: 'mapside' });
+  const tree = h('div', { class: 'skilltree', role: 'group', 'aria-label': `Map of ${name}` }), side = h('aside', { class: 'mapside' });
   const show = l => { chosen = l; tree.querySelectorAll('.mappart').forEach(e => e.classList.toggle('chosen', e.dataset.id === l.id)); if (wide.matches) fill(side, lessonPanel(l)); else { const panel = lessonPanel(l); panel.tabIndex = -1; dialog('bottomsheet', l.short, null, panel); panel.focus({ preventScroll: true }); } };
 
   const lessonPart = (p, roomy) => {
@@ -50,6 +52,7 @@ export function map(id, open, onLeave) {
     if (first) { first = false; const el = tree.querySelector(open ? `[data-id="${open}"]` : '.here') || (learned ? tree.firstElementChild : null); if (el) { const b = el.getBoundingClientRect(); window.scrollTo({ top: scrollY + b.top - innerHeight * 0.5, behavior: 'instant' }); } if (open && byId[open] && !wide.matches) show(byId[open]); }
   }); see.observe(tree); onLeave(() => see.disconnect());
 
-  return h('div', { class: `mappage ${id}` }, h('div', { class: 'maphead' }, h('div', { class: 'maptitle' }, h('h1', {}, t.name), h('span', { class: 'mapcount' }, `${learned} of ${list.length}`), mine ? h('a', { class: 'maprate pt', href: '#/progress/topics', 'aria-label': `Your points in ${t.name}` }, num(mine)) : null), subjectTabs(id, x => '#/map/' + x)),
-    h('div', { class: 'mapmain' }, tree, h('p', { class: 'ground' }, t.ground)), side);
+  return h('div', { class: `mappage ${id}` }, h('div', { class: 'maphead' }, h('div', { class: 'maptitle' }, h('h1', {}, name), h('span', { class: 'mapcount' }, `${learned} of ${list.length}`), mine ? h('a', { class: 'maprate pt', href: '#/progress/topics', 'aria-label': `Your points in ${name}` }, num(mine)) : null), subjectTabs(id, x => '#/map/' + x),
+      levels.length > 1 ? h('nav', { class: 'leveltabs', 'aria-label': `Levels of ${t.name}` }, levels.map(n => { const all = lessonsOf(id, n); return h('a', { href: `#/map/${id}/${n}`, 'aria-current': n === level ? 'page' : null }, h('b', {}, levelName(id, n)), h('span', {}, `${all.filter(isDone).length} of ${all.length}`)); })) : null),
+    h('div', { class: 'mapmain' }, up ? h('a', { class: 'levelup', href: `#/map/${id}/${up}` }, icon('up'), h('span', {}, h('b', {}, levelName(id, up)), levelText(id, up).about)) : null, tree, h('p', { class: 'ground' }, levelText(id, level).ground)), side);
 }

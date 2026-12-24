@@ -37,7 +37,7 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `app/content/words.js`, `app/words.js` | Words that can be tapped in an explanation: the terms of all lessons below, and a list of general words. `PLAIN` are words that never get a line |
 | `app/content/workshops/` | What is built at the end of a unit, step by step. The top of `index.js` explains each kind of step |
 | `app/content/problems/` | The problem set of a unit: problems that need several lessons at once, one file per unit |
-| `app/content/challenges/` | **Open challenges**: a goal and limits, no steps. One file each. The top of `index.js` explains every field, `kit.js` has prices and value lists, `gates.js` what the two challenges with gates share. `bench` says what it is built on: the circuit board if it is missing, else `kit`, `gates`, `blocks` or `table` from `app/sims/open.js` |
+| `app/content/challenges/` | **Open challenges**: a goal and limits, no steps. One file each. The top of `index.js` explains every field, `kit.js` has prices and value lists, `gates.js` what the three challenges with gates share. `bench` says what it is built on: the circuit board if it is missing, else `kit`, `gates`, `blocks` or `table` from `app/sims/open.js` |
 | `app/content/worked/` | The worked problems of the 28 older lessons, by lesson id. A new lesson has its own in `work` |
 | `app/content/` | The older lessons, spread over several files: `foundations.js`, `hardware.js`, `software.js`, `ai.js`. `index.js` lists the subjects (`tracks`), units, the order, and `needs`: what builds on what, which makes the tree of each map |
 | `app/content/makers.js` | Why somebody learns this, by lesson id: what they can do afterwards, a decision of the people who made it (with source), and what is still open today. The top of the file explains each field |
@@ -63,6 +63,8 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `app/core/steps.js`, `app/walker.js` | Goes through a small program line by line: what each line does, what lies in each variable, which lamps are on. `walk` calculates, `runner` shows it. Knows only the parts of JavaScript that the first lessons teach, and a test compares it with real JavaScript |
 | `app/core/reader.js`, `app/sims/reader.js` | The game "Lamps by code", with one set of six levels for each of the five first coding lessons: predict, fill gaps, put in order, find the mistake |
 | `app/core/minds.js`, `app/sims/minds.js` | The five games about language models: a forecast, blame that flows back, clock hands, a small transformer, and a letter model that really learns. The first file calculates, the second one draws |
+| `app/core/realgates.js`, `app/sims/realgates.js` | The five games of "Gates in depth" in Hardware 2: copies of a signal, gates from single transistors, driving a large load, the map of a table, and finding a flipped bit. The first file calculates, the second one draws |
+| `app/core/logic.js` | Gates and what they cost. `sure` says whether an output stays certain while an input changes, for "Not even a flicker" |
 | `app/core/physics.js`, `app/core/shops.js` | Rules of the games about crystals, motors and voltage; progress in the workshops |
 | `app/symbols.js`, `app/parts.js`, `app/core/rings.js` | Circuit symbols and moving current, for films and the board; the same parts as they really look; the colour rings of a resistor from its value |
 | `app/sims/views.js` | Drawings that several games share: a chip, memory, the cut through a transistor, a voltage converter, heat |
@@ -111,6 +113,15 @@ There are no packages to install. Keep it that way unless there is a strong reas
 - On a lesson screen: one thing to do and a few sentences at most. Longer text belongs in the Library.
 - No text without something to do. Every section has a task, every photo has a question, every film stops at least once.
 - Photos only under a free licence (public domain, CC0, CC BY, CC BY-SA), under 700 KB, with author, licence and source page. Look at the picture first: titles can be wrong.
+
+## Levels of a subject
+
+A subject can have several levels, each with a map of its own, for example Hardware 1 and Hardware 2.
+
+- A unit with `level: 2` in `units` of `app/content/index.js` belongs to the second one. A unit without it belongs to the first. Lessons get their level from the unit.
+- The entry of the subject in `tracks` needs one item in `more` for each level above the first: `about` for the first lines, `ground` for the line below the first lesson.
+- Use `mapOf(unit or lesson)` for a link to the right map, `levelName` for "Hardware 2", and `unitsOf` or `lessonsOf(track, level)` for what is in it. A subject with one level looks as before.
+- Level 1 goes once through the whole subject and explains how it works. Level 2 goes over it again and calculates it the way people do who build it. It may build on everything in level 1, but new words still get their first steps.
 
 ## Adding a subject
 

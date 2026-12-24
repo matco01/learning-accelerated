@@ -8,4 +8,5 @@ import { board } from './board.js';
 import * as physics from './physics.js';
 import { reader } from './reader.js';
 import * as minds from './minds.js';
-export const sims = { ...hw, ...sw, ...ai, ...base, ...games, gatelab, board, ...physics, reader, ...minds };
+import * as realgates from './realgates.js';
+export const sims = { ...hw, ...sw, ...ai, ...base, ...games, gatelab, board, ...physics, reader, ...minds, ...realgates };

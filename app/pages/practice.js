@@ -3,7 +3,7 @@ import { h, fill, btn, shuffle } from '../ui.js';
 import { icon } from '../icons.js';
 import { sfx, sparks } from '../fx.js';
 import { state, save, today, log } from '../store.js';
-import { units, unitById, trackById, tracks, lessons, byId, needs, cardsOf } from '../content/index.js';
+import { units, unitById, trackById, tracks, lessons, byId, needs, cardsOf, mapOf } from '../content/index.js';
 import { poolOf } from '../content/bank.js';
 import { problems } from '../content/problems/index.js';
 import { challengesOf } from '../content/challenges/index.js';
@@ -38,7 +38,8 @@ function summary(T, { head, soft, buttons }) {
     T.n ? h('div', { class: 'tally' }, h('p', {}, h('b', {}, `${T.right} of ${T.n}`), ' right'), h('ul', {}, Object.entries(T.skills).map(([id, [a, n]]) => h('li', {}, h('span', {}, SKILLS[id].name), bar(a / n), h('span', {}, `${a} of ${n}`))))) : null,
     wrong.length ? [h('p', { class: 'soft' }, 'Look these up while the question is still in your head:'), h('div', { class: 'surerow' }, wrong.map(x => h('button', { type: 'button', class: 'btn', onclick: () => peek(byId[x]) }, icon('book'), byId[x].short)))] : null, soft ? h('p', { class: 'soft' }, soft) : null, h('div', { class: 'endacts' }, buttons));
 }
-const toMap = track => h('a', { class: 'btn quiet', href: track ? '#/map/' + track : '#/' }, track ? 'Back to the map' : 'Start page');
+// to: a unit, which lies on one level of a subject, or only the subject.
+const toMap = to => h('a', { class: 'btn quiet', href: !to ? '#/' : to.track ? mapOf(to) : '#/map/' + to }, to ? 'Back to the map' : 'Start page');
 
 // One round. want(T, question) gives the cards. question(list, options) is a question from a list, and after a mistake one more of its kind follows at the end.
 function round({ title, want, track = '', topic = null, done = 'Round finished' }, onLeave) {
@@ -96,15 +97,15 @@ export function problemSet(id, onLeave) {
   const u = unitById[id], T = tally(), nr = state.units[id]?.sets || 0, all = u.ids.length, most = Math.max(LEAST, Math.min(MOST, all)), list = shuffle(Array.from({ length: most }, (_, i) => { const k = nr * most + i, own = problems[id].filter(w => w.from === u.ids[k % all]); return own[Math.floor(k / all) % own.length]; })); let n = 0;
   const cards = list.map(w => setProblem(byId[w.from], w, (result, m) => { n++; note(T, result === 'right', { skill: 'numbers', lesson: w.from }, m); if (n === list.length) { state.units[id] = { ...state.units[id], sets: nr + 1, setDay: today() }; log('sets'); save(); } }));
   const intro = api => { api.ok('Start'); return h('div', { class: 'qcard center' }, h('h1', { class: 'ask' }, `Problem set: ${u.name}`), h('p', { class: 'soft' }, `${list.length} problems. Each one needs ideas from several lessons, like the homework of a university course.`), h('p', { class: 'soft' }, 'Take paper and a calculator. The app shows you as much of the way as you need, and less each time.')); };
-  return session({ title: `Problem set: ${u.name}`, track: u.track, cards: [intro, ...cards], back: '#/map/' + u.track, end: () => { const next = challengesOf(id).find(c => !state.designs[c.id]?.runs.length); return summary(T, { head: 'Problem set finished', soft: 'Next time you get other problems, with less help where it went well.', buttons: [btn('Another set', again), next ? h('a', { class: 'btn primary main', href: '#/challenge/' + next.id }, `Open challenge: ${next.name}`) : null, toMap(u.track)] }); } }, onLeave);
+  return session({ title: `Problem set: ${u.name}`, track: u.track, cards: [intro, ...cards], back: mapOf(u), end: () => { const next = challengesOf(id).find(c => !state.designs[c.id]?.runs.length); return summary(T, { head: 'Problem set finished', soft: 'Next time you get other problems, with less help where it went well.', buttons: [btn('Another set', again), next ? h('a', { class: 'btn primary main', href: '#/challenge/' + next.id }, `Open challenge: ${next.name}`) : null, toMap(u)] }); } }, onLeave);
 }
 // Ten questions from one unit, spread over its lessons. Eight right and the unit counts as passed.
 export function checkpoint(id, onLeave) {
   const u = unitById[id], T = tally(), all = shuffle(u.ids), order = shuffle(Array.from({ length: 10 }, (_, i) => all[i % all.length])), aim = 1050;
   const cards = order.map(x => ask(pick(T, poolOf(byId[x]).filter(t => t.guess < 0.4 && !/\/(term|match)/.test(t.id)), { aim }), { after: (good, t, m) => note(T, good, t, m) }));
-  return session({ title: `Checkpoint: ${u.name}`, track: u.track, cards, back: '#/map/' + u.track, end: () => {
+  return session({ title: `Checkpoint: ${u.name}`, track: u.track, cards, back: mapOf(u), end: () => {
     const right = T.right, passed = right >= 8, old = state.units[id] || {}; state.units[id] = { ...old, best: Math.max(old.best || 0, right), passed: old.passed || passed, at: old.at || new Date().toISOString() }; log('checkpoint'); save();
     const next = units[units.indexOf(u) + 1], wrong = Object.keys(T.wrong), topics = Object.entries(T.topics).map(([x, [a, b]]) => ({ x, a, b, el: dial(x, { size: 50, from: a }) })), badge = h('div', { class: 'seal ' + (passed ? 'on' : '') }, icon(passed ? 'check' : 'flag'), h('b', {}, `${right} of 10`)); setTimeout(() => { if (passed) { sfx('win'); sparks(badge, 70); } topics.forEach(t => turn(t.el, t.b)); }, 250);
-    return h('div', { class: 'endcard' }, badge, h('h1', { class: 'ask' }, passed ? `${u.name}: passed` : 'Not yet. Eight are needed.'), h('p', { class: 'soft' }, `Your rating: ${num(rating())} (${signed(rating() - T.from)})`), h('ul', { class: 'roundtopics' }, topics.map(t => h('li', { class: byId[t.x].track }, t.el, h('span', {}, h('b', {}, byId[t.x].short), t.b === t.a ? 'no change' : `${signed(t.b - t.a)} of 100`)))), wrong.length ? [h('p', { class: 'soft' }, 'This is where you lost points:'), h('div', { class: 'surerow' }, wrong.map(x => h('a', { class: 'btn', href: '#/practice/' + x }, `Practise ${byId[x].short.toLowerCase()}`)))] : null, h('div', { class: 'endacts' }, passed && next ? h('a', { class: 'btn primary main', href: `#/lesson/${next.ids[0]}/1` }, `Next: ${next.name}`) : passed ? h('a', { class: 'btn primary main', href: '#/forge' }, 'Now invent something') : btn('Try again', again, 'primary main'), toMap(u.track)));
+    return h('div', { class: 'endcard' }, badge, h('h1', { class: 'ask' }, passed ? `${u.name}: passed` : 'Not yet. Eight are needed.'), h('p', { class: 'soft' }, `Your rating: ${num(rating())} (${signed(rating() - T.from)})`), h('ul', { class: 'roundtopics' }, topics.map(t => h('li', { class: byId[t.x].track }, t.el, h('span', {}, h('b', {}, byId[t.x].short), t.b === t.a ? 'no change' : `${signed(t.b - t.a)} of 100`)))), wrong.length ? [h('p', { class: 'soft' }, 'This is where you lost points:'), h('div', { class: 'surerow' }, wrong.map(x => h('a', { class: 'btn', href: '#/practice/' + x }, `Practise ${byId[x].short.toLowerCase()}`)))] : null, h('div', { class: 'endacts' }, passed && next ? h('a', { class: 'btn primary main', href: `#/lesson/${next.ids[0]}/1` }, `Next: ${next.name}`) : passed ? h('a', { class: 'btn primary main', href: '#/forge' }, 'Now invent something') : btn('Try again', again, 'primary main'), toMap(u)));
   } }, onLeave);
 }

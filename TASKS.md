@@ -4,7 +4,17 @@
 
 On 2026-12-23 the user agreed to the vision in `docs/VISION.md` and said: "commit and push and then lets do these things". The three big changes are being built, with Circuits as the first unit.
 
-**Built, version 16 (2026-12-24).** The user said the points are fine, but one earns too few, and the scale should be "little like in chess like 800 should be like average knowledge/intteligence then 1200 should be like above average kinda good and so on". So the big number has a new scale, 400 points more for about twice as much knowledge (`docs/PLAN.md`, "The rating"). How knowledge is measured did not change, topics still go from 0 to 100, and nothing in a save or on a card was converted. The start page explains it once, and Rating, "How it works" has a table of what the numbers mean.
+**Built, version 17 (2026-12-24).** The user said: "i still feeling there is too little maybe we could have like hardware 1 which has what we have now and then hardware 2 going more deep and into more hard stuff etc and do all that". So a subject can have **levels**, each with a map of its own. Hardware 1 is everything from before, Hardware 2 starts with its first unit, **Gates in depth** (H8 in `docs/CURRICULUM.md`, built from MIT 6.004 and ETH Zurich DDCA):
+
+- **Five lessons:** Clean signals (`margins`), Gates from transistors (`pairs`), How long a gate takes (`delay`), Simplifying logic (`simplify`), Repairing flipped bits (`repair`). Each starts from zero, has two worked problems and a game of its own (`app/core/realgates.js`, `app/sims/realgates.js`, `test/realgates.test.js`).
+- **A problem set** with five problems, and **two open challenges:** "From one corner to the other" (64 bits across a chip with as little energy as possible) and "Not even a flicker" (a small, fast circuit whose output never twitches).
+- The gate lab has two new parts, the complex gates AOI and OAI, and can tell whether an output may flicker (`sure` in `app/core/logic.js`).
+- Reading all five lessons as a beginner at the end found three wrong or contradictory places and four words that came too early. All repaired. Do that with every unit.
+- **Next, after the user has tried it:** the second unit of Hardware 2, "Fast arithmetic": negative numbers, fast adding, multiplying, and why 0.1 + 0.2 is not 0.3, with an adder for 16 bits as the challenge. Then H9 (state and time) and H10 (the processor). Software 2 and AI 2 work the same way: only a unit with `level: 2` and a line in `more` of the subject.
+- **Ask the user:** is Hardware 2 hard enough, or too hard? Do they want Software 2 and AI 2 before more of Hardware 2?
+- No workshop for this unit yet. Numbers in "From one corner to the other" (energy of a wire, noise, size of repeaters) are rounded, and the challenge says so.
+
+**Version 16 (2026-12-24).** The user said the points are fine, but one earns too few, and the scale should be "little like in chess like 800 should be like average knowledge/intteligence then 1200 should be like above average kinda good and so on". So the big number has a new scale, 400 points more for about twice as much knowledge (`docs/PLAN.md`, "The rating"). How knowledge is measured did not change, topics still go from 0 to 100, and nothing in a save or on a card was converted. The start page explains it once, and Rating, "How it works" has a table of what the numbers mean.
 
 - **Open:** 800 as average is an estimate. Check it as soon as some people have the app: the middle of their numbers after a few weeks. The constants are `STEP` and `BASE` in `app/core/rating.js`.
 - Wrong answers also move a low number more than before. If beginners find that harsh, talk to the user.
@@ -72,10 +82,11 @@ Nothing is half done.
 
 ## Done
 
-- 53 lessons in 9 units: hardware 26, software 13, AI 14. Each starts from zero, with 254 small first steps in all
+- 58 lessons in 10 units: hardware 31 (26 in Hardware 1, 5 in Hardware 2), software 13, AI 14. Each starts from zero, with 286 small first steps in all
+- Levels: a subject can have several maps, for example Hardware 1 and Hardware 2. Nothing is locked, and the app opens the level where the learner is
 - 15 university courses with 307 lectures, and 8 studies about learning, each with its source
 - 2 workshops: a light in a colour of your own, and a garden lamp that switches on at dusk. Several steps, nothing to choose from, three hints per step, saved in between, with a data sheet at the end
-- 14 open challenges, at least one in every unit, and a problem set for each of the 9 units, 61 problems in all, with other numbers for everybody and every round
+- 16 open challenges, at least one in every unit, and a problem set for each of the 10 units, 66 problems in all, with other numbers for everybody and every round
 - Two worked problems or more in every lesson
 - Circuit board: 38 levels with a real simulator, drawn with real parts or as a diagram, a scope, burnt LEDs and short circuits
 - Problems with a keypad and five levels of help, from a solved example to a new situation without hints
@@ -84,7 +95,7 @@ Nothing is half done.
 - Every page, game and film laid out for a narrow screen and fingers, also with the phone on its side
 - Settings: colours, sound, narrator, vibration, installing, and putting the progress of two devices together
 - Seven stages: guess, discover, play, dig, teach, invent, prove. No typing needed except for one sentence per idea. Whoever knows a topic can prove it without the lesson
-- 56 games and 14 code missions with up to three stars, all reachable under Build, Games
+- 61 games and 14 code missions with up to three stars, all reachable under Build, Games
 - One-page sheet for every lesson: at the end of the lesson, on the map, in the Library, on top of a question, and printable on one A4 page
 - Explanation cards in Discover: picture, three short lines, a comparison, then the question
 - One rating on a scale like in chess, made from all topics, 0 to 100 each, from six kinds of thinking. It counts everything the app can check, only what is proven, and only what will be left in a month. 22 of the 100 points can only be won by designing something. With a check of itself, titles, history, a table of every topic by every kind of thinking, strengths and weaknesses, and how somebody learns
@@ -93,20 +104,20 @@ Nothing is half done.
 - No points for right answers after leaving the window, no copying of questions, no pasting of code
 - Comparing with others who have the app: a card as a short text, a list ranked by the number, and two people side by side
 - Simulated learners that show whether the rating tells the truth
-- Pool of about 3,600 kinds of questions, chosen to fit the learner, and other questions when a stage is repeated
+- Pool of about 4,000 kinds of questions, chosen to fit the learner, and other questions when a stage is repeated
 - Practice: a round the coach puts together, one topic, one kind of thinking, open mistakes, the Climb, and a checkpoint for every unit
-- 53 principles, and Build, Ideas, which combines them with 24 real problems and 16 twists
+- 58 principles, and Build, Ideas, which combines them with 24 real problems and 16 twists
 - Library with sheets, a search over words and formulas, and the full text, photos, sources and videos
 - Design for light and dark
 - Old saves are converted when they are opened, and a test proves that nothing is lost
 
 ## Next, most useful first
 
-1. The verdict of the user on version 13, above all on the new challenges.
+1. The verdict of the user on Hardware 2, and on the challenges since version 13.
 2. Challenges for the seven topics in Circuits that have none, and workshops for the units other than Matter and Circuits.
 3. The rest of the engine: "How sure are you?" everywhere, and using is recalling. `docs/LEARNING.md`, part 4, has the full list. Run `tools/learners.mjs` before and after.
 4. Loading one unit at a time instead of all lessons at the start, and folded units on the map. Before the third new unit.
-5. Logic, the first unit built completely from its courses, see the end of `docs/CURRICULUM.md`.
+5. The second unit of Hardware 2, "Fast arithmetic", see "Handoff".
 6. Check the bank files and the older lesson texts against sources, always for the unit that is built next.
 7. Better films. The user finds them the weakest part.
 8. The list of everybody that fills itself, as soon as others use the app.

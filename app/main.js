@@ -33,19 +33,19 @@ function drawNav(page) {
   fill(nav, NAV.map(x => { if (!x) return h('span', { class: 'navgap wideonly' }); const [p, i, t, wide] = x; return h('a', { href: '#/' + p, class: wide ? 'wideonly' : null, 'aria-current': on === p ? 'page' : null }, h('span', { class: 'navicon' }, icon(i), p === 'practice' && n ? h('b', { class: 'dotnum', 'aria-label': `${n} to recall` }, n) : null), h('span', {}, t)); }));
   where.textContent = on ? NAV.find(x => x?.[0] === on)?.[2] : 'Learn Accelerated'; where.className = on ? '' : 'start';
 }
-// The subject whose map was open last, or the one of the last lesson.
-let subject = null; const lastSubject = () => subject || byId[state.settings.at]?.track || tracks[0].id;
+// The subject whose map was open last, with its level if somebody chose one, or the subject of the last lesson.
+let subject = null, storey = null; const lastSubject = () => subject || byId[state.settings.at]?.track || tracks[0].id;
 // Old addresses from version 1 still lead somewhere sensible.
 const OLD = { review: 'practice', lab: 'arcade', ideas: 'forge' };
 function route() {
   cleanups.forEach(f => typeof f === 'function' && f()); cleanups = []; quiet(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  let [, page = '', a, b] = location.hash.split('/').map(decodeURIComponent); page = OLD[page] || page; if (page === 'learn') { page = 'map'; a = lastSubject(); } let el; document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  let [, page = '', a, b] = location.hash.split('/').map(decodeURIComponent); page = OLD[page] || page; if (page === 'learn') { page = 'map'; a = lastSubject(); if (a === subject) b = storey; } let el; document.querySelectorAll('dialog[open]').forEach(d => d.close());
   if (page === 'lesson' && byId[a]) el = lessonPage(byId[a], Math.min(STAGES.length - 1, Math.max(0, (+b || 1) - 1)), onLeave);
   else if (page === 'checkpoint' && unitById[a]) el = checkpoint(a, onLeave);
   else if (page === 'problems' && problems[a]) el = problemSet(a, onLeave);
   else if (page === 'workshop' && shopById[a]) el = workshop(a, onLeave);
   else if (page === 'challenge' && challengeById[a]) el = challenge(a, onLeave);
-  else if (page === 'map' && trackById[a]) el = map(subject = a, b, onLeave);
+  else if (page === 'map' && trackById[a]) { storey = +b ? b : null; el = map(subject = a, b, onLeave); }
   else el = ({ practice: () => practice(a, b, onLeave), arcade: () => arcade(a, onLeave), build: () => build(onLeave), forge, notes: () => notes(a, b), progress: () => progress(a), compare: () => compare(a), settings: () => settings(onLeave) }[page] || (() => { page = ''; return home(onLeave); }))();
   const player = el.classList.contains('player'); document.body.classList.toggle('focus', player); document.body.classList.toggle('onmap', page === 'map'); if (!player) { fill(rank, chip()); fill(side, sideRank()); } window.scrollTo(0, 0); fill(main, el); drawNav(page);
   document.title = `${page === 'lesson' && byId[a] ? byId[a].short + ' | ' : page === 'workshop' && shopById[a] ? shopById[a].name + ' | ' : page === 'challenge' && challengeById[a] ? challengeById[a].name + ' | ' : page === 'map' && trackById[a] ? trackById[a].name + ' | ' : ''}Learn Accelerated`;

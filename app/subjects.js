@@ -2,7 +2,7 @@
 import { h, s } from './ui.js';
 import { icon } from './icons.js';
 import { state, today, key } from './store.js';
-import { tracks, trackById, units, unitById, unitsOf, lessonsOf, lessons, byId, needs } from './content/index.js';
+import { tracks, trackById, units, unitById, unitsOf, lessonsOf, levelsOf, levelName, lessons, byId, needs } from './content/index.js';
 import { shops } from './content/workshops/index.js';
 import { problems } from './content/problems/index.js';
 import { challenges, challengesFor } from './content/challenges/index.js';
@@ -18,10 +18,10 @@ import { bar, dial, lights, kindList, pointsIn, nowIn, knownIn, topicOf, rating,
 
 export const isDone = l => !!state.lessons[l.id]?.doneAt;
 const begun = l => !isDone(l) && doneCount(state, l.id) > 0;
-// Goes on where the learner was last. Only when that subject is finished does another one come up.
-export function nextLesson(track) {
-  const last = byId[state.settings.at], list = track ? lessonsOf(track) : lessons, open = l => !isDone(l);
-  if (last && (!track || last.track === track)) { const same = lessonsOf(last.track), i = same.indexOf(last), found = begun(last) ? last : [...same.slice(i), ...same.slice(0, i)].find(open); if (found) return found; }
+// Goes on where the learner was last. Only when that subject is finished, with all its levels, does another one come up.
+export function nextLesson(track, level) {
+  const last = byId[state.settings.at], list = track ? lessonsOf(track, level) : lessons, open = l => !isDone(l);
+  if (last && (!track || last.track === track) && (!level || last.level === level)) { const same = lessonsOf(last.track, level), i = same.indexOf(last), found = begun(last) ? last : [...same.slice(i), ...same.slice(0, i)].find(open); if (found) return found; }
   return list.find(begun) || list.find(open);
 }
 // The workshop that waits: begun, or all lessons of its unit are learned.
@@ -72,16 +72,17 @@ export function subjectTabs(current, href, all = null) {
 }
 
 // The map of a subject lying on its side, small. It lights up from the left with every lesson. Only the part around the next lesson is shown.
-function miniMap(track) {
-  const p = plan(unitsOf(track), needs, { width: 78, row: 34, gate: 20, head: 12 }), next = nextLesson(track), on = id => isDone(byId[id]), lit = w => w.kind === 'trunk' || w.kind === 'exit' ? !!state.units[w.unit]?.passed : w.kind === 'root' ? on(w.b) : on(w.a) && (!w.b || on(w.b));
+function miniMap(track, level) {
+  const p = plan(unitsOf(track, level), needs, { width: 78, row: 34, gate: 20, head: 12 }), next = nextLesson(track, level), on = id => isDone(byId[id]), lit = w => w.kind === 'trunk' || w.kind === 'exit' ? !!state.units[w.unit]?.passed : w.kind === 'root' ? on(w.b) : on(w.a) && (!w.b || on(w.b));
   const wires = p.wires.map(w => s('path', { d: wirePath(w.from.x, w.from.y, w.to.x, w.to.y, 5, { far: 17 }), class: lit(w) ? 'live' : '' }));
   const parts = p.parts.map(q => s('rect', { x: q.x - 7, y: q.y - 7, width: 14, height: 14, rx: 4, class: on(q.id) ? 'live' : byId[q.id] === next ? 'next' : '' })), gates = p.gates.map(q => s('circle', { cx: q.x, cy: q.y, r: 4, class: state.units[q.id]?.passed ? 'live' : '' }));
-  const here = p.parts.find(q => q.id === (next || lessonsOf(track).at(-1)).id), W = 300, from = Math.max(-6, Math.min(p.height - W + 6, p.height - here.y - W * 0.42));
+  const here = p.parts.find(q => q.id === (next || lessonsOf(track, level).at(-1)).id), W = 300, from = Math.max(-6, Math.min(p.height - W + 6, p.height - here.y - W * 0.42));
   return s('svg', { class: 'minimap', viewBox: `${from} 0 ${W} ${p.width}`, preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true' }, s('g', { transform: `matrix(0 1 -1 0 ${p.height} 0)` }, wires, gates, parts));
 }
+// The points are those of the whole subject. The picture and the count belong to the level where the learner is.
 export function subjectCard(t) {
-  const list = lessonsOf(t.id), n = list.filter(isDone).length, x = rating(list.map(l => l.id)), next = nextLesson(t.id);
-  return h('a', { class: `subject ${t.id}`, href: '#/map/' + t.id }, h('span', { class: 'subjectname' }, h('b', {}, t.name), x ? h('span', { class: 'subjectrate' }, num(x)) : null), h('span', { class: 'subjectmap' }, miniMap(t.id)), h('span', { class: 'subjecttext' }, h('span', { class: 'subjectnext' }, !next ? 'All topics learned' : n ? `Next: ${next.short}` : t.about), h('span', { class: 'subjectbar' }, bar(n / list.length), `${n} of ${list.length}`)));
+  const next = nextLesson(t.id), level = next?.level || levelsOf(t.id).at(-1), list = lessonsOf(t.id, level), n = list.filter(isDone).length, x = rating(lessonsOf(t.id).map(l => l.id));
+  return h('a', { class: `subject ${t.id}`, href: '#/map/' + t.id }, h('span', { class: 'subjectname' }, h('b', {}, levelName(t.id, level)), x ? h('span', { class: 'subjectrate' }, num(x)) : null), h('span', { class: 'subjectmap' }, miniMap(t.id, level)), h('span', { class: 'subjecttext' }, h('span', { class: 'subjectnext' }, !next ? 'All topics learned' : n ? `Next: ${next.short}` : t.about), h('span', { class: 'subjectbar' }, bar(n / list.length), `${n} of ${list.length}`)));
 }
 // The lecture of a university that goes on where a lesson ends.
 export const deeperLinks = (l, most = 1) => { const found = deeper(l.id, most); return found.length ? h('p', { class: 'godeeper' }, icon('school'), h('span', {}, 'Go deeper: ', found.map((x, i) => [i ? ' or ' : null, h('a', { href: x.lecture.url, target: '_blank', rel: 'noopener noreferrer' }, `${courseName(x.course)}, ${lectureName(x.course, x.lecture)}`)]))) : null; };

@@ -10,8 +10,11 @@ import workedSoftware from './worked/software.js';
 import workedAi from './worked/ai.js';
 // The subjects. Each one has its own map, rating and colour (a class with the id in style.css).
 // ground is written below the first lesson of the map. A new subject needs an entry here, units below, and its lessons.
+// A subject can have several levels, each with a map of its own: units with level: 2 are the second one, a unit without a level belongs to the first. more: about and ground of level 2, 3 and so on.
 export const tracks = [
-  { id: 'hardware', name: 'Hardware', icon: 'cpu', about: 'From a single atom to a working processor', ground: 'You start here, with one atom' },
+  { id: 'hardware', name: 'Hardware', icon: 'cpu', about: 'From a single atom to a working processor', ground: 'You start here, with one atom', more: [
+    { about: 'The same machine once more, but now you calculate it the way the people do who build chips', ground: 'You start here, with everything from Hardware 1' },
+  ] },
   { id: 'software', name: 'Software', icon: 'code', about: 'From one instruction to systems that never lose data', ground: 'You start here, with one instruction' },
   { id: 'ai', name: 'AI', icon: 'networks-deep', about: 'From a line through some dots to a model on your own machine', ground: 'You start here, with a line through some dots' },
 ];
@@ -23,6 +26,7 @@ export const units = [
   { id: 'circuits', track: 'hardware', name: 'Circuits', about: 'At the end you can take any circuit apart, calculate it before you build it, and design one of your own', ids: ['branches', 'nodes', 'overlay', 'blackbox', 'capacitor', 'coils', 'ringing', 'filters', 'impedance', 'meters', 'amplifier', 'heat', 'supply'] },
   { id: 'switches', track: 'hardware', name: 'Switches', about: 'At the end you can turn any rule into a circuit, and build one that calculates', ids: ['transistor', 'bits', 'gates', 'adder'] },
   { id: 'machine', track: 'hardware', name: 'The machine', about: 'At the end you can follow a program through the chip, and say what holds it back', ids: ['memory', 'cpu', 'hierarchy', 'limits'] },
+  { id: 'logic', track: 'hardware', level: 2, name: 'Gates in depth', about: 'At the end you can build any gate from transistors, say how fast it is, make a circuit as small as possible, and let it repair its own mistakes', ids: ['margins', 'pairs', 'delay', 'simplify', 'repair'] },
   { id: 'programs', track: 'software', name: 'Programs', about: 'You start without knowing a single line of code. At the end you can write a program, find its mistakes, and tell whether it will still work with a million entries', ids: ['program', 'lines', 'choices', 'loops', 'functions', 'lists', 'variables', 'algorithms', 'code'] },
   { id: 'systems', track: 'software', name: 'Systems', about: 'At the end you know how many programs and machines share their work, and how nothing gets lost or stolen', ids: ['os', 'networks', 'databases', 'security'] },
   { id: 'learning', track: 'ai', name: 'Learning machines', about: 'At the end you can train a small network, calculate each step yourself, and see when it only learns by heart', ids: ['patterns', 'model', 'learning', 'chances', 'networks-deep', 'blame'] },
@@ -46,6 +50,7 @@ export const needs = {
   supply: ['filters', 'amplifier', 'heat'],
   transistor: ['silicon'], bits: ['electricity'], gates: ['transistor', 'bits'], adder: ['gates'],
   memory: ['gates'], cpu: ['adder', 'memory'], hierarchy: ['cpu', 'memory'], limits: ['transistor', 'cpu'],
+  margins: ['gates'], pairs: ['gates'], delay: ['pairs', 'capacitor'], simplify: ['pairs'], repair: ['margins'],
   program: [], lines: ['program'], choices: ['lines'], loops: ['choices'], functions: ['loops'], lists: ['loops'],
   variables: ['functions', 'lists', 'memory'], algorithms: ['functions', 'lists'], code: ['functions', 'cpu'],
   os: ['program', 'cpu'], networks: ['bits'], databases: ['os', 'algorithms'], security: ['networks', 'algorithms'],
@@ -53,11 +58,18 @@ export const needs = {
   embeddings: ['networks-deep'], attention: ['embeddings'], places: ['attention'], stack: ['places', 'blame'], sentences: ['stack', 'chances'], generation: ['sentences'],
   assistant: ['generation'], running: ['generation', 'hierarchy'],
 };
-export const lessons = units.flatMap(u => u.ids.map(id => { const l = all[id], p = play[id] || l.play; return { ...l, unit: u.id, play: p, maker: l.maker || makers[id], work: l.work || worked[id], builds: [...(p.games || []), ...l.builds] }; }));
+export const lessons = units.flatMap(u => u.ids.map(id => { const l = all[id], p = play[id] || l.play; return { ...l, unit: u.id, level: u.level || 1, play: p, maker: l.maker || makers[id], work: l.work || worked[id], builds: [...(p.games || []), ...l.builds] }; }));
 export const byId = Object.fromEntries(lessons.map(l => [l.id, l]));
 export const trackById = Object.fromEntries(tracks.map(t => [t.id, t]));
-export const unitsOf = track => units.filter(u => u.track === track);
-export const lessonsOf = track => lessons.filter(l => l.track === track);
+// All units and lessons of a subject, or only those of one level.
+export const unitsOf = (track, level) => units.filter(u => u.track === track && (!level || (u.level || 1) === level));
+export const lessonsOf = (track, level) => lessons.filter(l => l.track === track && (!level || l.level === level));
+export const levelsOf = track => [...new Set(unitsOf(track).map(u => u.level || 1))];
+// "Hardware 2". A subject with one level needs no number.
+export const levelName = (track, level = 1) => trackById[track].name + (levelsOf(track).length > 1 ? ' ' + level : '');
+export const levelText = (track, level = 1) => level > 1 ? trackById[track].more[level - 2] : trackById[track];
+// The address of the map that a unit or a lesson lies on.
+export const mapOf = x => `#/map/${x.track}` + (levelsOf(x.track).length > 1 ? '/' + (x.level || 1) : '');
 export const unitById = Object.fromEntries(units.map(u => [u.id, u]));
 export const cardsOf = l => l.cards.map((c, i) => ({ ...c, id: `${l.id}:${i}`, lesson: l }));
 export const LABELS = {

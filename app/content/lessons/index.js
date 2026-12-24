@@ -19,12 +19,17 @@ import heat from './heat.js';
 import meters from './meters.js';
 import amplifier from './amplifier.js';
 import supply from './supply.js';
+import margins from './margins.js';
+import pairs from './pairs.js';
+import delay from './delay.js';
+import simplify from './simplify.js';
+import repair from './repair.js';
 import chances from './chances.js';
 import blame from './blame.js';
 import places from './places.js';
 import stack from './stack.js';
 import sentences from './sentences.js';
-const list = [lines, choices, loops, functions, lists, bands, diodes, branches, nodes, overlay, blackbox, capacitor, coils, ringing, filters, impedance, heat, meters, amplifier, supply, chances, blame, places, stack, sentences];
+const list = [lines, choices, loops, functions, lists, bands, diodes, branches, nodes, overlay, blackbox, capacitor, coils, ringing, filters, impedance, heat, meters, amplifier, supply, margins, pairs, delay, simplify, repair, chances, blame, places, stack, sentences];
 export default list;
 // One part of all of them, by lesson id, for the places that collect that part from everywhere.
 export const extra = part => Object.fromEntries(list.filter(l => l[part]).map(l => [l.id, l[part]]));

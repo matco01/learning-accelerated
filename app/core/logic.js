@@ -1,5 +1,5 @@
 // Gate Lab engine. A wire maps an input pin ("g1.0" or "out.0") to a source ("in.0" or "g1").
-// cost counts NAND gates, for the gate lab. t and ps are the transistors and the delay of a real gate in CMOS, for the open challenges. NOR is only used there.
+// cost counts NAND gates, for the gate lab. t and ps are the transistors and the delay of a real gate in CMOS, for the open challenges. NOR, AOI and OAI are only used there.
 export const PARTS = {
   NAND: { pins: 2, cost: 1, t: 4, ps: 12, f: (a, b) => !(a && b) },
   NOT: { pins: 1, cost: 1, t: 2, ps: 10, f: a => !a },
@@ -7,6 +7,8 @@ export const PARTS = {
   OR: { pins: 2, cost: 3, t: 6, ps: 26, f: (a, b) => a || b },
   XOR: { pins: 2, cost: 4, t: 12, ps: 24, f: (a, b) => a !== b },
   NOR: { pins: 2, cost: 4, t: 4, ps: 16, f: (a, b) => !(a || b) },
+  AOI: { pins: 3, cost: 4, t: 6, ps: 18, f: (a, b, c) => !(a && b || c) },
+  OAI: { pins: 3, cost: 4, t: 6, ps: 18, f: (a, b, c) => !((a || b) && c) },
 };
 export const LEVELS = [
   { id: 'not', name: 'NOT', unlocks: 'NOT', inputs: ['A'], outputs: ['Out'], best: 1, goal: 'Output the opposite of A.', f: a => [!a], hint: 'What does a NAND do when both of its inputs are the same signal?' },
@@ -36,6 +38,11 @@ export const transistors = circuit => circuit.gates.reduce((n, g) => n + PARTS[g
 export function slowest(circuit, outputs = 1) {
   const late = new Map(), byId = new Map(circuit.gates.map(g => [g.id, g])), at = src => { if (!src || src.startsWith('in.')) return 0; if (late.has(src)) return late.get(src); late.set(src, Infinity); const g = byId.get(src), t = PARTS[g.type].ps + Math.max(...Array.from({ length: PARTS[g.type].pins }, (_, i) => at(circuit.wires[`${src}.${i}`]))); late.set(src, t); return t; };
   return Math.max(...Array.from({ length: outputs }, (_, i) => at(circuit.wires[`out.${i}`])));
+}
+// The output while input k has no value yet, because it is just changing: true, false, or null when it depends on it. Whatever the times of the gates are, an output that is null here could flicker.
+export function sure(circuit, inputs, k) {
+  const seen = new Map(), byId = new Map(circuit.gates.map(g => [g.id, g])), at = src => { if (src.startsWith('in.')) { const i = +src.slice(3); return i === k ? null : !!inputs[i]; } if (seen.has(src)) return seen.get(src); const part = PARTS[byId.get(src).type], ins = Array.from({ length: part.pins }, (_, i) => at(circuit.wires[`${src}.${i}`])), open = ins.map((x, i) => x === null ? i : -1).filter(i => i >= 0), out = new Set(); for (let n = 0; n < 2 ** open.length; n++) out.add(!!part.f(...ins.map((x, i) => x === null ? !!(n >> open.indexOf(i) & 1) : x))); const v = out.size === 1 ? [...out][0] : null; seen.set(src, v); return v; };
+  return at(circuit.wires['out.0']);
 }
 export const cost = circuit => circuit.gates.reduce((n, g) => n + PARTS[g.type].cost, 0);
 export function checkLevel(level, circuit) {

@@ -1,6 +1,6 @@
 # Learn Accelerated: product plan
 
-Status: version 13 is built. New in it: every unit has at least one open challenge, 14 in all, on five kinds of workbenches. Circuits and Matter are the only units with a workshop as well, and seven topics in Circuits still have no challenge. This page describes the app as it is. `VISION.md` says what it should become, `LEARNING.md` how it teaches, `CURRICULUM.md` lists all lessons to come, and `TASKS.md` says what is next.
+Status: version 17 is built. New in it: a subject can have levels, and Hardware 2 has its first unit. Every unit has at least one open challenge, 16 in all, on five kinds of workbenches. Circuits and Matter are the only units with a workshop as well, and seven topics in Circuits still have no challenge. This page describes the app as it is. `VISION.md` says what it should become, `LEARNING.md` how it teaches, `CURRICULUM.md` lists all lessons to come, and `TASKS.md` says what is next.
 
 ## Goal
 
@@ -79,7 +79,7 @@ It starts where the points of the topic say. Two problems right at the first try
 
 After the lessons of a unit come problems like in the homework of a university course: one for each lesson, mixed, and each needs ideas from several lessons. The learner sees as much of the way as the help level says. The numbers are new each time, and after a week the app suggests the next set.
 
-Every unit has one: 51 problems in all, 16 of them in Circuits. A round takes one problem for each lesson, but four at least and seven at most. A long text shows the situation in normal type and only the question large.
+Every unit has one: 66 problems in all, 16 of them in Circuits. A round takes one problem for each lesson, but four at least and seven at most. A long text shows the situation in normal type and only the question large.
 
 ## The workshop
 
@@ -102,13 +102,13 @@ In a workshop every step is given. In an open challenge there is only a goal and
 - **Afterwards** the app shows which way was taken, which other ways exist, and why the best known design is good.
 - **It comes back** after 21, 60 and 120 days with new numbers. A better design in the same round counts, too.
 
-There are 14, at least one in every unit. A challenge says with `bench` on what it is built:
+There are 16, at least one in every unit. A challenge says with `bench` on what it is built:
 
 | Workbench | Challenges |
 |---|---|
 | Circuit board | A lamp that lasts, Power for an old radio, A voice without the whistle |
-| Gates | One stroke of a digit, Four sensors vote |
-| Kit of choices, with a picture that shows what they do | More from the sun, A chip of your own, A place for everything, A shop that never sleeps, The smallest network, Names that do not exist, An assistant that knows the papers |
+| Gates | One stroke of a digit, Four sensors vote, Not even a flicker |
+| Kit of choices, with a picture that shows what they do | More from the sun, A chip of your own, From one corner to the other, A place for everything, A shop that never sleeps, The smallest network, Names that do not exist, An assistant that knows the papers |
 | Blocks of a program | Rooms it has never seen |
 | Table of numbers | What does "it" mean? |
 
@@ -204,8 +204,8 @@ Five places, on the left on a PC and at the bottom on a phone. Everything has ex
 | Place | What is there |
 |---|---|
 | **Home** | The best thing to do now on a dark stage: the topics that fade with a bar for each, what will be built, or a scene from the next lesson. Below: what comes after that with points and minutes, the people around you in the ranking, the calendar of your days, and a card for every subject |
-| **Learn** | The map of a subject, opened where you were last: a tree like a circuit board. A tap on a lesson shows its stages and what it builds on. Current flows where something is learned. After the lessons of a unit come the **problem set**, the **workshop**, the **open challenge** and the **checkpoint** (ten mixed questions, eight to pass, also the way to skip a unit) |
-| **Practice** | A round the coach puts together from a pool of about 3,600 kinds of questions, many with new numbers every time: what fades, what went wrong, what is missing most. Also one topic, one kind of thinking, all open mistakes, problem sets, and the Climb: harder with every right answer, over after three mistakes |
+| **Learn** | The map of a subject, opened where you were last: a tree like a circuit board. A subject with **levels** has one map for each, with tabs on top, for example Hardware 1 and Hardware 2. Level 1 goes once through everything and explains how it works, level 2 goes over it again with the calculations and limits of people who build it. Nothing is locked, and the points of all levels go into the same number. A tap on a lesson shows its stages and what it builds on. Current flows where something is learned. After the lessons of a unit come the **problem set**, the **workshop**, the **open challenge** and the **checkpoint** (ten mixed questions, eight to pass, also the way to skip a unit) |
+| **Practice** | A round the coach puts together from a pool of about 4,000 kinds of questions, many with new numbers every time: what fades, what went wrong, what is missing most. Also one topic, one kind of thinking, all open mistakes, problem sets, and the Climb: harder with every right answer, over after three mistakes |
 | **Build** | Three tabs. **Projects:** the open challenges (a goal and limits, an own design, a test) and the workshops (one bigger thing per unit, step by step), each with its picture, points and time. **Games:** all games and code missions, up to three stars each: solving it, predicting right, the best solution. **Ideas:** three cards (a principle the user knows, a real problem, a twist), one sentence, and a first test aimed at the biggest worry |
 | **Rating** | Five tabs. **Overview:** the number, its history, what brings it up most, and the six kinds of thinking. **Topics:** every topic by every kind of thinking, one tap away from training exactly that. **Memory:** when each topic comes back, how somebody learns, the calendar, and the principles collected. **Compare:** the own card, the list of all people one has a card of, and two people side by side. **How it works:** the rules, whether the number is true, and the studies |
 | Library | One sheet for every lesson, a search over all words and formulas, and behind it the full text, photos, sources and videos. At the end 14 university courses, and which lessons prepare for each lecture |

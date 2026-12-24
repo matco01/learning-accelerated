@@ -11,7 +11,7 @@ import { deeper, courseName, lectureName } from './content/schools.js';
 import { choose } from './core/bank.js';
 import { STAGES, PROVEN } from './core/state.js';
 import * as M from './core/moments.js';
-import { LABELS, lessons, unitById } from './content/index.js';
+import { LABELS, lessons, unitById, mapOf } from './content/index.js';
 import { deck, brief } from './deck.js';
 import { taskCard, sceneCard, photoCard, options, explainCard, ask, honest, basicCard } from './cards.js';
 import { withWords } from './words.js';
@@ -147,14 +147,14 @@ function ending(l, r) {
     h('p', { class: 'eyebrow' }, 'A principle you can take anywhere'), card),
     h('div', { class: 'endsheet' }, h('div', { class: 'sheettools' }, h('p', {}, h('b', {}, 'Your sheet.'), ' Everything from this lesson on one page. You find it again on the map and in the Library.'), coverButton(page)), page),
     h('footer', { class: 'deckfoot' }, h('div', { class: 'footin' }, h('div', { class: 'note' }, h('p', {}, !learned && open.length ? 'These stages are still open:' : know < 40 ? 'Ten questions can change a lot here.' : 'What comes next:')),
-      h('div', { class: 'acts' }, link('Map', '#/map/' + l.track, 'quiet' + (know < 40 ? ' spare' : '')), !learned && open.length ? open.slice(0, 4).map((s, k) => link(s.name, `#/lesson/${l.id}/${STAGES.indexOf(s) + 1}`, k ? '' : 'primary main')) : know < 40 ? [on(false), link('Ten more questions', '#/practice/' + l.id, 'primary main')] : [link('Ten more questions', '#/practice/' + l.id, 'spare'), on(true)]))));
+      h('div', { class: 'acts' }, link('Map', mapOf(l), 'quiet' + (know < 40 ? ' spare' : '')), !learned && open.length ? open.slice(0, 4).map((s, k) => link(s.name, `#/lesson/${l.id}/${STAGES.indexOf(s) + 1}`, k ? '' : 'primary main')) : know < 40 ? [on(false), link('Ten more questions', '#/practice/' + l.id, 'primary main')] : [link('Ten more questions', '#/practice/' + l.id, 'spare'), on(true)]))));
 }
 
 export function lessonPage(l, n, onLeave) {
   const r = rec(l.id), stage = STAGES[n], root = h('div', { class: `player ${l.track}` }), place = h('div', { class: 'scroller' }); r.was ??= pointsIn(l.id);
   const tabs = h('nav', { class: 'stages', 'aria-label': 'Stages of this lesson' }, STAGES.map((s, i) => h('a', { href: `#/lesson/${l.id}/${i + 1}`, class: r.done[s.id] ? 'done' : '', 'aria-current': i === n ? 'step' : null, 'aria-label': s.name, title: s.about }, icon(r.done[s.id] && i !== n ? 'check' : s.id), h('span', {}, s.name))));
   const snd = h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Sound effects', 'aria-pressed': String(soundsOn()), onclick: () => { setSounds(!soundsOn()); snd.setAttribute('aria-pressed', String(soundsOn())); fill(snd, icon(soundsOn() ? 'sound' : 'mute')); sfx('tap'); } }, icon(soundsOn() ? 'sound' : 'mute'));
-  root.append(h('header', { class: 'playtop staged' }, h('a', { class: 'iconbtn', href: '#/map/' + l.track, 'aria-label': 'Close the lesson' }, icon('close')), h('span', { class: 'playname' }, dial(l.id, { size: 38 }), h('span', {}, l.short)), tabs, chip(), h('button', { type: 'button', class: 'iconbtn tonotes', 'aria-label': 'Sheet for this lesson', title: 'The whole lesson on one page', onclick: () => peek(l) }, icon('book')), snd), place);
+  root.append(h('header', { class: 'playtop staged' }, h('a', { class: 'iconbtn', href: mapOf(l), 'aria-label': 'Close the lesson' }, icon('close')), h('span', { class: 'playname' }, dial(l.id, { size: 38 }), h('span', {}, l.short)), tabs, chip(), h('button', { type: 'button', class: 'iconbtn tonotes', 'aria-label': 'Sheet for this lesson', title: 'The whole lesson on one page', onclick: () => peek(l) }, icon('book')), snd), place);
   const cards = { guess: () => [guessCard(l, r)], discover: () => discover(l, r), play: () => play(l, r), dig: () => dig(l, r), teach: () => teach(l, r), invent: () => invent(l, r), prove: () => prove(l, r) }[stage.id]();
   // What counts as done: every card seen, and for games every one that is not an expert mission.
   const passed = () => stage.id === 'play' ? l.builds.filter(b => b.kind === 'sim').every(b => r.builds[key(b)]?.done) : stage.id === 'invent' ? !!r.challenged : true;

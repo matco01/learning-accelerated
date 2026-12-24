@@ -93,7 +93,7 @@ Everybody's score changed with this. The app stores what somebody can do and not
 
 No. The films are drawn by code instead of being stored as videos, and the questions make their own numbers.
 
-| | Today, 53 lessons | Everything, 475 lessons (estimate) |
+| | Today, 58 lessons | Everything, 475 lessons (estimate) |
 |---|---|---|
 | Lessons, films, questions, games | 2.0 MB | 12 to 19 MB (25 to 40 KB each) |
 | The app itself, fonts, icons | 0.7 MB | 1 to 2 MB |

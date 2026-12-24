@@ -2,17 +2,19 @@
 
 Second version, December 2026. The first one had 164 lessons, was mostly written first and compared with university courses afterwards. This one goes the other way round: **take the courses, find their core ideas and typical problems, and build every unit so that the learner can solve these problems at the end.**
 
-Built so far: 53 lessons and 2 workshops. **Bold** lessons exist already.
+Built so far: 58 lessons and 2 workshops. **Bold** lessons exist already.
+
+In the app a subject has **levels**, each with a map of its own. Hardware 1 has the 26 lessons that go once from the atom to the computer. Hardware 2 goes over the same machine again, deeper and with calculations, one unit of this list after the other. It starts with H8. Software and AI get a second level the same way.
 
 ## The size
 
 | | Units | Lessons | Built |
 |---|---|---|---|
 | Maths, shared by all three | 5 | 48 | 0 |
-| Hardware | 18 | 164 | 26 |
+| Hardware | 18 | 164 | 31 |
 | Software | 13 | 154 | 13 |
 | AI | 12 | 109 | 14 |
-| **Together** | **48** | **475** | **53** |
+| **Together** | **48** | **475** | **58** |
 
 The time, without recall. A lesson takes about 18 minutes, a problem set 40, a first build 30 and an open challenge 45:
 
@@ -242,17 +244,19 @@ First build: a converter from 12 to 5 volts. Challenge: a solar charger that is 
 From: MIT 6.004, chapters 1 to 4 and 8, ETH Zurich DDCA, lectures 4 and 5, Nand to Tetris, projects 1 and 2.
 You can then: build any rule from one kind of gate; find the delay of a circuit; explain why 0.1 + 0.2 is not 0.3.
 - **Bits**: How can on and off say everything?
-- Why digital won: How do you copy something a million times without a mistake?
-- Repairing flipped bits: How does a message notice its own mistakes?
+- **Clean signals**: How do you copy something a million times without a mistake?
+- **Repairing flipped bits**: How can a message find its own mistakes?
 - **Logic gates**: How do switches make decisions?
-- Gates from transistors: Why does every gate need two kinds?
-- Simplifying logic: How do you find the smallest circuit for a rule?
-- How long a gate takes: Why does a wire make a gate slow?
+- **Gates from transistors**: Why does every gate need two kinds?
+- **Simplifying logic**: How do you find the smallest circuit for a rule?
+- **How long a gate takes**: Why does everything behind a gate make it slower?
 - **Arithmetic**: How can a pile of switches do maths?
 - Fast adding: How do you avoid waiting for the carry?
 - Multiplying: Why is multiplying so much more expensive than adding?
 - Negative numbers and fractions: Why does 0.1 + 0.2 not give 0.3?
 - Hardware as text: How do you describe a circuit instead of drawing it?
+
+Built as two units of Hardware 2. The first, "Gates in depth", exists: the five bold lessons above that are not in Hardware 1, a problem set, and the challenges "From one corner to the other" and "Not even a flicker". The second, "Fast arithmetic", comes next, with fast adding, multiplying, negative numbers and fractions.
 
 First build: the calculating unit of a processor. Challenge: an adder for 16 bits, as fast as possible with at most 200 gates.
 
@@ -861,6 +865,6 @@ One unit at a time, finished, tested and tried out by the user before the next. 
 
 1. **The engine:** help levels, problem sets, open challenges and the new score, see `VISION.md`. Built.
 2. **H3 Circuits, the new way.** Complete since version 11: thirteen lessons, the workshop, 16 problems and three open challenges. The user tries it before the next unit. Since version 12 the older lessons have the same depth, and every unit has a problem set. Since version 13 every unit has an open challenge. Since version 14 every lesson starts from zero, and Software has the five lessons about reading and writing code that were missing. Workshops for the units other than Matter and Circuits are still to come.
-3. **H8 Logic,** the first unit built completely from its courses, together with the maths it needs.
+3. **H8 Logic,** the first unit built completely from its courses, as the start of Hardware 2. The first half is built since version 17.
 4. The verdict of the user, and what the numbers say after two weeks.
 5. Then one unit from each subject in turn, or one subject to the end, as the user likes.

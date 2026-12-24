@@ -4,7 +4,7 @@ import { h, fill, inline, btn, shuffle } from '../ui.js';
 import { icon } from '../icons.js';
 import { sfx, sparks } from '../fx.js';
 import { state, save, today, me, uid, log, answer } from '../store.js';
-import { byId, unitById } from '../content/index.js';
+import { byId, unitById, mapOf } from '../content/index.js';
 import { challengeById, challenges } from '../content/challenges/index.js';
 import { judge, numbers, designOf, handed, handIn, again, isBack, backOn, guidance, SHARE, HINT } from '../core/designs.js';
 import { design } from '../core/rating.js';
@@ -93,7 +93,7 @@ export function challenge(id, onLeave) {
       h('ul', { class: 'roundtopics' }, topics.map(t => { const q = news?.won.topics.find(y => y.id === t.x); return h('li', {}, t.el, h('span', {}, h('b', {}, byId[t.x].short), q ? (q.after === q.before ? 'no change' : `${signed(q.after - q.before)} of 100`) : null)); })), look,
       h('div', { class: 'compareit' }, show, board),
       h('p', { class: 'soft' }, ready ? 'Some time has passed. Now you get other numbers.' : `On ${dateOf(back)} it comes back with other numbers. Then you can win back what has faded, and more.`),
-      h('div', { class: 'endacts' }, ready ? btn('Design it with new numbers', () => { r = again(state, id); start(); sfx('flip'); render(true); }, 'primary main') : h('a', { class: 'btn primary main', href: '#/map/' + u.track }, 'Back to the map'), btn('Improve this design', () => { editing = true; sfx('tap'); render(true); }), h('a', { class: 'btn quiet', href: '#/forge' }, 'Your ideas')))));
+      h('div', { class: 'endacts' }, ready ? btn('Design it with new numbers', () => { r = again(state, id); start(); sfx('flip'); render(true); }, 'primary main') : h('a', { class: 'btn primary main', href: mapOf(u) }, 'Back to the map'), btn('Improve this design', () => { editing = true; sfx('tap'); render(true); }), h('a', { class: 'btn quiet', href: '#/forge' }, 'Your ideas')))));
   }
   let editing = false;
   function render(scroll = false, news = null) {
@@ -103,5 +103,5 @@ export function challenge(id, onLeave) {
     fill(place, h('div', { class: `shop ${u.track}` }, h('div', { class: 'shopside' }, h('div', { class: 'shoppic dark' }, cv), small ? null : brief()), h('div', { class: 'shopmain' }, h('div', { class: 'shopintro' }, h('p', { class: 'eyebrow' }, 'Open challenge' + (r.nr > 1 ? `, round ${r.nr}` : '')), h('h1', {}, c.name), h('p', {}, h('b', {}, c.goal(r.v))), h('p', { class: 'soft' }, c.story(r.v))), small ? brief(!open) : null, list)));
     if (scroll && i) requestAnimationFrame(() => { const y = here.getBoundingClientRect().top + scrollY - 76; window.scrollTo({ top: Math.max(0, y), behavior: 'instant' }); });
   }
-  render(); return h('div', { class: `player ${u.track}` }, h('header', { class: 'playtop' }, h('a', { class: 'iconbtn', href: '#/map/' + u.track, 'aria-label': 'Close the challenge' }, icon('close')), h('span', { class: 'playname wide' }, c.name), info, chip()), place);
+  render(); return h('div', { class: `player ${u.track}` }, h('header', { class: 'playtop' }, h('a', { class: 'iconbtn', href: mapOf(u), 'aria-label': 'Close the challenge' }, icon('close')), h('span', { class: 'playname wide' }, c.name), info, chip()), place);
 }

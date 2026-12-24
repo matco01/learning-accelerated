@@ -14,7 +14,7 @@ import { photos, videos } from '../app/content/media.js';
 const read = p => fs.readFileSync(new URL('../app/' + p, import.meta.url), 'utf8');
 const distinct = (list, at) => assert.equal(new Set(list).size, list.length, at + ': two options are the same');
 test('every lesson is complete and points to things that exist', () => {
-  const simSource = ['hardware', 'software', 'ai', 'gatelab', 'foundations', 'games', 'board', 'physics', 'reader', 'minds'].map(f => read(`sims/${f}.js`)).join('\n'), ids = new Set();
+  const simSource = ['hardware', 'software', 'ai', 'gatelab', 'foundations', 'games', 'board', 'physics', 'reader', 'minds', 'realgates'].map(f => read(`sims/${f}.js`)).join('\n'), ids = new Set();
   for (const l of lessons) {
     assert.ok(!ids.has(l.id), 'duplicate ' + l.id); ids.add(l.id);
     assert.ok(tracks.some(t => t.id === l.track) && LABELS[l.end], l.id);

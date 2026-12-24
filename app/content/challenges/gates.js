@@ -9,7 +9,7 @@ export function circuit(text) {
   wires['out.0'] = name(list.length + 3); return { gates, wires, n: list.length };
 }
 // The list in words, for the last hint.
-export const words = (text, names) => { const list = read(text), of = i => i < 4 ? names[i] : 'ABCDEFGHIJ'[i - 4]; return list.map((g, i) => `${i === list.length - 1 ? 'Output' : of(i + 4)} = ${g.type}(${g.from.map(of).join(', ')})`).join(', '); };
+export const words = (text, names) => { const list = read(text), of = i => i < 4 ? names[i] : 'EFGHIJKLMN'[i - 4]; return list.map((g, i) => `${i === list.length - 1 ? 'Output' : of(i + 4)} = ${g.type}(${g.from.map(of).join(', ')})`).join(', '); };
 // rows: [{ ins, want }]. Every gate on the board counts, also one that is not used.
 export function test(c, rows) {
   if (!c.wires['out.0']) return { trouble: 'Nothing goes to the output yet. The last gate has to be connected to it.' }; const open = c.gates.find(g => Array.from({ length: PARTS[g.type].pins }, (_, i) => c.wires[`${g.id}.${i}`]).some(x => !x)); if (open) return { trouble: `An input of a gate (${open.type}) is not connected. In a real chip it could be anything. Connect it, or delete the gate.` };

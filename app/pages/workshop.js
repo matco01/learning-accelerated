@@ -4,7 +4,7 @@ import { h, fill, inline, btn, slider } from '../ui.js';
 import { icon } from '../icons.js';
 import { sfx, sparks } from '../fx.js';
 import { state, save, answer, log } from '../store.js';
-import { byId, unitById } from '../content/index.js';
+import { byId, unitById, mapOf } from '../content/index.js';
 import { shopById, graded } from '../content/workshops/index.js';
 import { startShop, shopDone, alone } from '../core/shops.js';
 import { screen, loop } from '../film.js';
@@ -70,7 +70,7 @@ export function workshop(id, onLeave) {
   function ending() {
     const own = alone(s, w), all = graded(w).length, first = shopDone(state, id, own), badge = h('div', { class: 'shoppic dark' }, cv), c = state.units[id]; if (reached) { reached = false; if (first) log('workshop'); save(); setTimeout(() => { sfx('win'); sparks(badge, 80); }, 250); window.scrollTo(0, 0); }
     fill(place, h('div', { class: `shop end ${u.track}` }, h('div', { class: 'shopside' }, badge, caption), h('div', { class: 'shopmain' }, h('p', { class: 'eyebrow' }, 'Workshop finished'), h('h1', {}, w.end(s.d)), h('p', { class: 'shopown' }, h('b', {}, `${own} of ${all}`), own === all ? ' steps entirely on your own' : ' steps on your own, with no more than one hint'), data,
-      h('div', { class: 'endacts' }, c?.passed ? h('a', { class: 'btn primary main', href: '#/map/' + u.track }, 'Back to the map') : h('a', { class: 'btn primary main', href: '#/checkpoint/' + id }, `Checkpoint: ${u.name}`), btn('Build another one', () => { s = startShop(state, id, true); save(); open = null; sfx('flip'); render(); window.scrollTo(0, 0); }), h('a', { class: 'btn quiet', href: '#/forge' }, 'Your ideas')), h('h2', { class: 'shopmore' }, 'Read more'), h('ul', { class: 'sources' }, w.more.map(m => h('li', {}, h('a', { href: m.u, target: '_blank', rel: 'noreferrer' }, m.t))))))); place.querySelector('.main')?.focus({ preventScroll: true });
+      h('div', { class: 'endacts' }, c?.passed ? h('a', { class: 'btn primary main', href: mapOf(u) }, 'Back to the map') : h('a', { class: 'btn primary main', href: '#/checkpoint/' + id }, `Checkpoint: ${u.name}`), btn('Build another one', () => { s = startShop(state, id, true); save(); open = null; sfx('flip'); render(); window.scrollTo(0, 0); }), h('a', { class: 'btn quiet', href: '#/forge' }, 'Your ideas')), h('h2', { class: 'shopmore' }, 'Read more'), h('ul', { class: 'sources' }, w.more.map(m => h('li', {}, h('a', { href: m.u, target: '_blank', rel: 'noreferrer' }, m.t))))))); place.querySelector('.main')?.focus({ preventScroll: true });
   }
-  render(); return h('div', { class: `player ${u.track}` }, h('header', { class: 'playtop' }, h('a', { class: 'iconbtn', href: '#/map/' + u.track, 'aria-label': 'Close the workshop' }, icon('close')), h('span', { class: 'playname wide' }, w.name), count, chip()), place);
+  render(); return h('div', { class: `player ${u.track}` }, h('header', { class: 'playtop' }, h('a', { class: 'iconbtn', href: mapOf(u), 'aria-label': 'Close the workshop' }, icon('close')), h('span', { class: 'playname wide' }, w.name), count, chip()), place);
 }
