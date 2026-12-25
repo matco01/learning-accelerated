@@ -12,6 +12,7 @@ import { rating, gain, num, signed, nowIn, pointsIn } from '../rank.js';
 import { known, isDone, moves, moveRow, subjectCard, ROUND } from '../subjects.js';
 import { everyone } from './compare.js';
 import { daySquares } from '../calendar.js';
+import { hasUpdate, update, onChange } from '../install.js';
 // The topics that want to be recalled today.
 export const due = () => toRecall(state, today(), known().map(l => l.id));
 
@@ -31,6 +32,11 @@ function stage(m, fresh, onLeave) {
 }
 // Shown once, after the scale of the number has changed.
 const changed = () => { const box = h('div', { class: 'newsbox' }, icon('progress'), h('p', {}, h('b', {}, 'Your number has a new scale. '), `It was ${num(state.rating.was)} and is ${num(rating())} now. What you know has not changed. The number starts at 0 and works a little like in chess: 800 is meant as average, 1,200 as above average, and 400 points more mean knowing about twice as much. `, h('a', { href: '#/progress/how' }, 'What the numbers mean')), btn('Got it', () => { delete state.rating.was; save(); box.remove(); }, 'small')); return box; };
+// A new version that arrived while the app was open. Without the button it is used the next time the app starts.
+function newer(onLeave) {
+  const box = h('div', { class: 'newsbox' }), draw = () => { box.hidden = !hasUpdate(); if (hasUpdate()) box.replaceChildren(icon('replay'), h('p', {}, h('b', {}, 'A new version is ready. '), 'Your progress stays.'), btn('Update now', update)); };
+  draw(); onLeave(onChange(draw)); return box;
+}
 const steps = () => h('section', { class: 'seven' }, h('h2', {}, 'How each lesson works'), h('ol', {}, STAGES.map(x => h('li', {}, icon(x.id), h('b', {}, x.name), h('span', {}, x.about)))));
 // The people around the learner in the ranking, at most four of them.
 function people() {
@@ -44,7 +50,7 @@ export function home(onLeave) {
   if (then.length && then.length < 4 && lessons.some(isDone) && !day.forge) then.push({ kind: 'forge', name: 'Invent something', about: 'Three cards, one new combination', href: '#/forge', min: 2 });
   const head = (name, link) => h('div', { class: 'planhead' }, h('h2', {}, name), link);
   return h('div', { class: 'home' }, h('div', { class: 'todayhead' }, h('h1', {}, fresh ? 'Welcome' : 'Today'), h('span', {}, new Date().toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' })), now.change ? h('b', { class: 'pt', 'aria-label': `Today ${signed(now.change)} points` }, `${signed(now.change)} today`) : null),
-    list.length ? stage(list[0], fresh, onLeave) : null, state.rating.was ? changed() : null, fresh ? steps() : null,
+    newer(onLeave), list.length ? stage(list[0], fresh, onLeave) : null, state.rating.was ? changed() : null, fresh ? steps() : null,
     fresh ? null : h('div', { class: 'homecols' + (then.length ? '' : ' one') }, then.length ? h('section', { class: 'after-that' }, head('Up next'), h('ol', { class: 'moves' }, then.map(m => moveRow(m)))) : null,
       h('section', {}, head('People', state.friends.length ? h('a', { href: '#/compare' }, 'Compare') : null), people())),
     fresh ? null : daySquares(),

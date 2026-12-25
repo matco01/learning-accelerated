@@ -4,7 +4,22 @@
 
 On 2026-12-23 the user agreed to the vision in `docs/VISION.md` and said: "commit and push and then lets do these things". The three big changes are being built, with Circuits as the first unit.
 
-**Built, version 18 (2026-12-24).** The user said: "Now ai and software should also have more like hardware these subjects are so broad [...] there will be a lot of volumes to go through i reckon but also make sure to make software like ai era friendly we dont have to know exactly how to code but to understand it and there is also much more to software than just code". So:
+**Built, version 19 (2026-12-24): first learning, then testing.** The user tried some lessons of Hardware 1 and said: "it gets straight to like testing you instead of learning and then testing you know people will care about their points but also want to learn effectively through the app so we gotta balance the two". They were right: a lesson opened with a question before anything was explained, and nearly every card after it was rated. So:
+
+- **The opening asks nothing.** It shows the question of the lesson, what one can do afterwards, and the two parts: first learning, then ten questions that count, with about the points they bring. Guessing first is an offer.
+- **Discover explains in blocks** of four to eight cards, and then asks three to five questions in a "Quick check" (`stops` in `app/core/moments.js`). A mistake brings the explanation back at once and the question once more at the end.
+- **Nothing can be lost before Prove** (`tried` in `app/store.js`). Only a right guess and a game that was won bring points on the way. Prove has ten questions instead of six, none that came up in the lesson, and each counts one and a half times (`PROVE`).
+- 46 questions of the small steps only made sense right below their text. They were rewritten, and a test looks for new ones.
+- At the start of a new topic the app now also looks at how good somebody usually is, to choose fitting questions (`levelIn` in `app/core/rating.js`). No point changes through this.
+- **Ask the user:** does it feel like learning now? Are four to eight cards before a check too many? Are ten questions at the end too many?
+
+**Proposed on the same day, the user has not decided yet.** They asked whether AI 1 and Software 1 are good enough. Each lesson goes deep enough, but as an overview both are too narrow. AI 1 is nearly only about language models, and 9 of 13 lessons of Software 1 are about code. The proposal, starting with pictures in AI 1:
+
+- **AI 1, 10 lessons more:** how a machine sees; how noise becomes a picture; how it connects pictures and words; how it hears and speaks; learning by trying; when rewards go wrong; why AI makes things up; AI that uses tools and gets things done; where the data comes from, and who is treated unfairly; how to tell whether an AI is any good.
+- **Software 1, 8 lessons more:** how an app is put together; how text becomes a page on your screen; why people press the wrong button; how an app knows who you are; how many people change the same code; what happens when a million people come; how software earns money, and who owns it; what you still need to know when AI writes the code.
+- The rest of Hardware 2 waits ("lets not worry about that then").
+
+**Version 18 (2026-12-24).** The user said: "Now ai and software should also have more like hardware these subjects are so broad [...] there will be a lot of volumes to go through i reckon but also make sure to make software like ai era friendly we dont have to know exactly how to code but to understand it and there is also much more to software than just code". So:
 
 - **Software 2** starts with the unit **Steering code** (S1, from MIT 6.102 and Carnegie Mellon 17-313): Saying what you want (`promise`), Good tests (`proof`), Reading foreign code (`inspect`), Hunting a fault (`hunt`), Cutting into parts (`parts`). Nothing in it is typed. Five games (`app/core/steering.js`), a problem set, and the challenge "A week of code from a machine".
 - **AI 2** starts with the unit **Learning from data** (A1, from Stanford CS229): The best line (`bestline`), Yes or no (`yesno`), Honest tests (`fairtest`), Too many knobs (`wiggle`), Many weak judges (`forest`). Five games (`app/core/evidence.js`), a problem set, and the challenge "A second look", in which real lines and forests learn from invented patients and then meet a clinic they have never seen.
@@ -83,6 +98,7 @@ Nothing is half done.
 - The difficulties of the questions are estimates, too, and can be corrected with the same data.
 - Comparing trusts people: whoever changes the own save can send any card. The checksum only finds text that was cut off.
 - **The phone version is online** since 2026-12-24, because the user switched on GitHub Pages: https://matco01.github.io/learning-accelerated/. Every push to `main` updates it. It is only for the user so far, and anybody with the address can open it. Check after a push that it really arrived: on 2026-12-24 tests and build passed, but the last step failed with "No artifacts named github-pages were found". That was GitHub and not the app. Then start it again: on GitHub under Actions, the failed run, "Re-run jobs", or with the next push.
+- **Updates on the phone** (version 0.18.1): the user did not get 0.18, because a new version waited for a tap in the settings. Now a version that was downloaded is used the next time the app is opened, about two seconds after the start, and Home shows a button if the app is open. A phone that still has 0.18 or older needs that tap, or a full close, one last time.
 - Installing: open the address in Chrome on the phone and choose "Install app". The progress on the phone starts empty. The file in the settings brings it over from the PC.
 - Not tried out on a real phone. Tested in Edge as a 360 by 740 phone with touch, Android-like fonts, installing, starting without internet and updating. Look first at: the narrator voice, vibration, full screen of the films, sending a card with the share menu, sending the progress file.
 - Progress on PC and phone are separate. Settings, "Your progress on several devices" puts them together with a file.
@@ -94,7 +110,7 @@ Nothing is half done.
 
 - 68 lessons in 12 units: hardware 31 (26 and 5 in the second volume), software 18 (13 and 5), AI 19 (14 and 5). Each starts from zero, with 343 small first steps in all
 - Levels: a subject can have several maps, for example Hardware 1 and Hardware 2. All three subjects have two. Nothing is locked, and the app opens the level where the learner is
-- 18 university courses with 355 lectures, and 8 studies about learning, each with its source
+- 18 university courses with 355 lectures, and 9 studies about learning, each with its source
 - 2 workshops: a light in a colour of your own, and a garden lamp that switches on at dusk. Several steps, nothing to choose from, three hints per step, saved in between, with a data sheet at the end
 - 18 open challenges, at least one in every unit, and a problem set for each of the 12 units, 76 problems in all, with other numbers for everybody and every round
 - Two worked problems or more in every lesson
@@ -104,11 +120,11 @@ Nothing is half done.
 - Android app: installable, offline, with its own icon, updates, and progress stored on the phone. Built and published by GitHub
 - Every page, game and film laid out for a narrow screen and fingers, also with the phone on its side
 - Settings: colours, sound, narrator, vibration, installing, and putting the progress of two devices together
-- Seven stages: guess, discover, play, dig, teach, invent, prove. No typing needed except for one sentence per idea. Whoever knows a topic can prove it without the lesson
+- Seven stages: start, discover, play, dig, teach, invent, prove. Six are for learning, and only in the last one something is at stake. No typing needed except for one sentence per idea. Whoever knows a topic can prove it without the lesson
 - 71 games, and 14 code missions as an extra, with up to three stars, all reachable under Build, Games
 - One-page sheet for every lesson: at the end of the lesson, on the map, in the Library, on top of a question, and printable on one A4 page
-- Explanation cards in Discover: picture, three short lines, a comparison, then the question
-- One rating on a scale like in chess, made from all topics, 0 to 100 each, from six kinds of thinking. It counts everything the app can check, only what is proven, and only what will be left in a month. 22 of the 100 points can only be won by designing something. With a check of itself, titles, history, a table of every topic by every kind of thinking, strengths and weaknesses, and how somebody learns
+- Explanation cards in Discover: picture, three short lines, a comparison. After every few cards a quick check
+- One rating on a scale like in chess, made from all topics, 0 to 100 each, from six kinds of thinking. It counts only what was shown without help, and only what will be left in a month. 22 of the 100 points can only be won by designing something. With a check of itself, titles, history, a table of every topic by every kind of thinking, strengths and weaknesses, and how somebody learns
 - A coach that says what to do next, with points and minutes: recall, next lesson, mistakes, weak topics, gaps
 - A calendar of the days somebody learned
 - No points for right answers after leaving the window, no copying of questions, no pasting of code

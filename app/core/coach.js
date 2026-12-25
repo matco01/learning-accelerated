@@ -52,4 +52,4 @@ const GOOD = 0.8; export const designWorth = (T, day) => (designed({ o: { ...T?.
 export const problemWorth = (T, day) => !started(T) ? 1 : SKILLS.numbers.max * (1 - tested(T, 'numbers')) * 0.2 * lasts(T, day);
 // What a new lesson usually brings this learner on its first day. Until some are done: what it brings a good simulated learner.
 const LESSON = 24, first = T => solid(T) * lasts({ day: 0, a: 1, s: 1 + solid(T) / 40 }, 0);
-export const usual = s => { const all = Object.values(s.rating.topics).filter(T => T.n >= 15 && !T.cold).map(first); return Math.round((all.reduce((a, x) => a + x, 0) + LESSON * 2) / (all.length + 2)); };
+export const usual = s => { const all = Object.values(s.rating.topics).filter(T => T.n >= 10 && !T.cold).map(first); return Math.round((all.reduce((a, x) => a + x, 0) + LESSON * 2) / (all.length + 2)); };

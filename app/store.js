@@ -48,17 +48,21 @@ export const studied = id => { const r = state.lessons[id]; return !!r?.done?.di
 // The answer to a question that was asked before may be remembered, instead of the topic. So it says less, and only after two months about as much as a new one. FRESH questions have other numbers each time.
 const FRESH = /\/(calc|match|sort|only|work|help)/, REMEMBERED = 0.5, FORGET = 21;
 export const worth = (id, day = today()) => { const old = state.asked[id]; return old && !FRESH.test(id) ? 1 - REMEMBERED * 0.5 ** ((day - old[2]) / FORGET) : 1; };
+// Whether a question was already answered today. Its answer is still fresh then, so it would not count.
+export const seenToday = id => state.asked[id]?.[2] === today() && !FRESH.test(id);
 // Everything the app can check goes through here: questions, predictions, games, calculations. good: true, false or a share between 0 and 1.
 // w: how much it says about the learner. Returns the change of the rating, or null when the same thing was already answered today:
 // its answer is still fresh, so it says nothing. free: it does not matter whether somebody left the window in between, as for games. again: it is a second try, which counts a little. check: a question without any help, so the rating checks itself with it.
 let skipped = false; export const notCounted = () => { const was = skipped; skipped = false; return was; };
 export function answer(t, good, { guess = t.guess, w = t.w ?? 1, again = false, check = false, free = false } = {}) {
-  const day = today(), score = Number(good), old = state.asked[t.id], known = !again && old?.[2] === day && !FRESH.test(t.id);
+  const day = today(), score = Number(good), known = !again && seenToday(t.id);
   // Whoever looked something up can still answer, but a right answer then counts nothing. A wrong one counts as always, or leaving would be a way out.
   skipped = !free && !known && score >= 0.5 && wasAway(); if (skipped) { addDrill(state, t.lesson, true); log('drills'); return null; }
   const moved = known ? null : rate(state, { lesson: t.lesson, skill: t.skill, d: t.d, guess, w: again ? w : w * worth(t.id, day), cold: !studied(t.lesson), check }, score, day);
   remember(state, t.id, score >= 0.5, day); addDrill(state, t.lesson, score >= 0.5); log('drills'); return moved;
 }
+// An answer while somebody is still learning. Nothing is at stake, so the rating stays as it is. It only goes into the calendar, and a question from the pool is marked as seen: a few minutes later it is not a new one any more.
+export function tried(t, good) { if (t.make) remember(state, t.id, !!good, today()); addDrill(state, t.lesson, !!good); log('drills'); }
 // Who the learner is for others: a name of their choice, and a random number that says which cards belong to the same person.
 export function me() { if (!state.me.id) { state.me.id = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); save(); } return state.me; }
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);

@@ -107,7 +107,9 @@ export const margin = (R, day, ids = Object.keys(R.topics)) => Math.round(Math.h
 // How likely the learner knows the answer today, and how likely the answer is right. Kinds of thinking without answers borrow from the other topics.
 const habit = (R, k) => { let n = 0, sum = 0; for (const T of Object.values(R.topics)) { const c = T.k[k]; if (c?.[2]) { n += c[2]; sum += c[2] * c[0]; } } return sum / (n + 8); };
 const usual = R => { const all = Object.values(R.topics).filter(T => T.n >= 5); return all.length ? (all.reduce((a, T) => a + T.m, 0) + USUAL * 2) / (all.length + 2) : USUAL; };
-export function ability(R, id, k, day) { const T = R.topics[id], own = T?.k[k]?.[2], on = started(T); return { m: on ? T.m + (own ? T.k[k][0] : habit(R, k)) : usual(R) + habit(R, k), left: on ? stay(T, day) : 1 }; }
+// After the first few answers in a topic, what somebody can do elsewhere still says more than the start value of a beginner. NEAR: how far topics of one person usually lie apart. This is only for choosing questions and never moves a point.
+const NEAR = 250 ** 2, levelIn = (T, R) => (T.m / T.v - NEW.m / NEW.v + usual(R) / NEAR) / (1 / T.v - 1 / NEW.v + 1 / NEAR);
+export function ability(R, id, k, day) { const T = R.topics[id], own = T?.k[k]?.[2], on = started(T); return { m: on ? levelIn(T, R) + (own ? T.k[k][0] : habit(R, k)) : usual(R) + habit(R, k), left: on ? stay(T, day) : 1 }; }
 export const knows = (R, q, day) => { const x = ability(R, q.lesson, q.skill, day); return x.left * L(x.m - q.d); };
 export const expected = (m, d, guess = 0, left = 1) => guess + (1 - guess - SLIP) * left * L(m - d);
 // People get better by answering questions that are explained afterwards, most by those they did not know. Studies found more than this, but for single skills and not for whole topics.

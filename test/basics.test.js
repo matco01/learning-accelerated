@@ -31,3 +31,6 @@ test('every program runs', () => { let n = 0; for (const [, c, name] of all) if 
 test('the word list is short and has no doubles', () => {
   const seen = new Set(); for (const [w, m] of WORDS) { assert.ok(!seen.has(w.toLowerCase()), `${w} is there twice`); seen.add(w.toLowerCase()); assert.ok(m.length >= 15 && m.length <= 125, `${w}: ${m.length}`); assert.ok(!PLAIN.has(w.toLowerCase()), `${w} would never be shown`); }
 });
+test('the question of a small step makes sense without its explanation, because it comes some cards later', () => {
+  for (const [, c, at] of all) if (!c.guess) assert.ok(!/^(And|But|So|Then)\b/.test(c.q), `${at}: "${c.q}" goes on from a text that is no longer there`);
+});

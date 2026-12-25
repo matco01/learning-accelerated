@@ -95,7 +95,7 @@ function how() {
     li('In each topic, 78 of 100 are for what you know and can use.', 'With half of them, 39, you will still get about half of all questions on the topic right in a month, from easy to hard, even if you do not look at it again.'),
     li('The other 22 are for what you create.', `They only come from open challenges: a goal, limits, and your own design. ${open} topics have no challenge yet. There nobody can have more than 78.`),
     li('Why in a month?', 'Right after a lesson everybody knows a lot, and a week later much of it is gone. What stays is what you really have. So a recall brings points too, minute for minute about as many as a new lesson.'),
-    li('Everything counts.', 'Questions, films, games, calculations, why-chains, workshops, designs. A hard question brings more than an easy one, and an answer without help more than one right after the explanation.'),
+    li('Learning costs nothing.', 'In a lesson you first see and understand things. The quick checks there never move your number. What counts comes without help: "Prove" at the end of a lesson, practice, problem sets, workshops and designs. A game you win only brings points. A hard question brings more than an easy one.'),
     li('Only what you show.', 'A new topic starts at 0. Six kinds of thinking belong to each one, so ten easy facts do not make a high number.'),
     li('Only you.', 'If you leave the window while a question is open, a right answer no longer counts, and the texts of questions cannot be copied. That stops quick help from an AI. Against a second device no app can do anything. Such points only fool the one who collects them.'),
     li('How exact is it?', m ? `Yours is most likely between ${num(scaled(sum() - m))} and ${num(scaled(sum() + m))}. The more you answer, the closer it gets.` : 'The more you answer, the closer it gets.'),
@@ -109,6 +109,6 @@ function overview() {
     best.length ? h('section', {}, h('h2', {}, 'What brings you forward most'), h('ol', { class: 'moves' }, best.map((m, i) => moveRow(m, i ? '' : 'first')))) : null, kinds()];
 }
 export function progress(tab) {
-  if (!state.rating.n) return h('div', { class: 'page ratepage' }, h('h1', {}, 'Rating'), h('div', { class: 'banner' }, h('div', {}, h('h2', {}, 'Your rating starts at 0'), h('p', {}, 'It counts what you can show: every question, game and calculation in a lesson moves it. A good first lesson brings about ' + brings(0, FIRST) + ' points.')), h('a', { class: 'btn primary main', href: '#/learn' }, 'Choose a lesson')), how());
+  if (!state.rating.n) return h('div', { class: 'page ratepage' }, h('h1', {}, 'Rating'), h('div', { class: 'banner' }, h('div', {}, h('h2', {}, 'Your rating starts at 0'), h('p', {}, 'First you learn, and nothing is at stake. Then you show what you can do without help, and that is what counts. A good first lesson brings about ' + brings(0, FIRST) + ' points.')), h('a', { class: 'btn primary main', href: '#/learn' }, 'Choose a lesson')), how());
   const part = { topics, memory, how }[tab]; return h('div', { class: 'page ratepage' }, pageHead('Rating', part ? '#/progress/' + tab : '#/progress'), (part || overview)());
 }

@@ -55,7 +55,7 @@ There are no packages to install. Keep it that way unless there is a strong reas
 | `app/core/coach.js` | What to do next: which topics to recall when, gaps, open mistakes, strengths and weaknesses, and how many points something brings |
 | `app/core/help.js` | How much help somebody gets with a problem, 0 to 4 for each topic, and when it changes |
 | `app/core/designs.js` | Open challenges: rounds with own numbers, judging a design, when a challenge comes back, and which decisions are asked |
-| `app/core/moments.js` | What counts in a lesson besides the questions from the pool: guesses, film questions, games, calculations, with the difficulty of each |
+| `app/core/moments.js` | What counts besides the questions from the pool: a right guess, games, calculations of a problem set, with the difficulty of each. How much a question in Prove counts, and where a lesson stops for a quick check |
 | `app/core/compare.js` | Cards for other people who have the app: write, read, let their numbers fade, and rank them |
 | `app/core/circuit.js`, `app/core/board.js` | The circuit simulator (`response` measures a circuit at one frequency, exactly and at once), and the circuit board on top of it: parts, and every level with its checks and one solution |
 | `app/sims/open.js` | The workbenches of the open challenges besides the circuit board |
@@ -95,7 +95,7 @@ There are no packages to install. Keep it that way unless there is a strong reas
 
 - `docs/CURRICULUM.md` is the list of all lessons. It says what a unit consists of. Build one unit at a time, and let the user try it before the next one.
 - Before writing a unit, read the lectures **and the problem sets** of its course, and build the unit backwards from the problems a student has to solve. Write every problem and text new: material of MIT OpenCourseWare may not be used commercially.
-- **Every lesson starts from zero.** No word, sign or unit is used before it was explained, in this lesson or in one that it needs. That happens in `basics`: three to eight small steps, each with one idea, an example and a question that is easy, so that nobody is bored who knows it already. Read a new lesson once as somebody who knows nothing, card by card, before you call it done.
+- **Every lesson starts from zero.** No word, sign or unit is used before it was explained, in this lesson or in one that it needs. That happens in `basics`: three to eight small steps, each with one idea, an example and a question that is easy, so that nobody is bored who knows it already. The question is asked some cards later, with the example but without the text, so it has to make sense on its own. Read a new lesson once as somebody who knows nothing, card by card, before you call it done.
 - **Software is about understanding, not typing** (user, 2026-12-24): somebody should understand code, judge it and tell a machine what to write. So code is read, predicted, completed and repaired. Writing it by hand is always an extra that can be left out, and no question or game may need it. About half of the subject is not code: people, data, running a service, security, teams, law. `screen.js` has the drawings for films about code.
 - A new lesson is one file in `app/content/lessons/`. Copy the structure of `coils.js`. It covers **one** idea in four ways: why, how much, where it breaks, and build. `test/content.test.js` checks that it is complete.
 - Every new lesson has an entry in `makers.js`. A story about real people needs a source that says it, and well-known stories are often wrong.
@@ -111,7 +111,8 @@ There are no packages to install. Keep it that way unless there is a strong reas
 - Everything on the sheet can be asked, and everything asked is on the sheet. So a new fact goes into the bank file of its track and nowhere else. `test/bank.test.js` checks that every lesson has enough of everything.
 - Every lesson has fresh problems and harder ones (`drills` and `hard` in its file, older lessons in `drills.js` and `hard.js`), with exactly one right answer and a difficulty between 700 and 1800.
 - A printed sheet fits on one A4 page. A test checks it.
-- Everything the app can check goes through `answer` in `store.js` and moves the rating. Something that nobody can look up, such as a game, passes `free: true`. A new kind of card needs a kind of thinking, a difficulty, the chance of guessing it, and how much it says about the learner. If it is not a question from the pool, that goes into `moments.js`.
+- **First learning, then testing** (user, 2026-12-24). In a lesson nothing is asked before it was explained, and nothing can be lost before the last stage, Prove. Answers there go through `tried` in `store.js`, which never moves the rating. `stops` in `moments.js` decides where a quick check comes: after four cards or more.
+- Everything else the app can check goes through `answer` in `store.js` and moves the rating. Something that nobody can look up, such as a game, passes `free: true`. A new kind of card needs a kind of thinking, a difficulty, the chance of guessing it, and how much it says about the learner. If it is not a question from the pool, that goes into `moments.js`.
 - A new lesson goes into the lectures in `schools.js` that it prepares for. A test names lessons without a lecture.
 - Never change a lesson `id` or the order of its `cards` or `study` sections: saved progress refers to them. Add new ones at the end, and a task in `checks.js` for every new section.
 - On a lesson screen: one thing to do and a few sentences at most. Longer text belongs in the Library.

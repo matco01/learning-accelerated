@@ -1,6 +1,6 @@
 // One card at a time: a body, a progress bar, and a footer with feedback and one main button.
 // A card is a function (api) => element. It calls api.ok() or api.result() when the learner may go on.
-import { h, fill, inline, rich, btn } from './ui.js';
+import { h, fill, inline, rich, btn, calm } from './ui.js';
 import { icon } from './icons.js';
 import { sfx } from './fx.js';
 import { newQuestion } from './focus.js';
@@ -23,6 +23,8 @@ export function deck({ cards, start = 0, onmove = () => {}, onfinish = () => {} 
       sfx(good ? 'good' : honest ? 'flip' : 'bad'); foot.className = 'deckfoot ' + (good ? 'good' : honest ? 'honest' : 'bad');
       const open = more ? h('button', { type: 'button', class: 'link', onclick: e => { const t = h('div', { class: 'moretext' }, more()); e.currentTarget.replaceWith(t); } }, 'Tell me more') : null;
       fill(note, h('span', { class: 'mark' }, icon(good ? 'check' : honest ? 'discover' : 'close')), h('div', {}, h('strong', {}, title), points, text ? h('p', {}, inline(text)) : null, open, link)); api.ok(label);
+      // The bar at the bottom has just grown. The right answer must not stay hidden behind it.
+      const right = good ? null : body.querySelector('.opt.right'); if (right) { right.style.scrollMarginBottom = foot.offsetHeight + 14 + 'px'; right.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); }
     },
   };
   const progress = () => { const p = Math.round(at / list.length * 100); bar.style.width = p + '%'; bar.parentNode.setAttribute('aria-valuenow', p); };

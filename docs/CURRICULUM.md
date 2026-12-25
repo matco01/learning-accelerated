@@ -16,13 +16,13 @@ Every subject has **volumes**, each with a map of its own. In the app and in the
 | **Hardware 4** | Matter, and how a chip is made | H1, H5, H14 | |
 | **Hardware 5** | Fast machines and chips of your own | H11, H13, H15 | |
 | **Hardware 6** | Devices of your own | H16, H17, H18 | |
-| **Software 1** | From an instruction to the internet | the first lessons of nearly all units | done, 13 lessons |
+| **Software 1** | From an instruction to the internet | the first lessons of nearly all units | 13 lessons, 9 of them about code. 8 more are proposed, see `TASKS.md` |
 | **Software 2** | Making software today: with AI, for people | S1, S2, S3, S4 | first unit done |
 | **Software 3** | Software that runs: data, service, safety, web | S5, S6, S7, S8 | |
 | **Software 4** | The ideas underneath | S9, S10, S11 | |
 | **Software 5** | Under the hood | S12, S13, S14, S15 | |
 | **Software 6** | Large systems, and what they do to the world | S16 to S20 | |
-| **AI 1** | From a neuron to an assistant | the first lessons of nearly all units, and most of A4 | done, 14 lessons |
+| **AI 1** | From a neuron to an assistant | the first lessons of nearly all units, and most of A4 | 14 lessons, nearly all about language models. 10 more are proposed, see `TASKS.md` |
 | **AI 2** | Learning, calculated | A1, A2 | first unit done |
 | **AI 3** | Language machines | the rest of A4, A5, A6 | |
 | **AI 4** | Seeing, hearing, acting | A3, A7, A9 | |

@@ -6,13 +6,13 @@ import { mergeDesign } from './designs.js';
 import { mergeHelp } from './help.js';
 import * as M from './moments.js';
 export const STAGES = [
-  { id: 'guess', name: 'Guess', about: 'Commit to an answer first' },
-  { id: 'discover', name: 'Discover', about: 'See it move, and answer as you go' },
+  { id: 'guess', name: 'Start', about: 'What it is about, and what it is good for' },
+  { id: 'discover', name: 'Discover', about: 'See it and understand it, step by step' },
   { id: 'play', name: 'Play', about: 'Do it with your own hands' },
   { id: 'dig', name: 'Dig', about: 'Ask why until you hit the bottom' },
   { id: 'teach', name: 'Teach', about: 'Put it into your own words, out loud' },
   { id: 'invent', name: 'Invent', about: 'Break a rule and see what follows' },
-  { id: 'prove', name: 'Prove', about: 'Show it without help' },
+  { id: 'prove', name: 'Prove', about: 'Without help. Here it counts' },
 ];
 export const NEEDED = ['guess', 'discover', 'play', 'dig', 'teach', 'prove'];
 // Who can answer this many of 100 questions about a topic today has learned it, on whatever way.
